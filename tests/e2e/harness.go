@@ -1230,6 +1230,11 @@ func (h *GatewayHarness) AssertZeroSecrets(secrets []string) {
 // ----------------------------------------------------------------------------
 
 func (h *GatewayHarness) DoRequest(req *http.Request) (*http.Response, string, error) {
+	return h.doWith(h.Client, req)
+}
+
+// doWith runs req through client, with the harness's auth headers applied.
+func (h *GatewayHarness) doWith(client *http.Client, req *http.Request) (*http.Response, string, error) {
 	if h.APIToken != "" && req.Header.Get("Authorization") == "" {
 		req.Header.Set("Authorization", "Bearer "+h.APIToken)
 	}
@@ -1238,7 +1243,7 @@ func (h *GatewayHarness) DoRequest(req *http.Request) (*http.Response, string, e
 			req.Header.Set("X-CSRF-Token", h.CSRFToken)
 		}
 	}
-	resp, err := h.Client.Do(req)
+	resp, err := client.Do(req)
 	if err != nil {
 		return nil, "", err
 	}
@@ -1361,24 +1366,44 @@ func (h *GatewayHarness) ApplyPrivacy(block bool) (int, map[string]any) {
 // ApplyPrivacyWith posts an arbitrary body to POST /api/v1/privacy/apply.
 func (h *GatewayHarness) ApplyPrivacyWith(body map[string]any) (int, map[string]any) {
 	h.T.Helper()
-	resp, raw, err := h.PostJSON("/api/v1/privacy/apply", body)
-	if err != nil {
-		h.T.Fatalf("ApplyPrivacy failed: %v", err)
-	}
-	var res map[string]any
-	_ = json.Unmarshal([]byte(raw), &res)
-	return resp.StatusCode, res
+	return h.postPrivacy("/api/v1/privacy/apply", body)
 }
 
+// postPrivacy posts one privacy change and waits the way a browser would: a
+// router update legitimately takes seconds (an SSH round trip, and on CI a
+// busy runner), so the harness's default 5-second timeout is too short for
+// this route. connectRouter uses it.
 func (h *GatewayHarness) postPrivacy(path string, body map[string]any) (int, map[string]any) {
 	h.T.Helper()
-	resp, raw, err := h.PostJSON(path, body)
+	resp, raw, err := h.postPrivacySlow(path, body)
 	if err != nil {
 		h.T.Fatalf("POST %s failed: %v", path, err)
 	}
 	var res map[string]any
 	_ = json.Unmarshal([]byte(raw), &res)
 	return resp.StatusCode, res
+}
+
+// postPrivacySlow is postPrivacy with a deadline that covers a router update.
+func (h *GatewayHarness) postPrivacySlow(path string, body map[string]any) (*http.Response, string, error) {
+	data, err := json.Marshal(body)
+	if err != nil {
+		return nil, "", err
+	}
+	req, err := http.NewRequest(http.MethodPost, h.BaseURL+path, bytes.NewReader(data))
+	if err != nil {
+		return nil, "", err
+	}
+	req.Header.Set("Content-Type", "application/json")
+	if h.APIToken != "" {
+		req.Header.Set("Authorization", "Bearer "+h.APIToken)
+	}
+	if h.CSRFToken != "" {
+		req.Header.Set("X-CSRF-Token", h.CSRFToken)
+	}
+	client := *h.Client
+	client.Timeout = 90 * time.Second
+	return h.doWith(&client, req)
 }
 
 // ConnectRouter connects the mock router with its password (installs

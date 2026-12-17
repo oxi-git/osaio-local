@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.8 — 2026-12-17
+
+**Tests**
+- The end-to-end router tests no longer fail on slow machines: a privacy change now waits the 90 seconds the gateway itself allows, instead of the harness's 5-second default. 1.3.7's behaviour is unchanged.
+
 ## 1.3.7 — 2026-12-17
 
 **Add-on / camera firewall**

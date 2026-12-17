@@ -592,21 +592,30 @@ func TestE2E_Combo_BlockCloudVideoToggle_IntegrationConsistency(t *testing.T) {
 	defer h.Teardown()
 
 	urls := func() string {
-		code, s := h.GetStreams(false)
-		if code != http.StatusOK {
-			t.Fatalf("GetStreams failed: %d", code)
+		// The saved profile is restored in the background, so the camera list
+		// can still be empty for a moment after the API answers.
+		var last map[string]any
+		for deadline := time.Now().Add(20 * time.Second); time.Now().Before(deadline); {
+			code, s := h.GetStreams(false)
+			if code != http.StatusOK {
+				t.Fatalf("GetStreams failed: %d", code)
+			}
+			last = s
+			if raw, _ := s["streams"].([]any); len(raw) > 0 {
+				var parts []string
+				for _, e := range raw {
+					parts = append(parts, fmt.Sprint(e.(map[string]any)["rtsp_url"]))
+				}
+				return strings.Join(parts, ",")
+			}
+			time.Sleep(50 * time.Millisecond)
 		}
-		var parts []string
-		for _, e := range s["streams"].([]any) {
-			parts = append(parts, fmt.Sprint(e.(map[string]any)["rtsp_url"]))
-		}
-		return strings.Join(parts, ",")
-	}
-	before := urls()
-	if before == "" {
-		t.Fatal("no streams listed")
+		_, body, _ := h.Get("/api/v1/onboarding/status")
+		t.Fatalf("no streams listed after 20s (last %+v, onboarding status: %s)", last, body)
+		return ""
 	}
 	for _, block := range []bool{true, false, true} {
+		before := urls()
 		if code, resp := h.ApplyPrivacy(block); code != http.StatusOK {
 			t.Fatalf("apply %v: %d %+v", block, code, resp)
 		}

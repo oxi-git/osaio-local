@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.8 — 2026-12-17
+
+**Tests**
+- The end-to-end router tests let a router update take as long as it really can. The harness used a 5-second timeout for every request, so on a slow CI runner connecting or toggling a camera sometimes timed out mid-SSH and failed the run; privacy changes now wait up to 90 seconds, the same bound the gateway itself uses. 1.3.7's behaviour is unchanged.
+
 ## 1.3.7 — 2026-12-17
 
 **Add-on / camera firewall**
