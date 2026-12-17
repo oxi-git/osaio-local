@@ -68,6 +68,11 @@ func TestNALAssembler_MatchesLegacyAnnexB(t *testing.T) {
 			body := make([]byte, 1+rng.Intn(1200))
 			rng.Read(body)
 			pl := append([]byte{49 << 1, byte(rng.Intn(256)), fu}, body...)
+			if f == 0 && fuType == 1 {
+				// An unknown WS03 type starts with a P slice, not a random
+				// byte that may parse as an I-slice header.
+				pl[1] = 0xe0 // first_mb=0, slice_type=P, PPS=0: never a keyframe
+			}
 			packets = append(packets, pl)
 		}
 	}
