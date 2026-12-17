@@ -14,6 +14,11 @@
 //	            everything else, IPv4 and IPv6 -> drop
 //	capped:     over the camera's byte-rate cap -> drop, otherwise accept
 //
+// With a bootstrap window (policy.Options.BootstrapWindow) the stream-setup
+// hosts and the streaming server are in force only while their timed sets hold
+// elements. Each element carries a kernel timeout, so the window closes even if
+// nothing reloads the ruleset; reopening it re-adds the elements.
+//
 // Only accept, drop and rate-limit decisions are used. Nothing is redirected,
 // rewritten or answered on the camera's behalf.
 package nftables
@@ -239,7 +244,16 @@ func (r *Renderer) writeTable(b *strings.Builder, doc *policy.Document, resolved
 		p("\t# %s", rule.Host)
 		p("\tset %s {", SetName(rule.ID))
 		p("\t\ttype ipv4_addr")
-		if len(ips) > 0 {
+		if rule.Bootstrap {
+			// The kernel closes the window itself: an element added with a
+			// timeout vanishes even if BombeCam never comes back to delete it.
+			// The set is declared even when the window is closed, so opening
+			// it is adding elements to a set that already exists.
+			p("\t\tflags timeout")
+			if doc.BootstrapOpen {
+				p("\t\telements = { %s }", timedElements(ips, doc.BootstrapSeconds))
+			}
+		} else if len(ips) > 0 {
 			p("\t\telements = { %s }", strings.Join(ips, ", "))
 		} else {
 			r.warnings = append(r.warnings, fmt.Sprintf(
@@ -284,6 +298,18 @@ func (r *Renderer) writeTable(b *strings.Builder, doc *policy.Document, resolved
 	p("\t\tcounter accept comment \"allowed, under cap\"")
 	p("\t}")
 	p("}")
+}
+
+// timedElements renders set elements that the kernel expires after seconds.
+func timedElements(ips []string, seconds int) string {
+	if seconds <= 0 {
+		seconds = policy.BootstrapSeconds
+	}
+	out := make([]string, 0, len(ips))
+	for _, ip := range ips {
+		out = append(out, fmt.Sprintf("%s timeout %ds", ip, seconds))
+	}
+	return strings.Join(out, ", ")
 }
 
 func displayName(s policy.Subject) string {

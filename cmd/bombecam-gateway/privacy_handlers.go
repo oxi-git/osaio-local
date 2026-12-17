@@ -6,7 +6,7 @@ package main
 // is blocked or not; "Block all" blocks every camera, including cameras added
 // later. The router is connected once with its admin password: BombeCam
 // uploads its router script and installs its own SSH key, which the router
-// restricts to the script's gate command (apply, status, connections,
+// restricts to the script's gate command (apply, window, status, connections,
 // version, uninstall). After that every change goes over the key, so turning
 // a camera on or off, or removing it, updates the router right away. The
 // password is never stored. The router's SSH host key is pinned the first
@@ -37,7 +37,8 @@ import (
 // Tests replace the factory below with a fake.
 type localFirewallClient interface {
 	Status(ctx context.Context) (netlocal.Status, error)
-	Apply(ctx context.Context, block bool, cameras []string, region string, blockStreamSetup bool) error
+	Apply(ctx context.Context, block bool, cameras []string, region string, blockStreamSetup, bootstrapWindow bool) error
+	Window(ctx context.Context, open bool) error
 }
 
 // Replaced in tests.
@@ -254,11 +255,20 @@ func firewallBackend(ps profile.PrivacySettings) string {
 	return profile.FirewallBackendRouter
 }
 
+// bootstrapWindow is the saved choice, defaulting to on: a profile written
+// before the window existed keeps the camera's video off the internet.
+func bootstrapWindow(ps profile.PrivacySettings) bool {
+	if ps.BootstrapWindow == nil {
+		return true
+	}
+	return *ps.BootstrapWindow
+}
+
 // localInSync compares the daemon's own account with the choices BombeCam
 // would send. MACs are canonicalised so a profile's AA-BB-.. and the
 // daemon's aa:bb:.. count as the same camera.
-func localInSync(st netlocal.Status, want []openwrt.Camera, region policy.Region, blockStreamSetup bool) bool {
-	if st.Region != string(region) || st.BlockStreamSetup != blockStreamSetup {
+func localInSync(st netlocal.Status, want []openwrt.Camera, region policy.Region, blockStreamSetup bool, bootstrapWindow bool) bool {
+	if st.Region != string(region) || st.BlockStreamSetup != blockStreamSetup || st.BootstrapWindow != bootstrapWindow {
 		return false
 	}
 	got := map[string]bool{}
@@ -394,6 +404,81 @@ func syncFirewall(ctx context.Context, streamMgr *StreamManager, pm profile.Prof
 	return syncRouter(ctx, streamMgr, pm, force)
 }
 
+// closeBootstrapWindow shuts the stream-setup path the moment a camera's local
+// media starts flowing. That is the point of the window: the camera may reach
+// Osaio's servers long enough to be initialised, then only its LAN stream may
+// continue. Failures are logged, never fatal: the kernel closes the window on
+// its own timeout anyway.
+func closeBootstrapWindow(ctx context.Context, streamMgr *StreamManager) {
+	pm := streamMgr.ProfileManager()
+	if pm == nil {
+		return
+	}
+	prof := pm.GetProfile()
+	if prof == nil {
+		return
+	}
+	ps := prof.Privacy
+	if !bootstrapWindow(ps) {
+		return
+	}
+	if firewallBackend(ps) == profile.FirewallBackendLocal {
+		closeLocalBootstrapWindow(ctx, ps)
+		return
+	}
+	closeRouterBootstrapWindow(ctx, prof)
+}
+
+// closeLocalBootstrapWindow closes the window on bombecam-net.
+func closeLocalBootstrapWindow(ctx context.Context, ps profile.PrivacySettings) {
+	localFirewallMu.Lock()
+	defer localFirewallMu.Unlock()
+	st, err := newLocalFirewallClient().Status(ctx)
+	if err != nil {
+		fmt.Printf("[privacy] could not reach the local firewall to close the stream window: %v\n", err)
+		return
+	}
+	if !st.BlockCloudVideo || !st.Applied {
+		return
+	}
+	if !st.BootstrapWindow {
+		return
+	}
+	if err := newLocalFirewallClient().Window(ctx, false); err != nil {
+		fmt.Printf("[privacy] could not close the stream window: %v\n", err)
+		return
+	}
+	fmt.Println("[privacy] local media confirmed: cloud stream path closed; the camera's video now only travels on the LAN")
+}
+
+// closeRouterBootstrapWindow closes the window on the router. Like the local
+// path, failures only cost a log line: the router's own timed set expires.
+func closeRouterBootstrapWindow(ctx context.Context, prof *profile.Profile) {
+	ps := prof.Privacy
+	if !bootstrapWindow(ps) || !ps.RouterConnected || prof.RouterKey.IsEmpty() {
+		return
+	}
+	ks, err := routerpush.ParseKeySet(prof.RouterKey.Expose())
+	if err != nil {
+		return
+	}
+	res, err := routerRun(ctx, routerpush.Target{
+		Address: ps.RouterAddress, User: ps.RouterUser, Signers: ks.Signers(),
+		PinnedHostKey: ps.RouterHostKey, PinnedHostKeyType: ps.RouterHostKeyType,
+	}, openwrt.GateWindow+" close", nil)
+	if err != nil {
+		fmt.Printf("[privacy] could not close the router's stream window: %v\n", err)
+		return
+	}
+	result, found := openwrt.ParseResult(res.Output)
+	if res.ExitCode != 0 || !found || result.Status != "ok" {
+		fmt.Printf("[privacy] router %s could not close the stream window: %s\n",
+			ps.RouterAddress, routerFailureMessage(res.Output))
+		return
+	}
+	fmt.Printf("[privacy] local media confirmed: router %s closed the cloud stream path; the camera's video now only travels on the LAN\n", ps.RouterAddress)
+}
+
 // localFirewallUnreachable is the one message used wherever bombecam-net
 // cannot be reached, so the UI and the status page say the same thing.
 func localFirewallUnreachable() routerOutcome {
@@ -449,7 +534,7 @@ func syncLocalLocked(ctx context.Context, streamMgr *StreamManager, pm profile.P
 		return localFirewallUnreachable()
 	}
 	region = adoptLocalRegion(ctx, pm, ps, st, region)
-	if !force && localInSync(st, want, region, ps.BlockStreamSetup) {
+	if !force && localInSync(st, want, region, ps.BlockStreamSetup, bootstrapWindow(ps)) {
 		return routerOutcome{OK: true}
 	}
 	macs := make([]string, 0, len(want))
@@ -457,7 +542,7 @@ func syncLocalLocked(ctx context.Context, streamMgr *StreamManager, pm profile.P
 		macs = append(macs, c.MAC)
 	}
 	block := len(want) > 0
-	if err := client.Apply(ctx, block, macs, string(region), ps.BlockStreamSetup); err != nil {
+	if err := client.Apply(ctx, block, macs, string(region), ps.BlockStreamSetup, bootstrapWindow(ps)); err != nil {
 		fmt.Printf("[privacy] local firewall apply failed: %v\n", err)
 		return routerOutcome{Code: "local_firewall_error",
 			Message: "The local firewall (bombecam-net) couldn't apply the change: " + err.Error()}
@@ -466,7 +551,7 @@ func syncLocalLocked(ctx context.Context, streamMgr *StreamManager, pm profile.P
 	if err != nil {
 		return localFirewallUnreachable()
 	}
-	if !localInSync(st, want, region, ps.BlockStreamSetup) {
+	if !localInSync(st, want, region, ps.BlockStreamSetup, bootstrapWindow(ps)) {
 		return routerOutcome{Code: "local_firewall_state_mismatch",
 			Message: "The local firewall (bombecam-net) answered, but its state does not match what BombeCam asked for. Check that the daemon is running and try again."}
 	}
@@ -505,7 +590,7 @@ func syncRouterLocked(ctx context.Context, streamMgr *StreamManager, pm profile.
 		markRouterDisconnected(ctx, pm)
 		return routerOutcome{Code: "router_not_connected", Message: "BombeCam's router key is unreadable. Connect the router again."}
 	}
-	spec, err := openwrt.ApplySpec(want, policy.Options{BlockStreamSetup: ps.BlockStreamSetup}, region)
+	spec, err := openwrt.ApplySpec(want, policy.Options{BlockStreamSetup: ps.BlockStreamSetup, BootstrapWindow: bootstrapWindow(ps)}, region)
 	if err != nil {
 		return routerOutcome{Code: "invalid_camera", Message: err.Error()}
 	}
@@ -841,7 +926,7 @@ func privacyStatus(ctx context.Context, streamMgr *StreamManager, pm profile.Pro
 					region = r
 				}
 			}
-			inSync = localInSync(st, want, region, ps.BlockStreamSetup)
+			inSync = localInSync(st, want, region, ps.BlockStreamSetup, bootstrapWindow(ps))
 			setLocalCameraStates(cams, st, true)
 			camsOut := st.Cameras
 			if camsOut == nil {
@@ -853,7 +938,8 @@ func privacyStatus(ctx context.Context, streamMgr *StreamManager, pm profile.Pro
 				"block_cloud_video": st.BlockCloudVideo, "applied": st.Applied,
 				"region": st.Region, "cameras": camsOut,
 				"block_stream_setup": st.BlockStreamSetup, "ruleset_hash": st.RulesetHash,
-				"error": "",
+				"bootstrap_window": st.BootstrapWindow,
+				"error":            "",
 			}
 		}
 	}

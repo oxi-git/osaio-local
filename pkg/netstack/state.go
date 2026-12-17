@@ -37,6 +37,7 @@ type PersistedState struct {
 	Region           string   `json:"region,omitempty"`
 	Cameras          []string `json:"cameras,omitempty"`
 	BlockStreamSetup bool     `json:"block_stream_setup,omitempty"`
+	BootstrapWindow  bool     `json:"bootstrap_window,omitempty"`
 	// ConfigSaved says the file was written by a version that persists the
 	// runtime configuration, so a false BlockStreamSetup is a saved choice
 	// and not simply a missing field.
@@ -55,6 +56,7 @@ type StateOptions struct {
 	Region           policy.Region
 	Cameras          []string
 	BlockStreamSetup bool
+	BootstrapWindow  bool
 }
 
 // StateManager handles atomic persistence and fail-closed restore.
@@ -106,6 +108,7 @@ func (sm *StateManager) Persist(opts StateOptions, ruleset string, status string
 		Region:           string(opts.Region.OrDefault()),
 		Cameras:          opts.Cameras,
 		BlockStreamSetup: opts.BlockStreamSetup,
+		BootstrapWindow:  opts.BootstrapWindow,
 		ConfigSaved:      true,
 		Status:           status,
 		RulesetHash:      hash,

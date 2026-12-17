@@ -81,6 +81,11 @@ func ApplyArgs(doc *policy.Document, opts policy.Options) ([]string, error) {
 	} else {
 		args = append(args, "--allow-stream-setup")
 	}
+	if opts.BootstrapWindow {
+		args = append(args, "--bootstrap-window")
+	} else {
+		args = append(args, "--no-bootstrap-window")
+	}
 	// Only send the region when it is not the default: a router still running
 	// an older script rejects unknown options, and older scripts only know the
 	// US allowlist.
@@ -95,10 +100,21 @@ func ApplyArgs(doc *policy.Document, opts policy.Options) ([]string, error) {
 // SSH_ORIGINAL_COMMAND).
 const (
 	GateApply     = "apply" // stdin: ApplySpec
+	GateWindow    = "window"
 	GateStatus    = "status"
 	GateVersion   = "version"
 	GateUninstall = "uninstall"
 )
+
+// WindowArgs are the gate arguments that open or close the bootstrap window.
+// Closing it flushes the timed sets, so the camera's cloud video path stops
+// while its LAN stream carries on.
+func WindowArgs(open bool) []string {
+	if open {
+		return []string{GateWindow, "open"}
+	}
+	return []string{GateWindow, "close"}
+}
 
 // ApplySpec is the stdin for the gate's "apply": the complete list of cameras
 // to block (none means block no camera) and the stream-setup option. Names are
@@ -118,6 +134,11 @@ func ApplySpec(cams []Camera, opts policy.Options, region policy.Region) ([]byte
 		b.WriteString("block_stream_setup 1\n")
 	} else {
 		b.WriteString("block_stream_setup 0\n")
+	}
+	if opts.BootstrapWindow {
+		b.WriteString("bootstrap_window 1\n")
+	} else {
+		b.WriteString("bootstrap_window 0\n")
 	}
 	if r := region.OrDefault(); r != policy.RegionUS {
 		fmt.Fprintf(&b, "region %s\n", r)

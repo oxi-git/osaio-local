@@ -92,6 +92,11 @@ type AllowRule struct {
 	// public IPv4 destination on this port (used for DNS and time sync, whose
 	// servers the camera chooses itself). IPv6 is never allowed.
 	Host string `json:"host,omitempty"`
+	// Bootstrap marks a rule that only exists inside the document's timed
+	// window (Document.BootstrapSeconds), measured from the start of the
+	// attempt. Renderers must give these rules a kernel timeout, not a
+	// standing accept.
+	Bootstrap bool `json:"bootstrap,omitempty"`
 }
 
 // Document is the compiled policy for a set of cameras.
@@ -113,6 +118,16 @@ type Document struct {
 	// to the internet (all allow rules share one bucket per camera).
 	CapBytesPerSecond int `json:"cap_bytes_per_second"`
 	CapBurstBytes     int `json:"cap_burst_bytes"`
+	// BootstrapSeconds is the timed window a bootstrap document gives the
+	// camera to start a session: rules marked Bootstrap are in force only for
+	// that long after each attempt. Zero means the stream-setup rules are
+	// standing allows (the pre-window behaviour).
+	BootstrapSeconds int `json:"bootstrap_seconds,omitempty"`
+	// BootstrapOpen is true on a document whose bootstrap window is open in
+	// the generated ruleset. Renderers give the Bootstrap sets their addresses
+	// with a timeout only when it is set; a document without it renders the
+	// same rules with empty timed sets, so the window is closed.
+	BootstrapOpen bool `json:"bootstrap_open,omitempty"`
 }
 
 // Hosts returns the distinct DNS names the allowlist depends on, in rule order.

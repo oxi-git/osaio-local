@@ -170,6 +170,7 @@ type options struct {
 	stateDir     string
 	cameras      multiFlag
 	blockSetup   bool
+	bootstrapWin bool
 	region       string
 	masq         bool
 	lanFwd       bool
@@ -195,6 +196,7 @@ func main() {
 	fs.StringVar(&o.stateDir, "state-dir", getEnvOrDefault("BOMBECAM_STATE_DIR", netstack.DefaultStateDir), "state directory")
 	fs.Var(&o.cameras, "camera", `camera as "Name=MAC" (repeatable; or CAMERA_MAC, comma-separated)`)
 	fs.BoolVar(&o.blockSetup, "block-stream-setup", os.Getenv("BOMBECAM_BLOCK_STREAM_SETUP") == "1", "also block Osaio's stream-setup server (may stop BombeCam starting local streams)")
+	fs.BoolVar(&o.bootstrapWin, "bootstrap-window", os.Getenv("BOMBECAM_BOOTSTRAP_WINDOW") != "0", "allow the stream-setup hosts only inside a 120s window per attempt instead of always (default on)")
 	fs.StringVar(&o.region, "region", getEnvOrDefault("BOMBECAM_REGION", string(policy.DefaultRegion)), `Osaio region: "us" or "eu"`)
 	fs.BoolVar(&o.masq, "masquerade", os.Getenv("BOMBECAM_MASQUERADE") == "1", "also add return-path NAT (only if this box routes the camera subnet and has no NAT of its own)")
 	fs.BoolVar(&o.lanFwd, "lan-forwarding", os.Getenv("BOMBECAM_HOST_LAN_FORWARDING") == "1", "let the camera network reach the rest of the LAN (and be reached from it) while internet stays filtered (only if this box routes the camera subnet)")
@@ -326,6 +328,7 @@ func managerConfig(o options) netstack.RulesetConfig {
 	return netstack.RulesetConfig{
 		Cameras:          cameraEntries(o.cameras),
 		BlockStreamSetup: o.blockSetup,
+		BootstrapWindow:  o.bootstrapWin,
 		Region:           parseRegion(o.region),
 		EnableMasq:       o.masq,
 		WANInterface:     o.wanIf,
@@ -386,6 +389,7 @@ func runSetBlock(o options, block bool) {
 				Region:           m.Region(),
 				Cameras:          m.CameraMACs(),
 				BlockStreamSetup: m.BlockStreamSetupEnabled(),
+				BootstrapWindow:  m.WindowEnabled(),
 			}, "", netstack.StatusDegradedFailClosed)
 			fmt.Fprintln(os.Stderr, "    Nothing was changed in the kernel; the camera is NOT protected.")
 		}
@@ -401,6 +405,7 @@ func runSetBlock(o options, block bool) {
 		Region:           m.Region(),
 		Cameras:          m.CameraMACs(),
 		BlockStreamSetup: m.BlockStreamSetupEnabled(),
+		BootstrapWindow:  m.WindowEnabled(),
 	}, m.LastRendered, status); err != nil {
 		fmt.Fprintf(os.Stderr, "[!] rules applied but the setting could not be saved: %v\n", err)
 		os.Exit(1)
@@ -440,11 +445,16 @@ func runStatus(o options) {
 	if !state.ConfigSaved {
 		blockSetup = o.blockSetup
 	}
+	bootstrapWindow := state.BootstrapWindow
+	if !state.ConfigSaved {
+		bootstrapWindow = o.bootstrapWin
+	}
 	out := map[string]any{
 		"block_cloud_video":  block,
 		"region":             regionString(state, o.region),
 		"cameras":            cameras,
 		"block_stream_setup": blockSetup,
+		"bootstrap_window":   bootstrapWindow,
 		"rules_loaded":       loaded,
 		"state_status":       state.Status,
 		"ruleset_hash":       state.RulesetHash,
@@ -465,6 +475,7 @@ type configValues struct {
 	Cameras          []string
 	Region           policy.Region
 	BlockStreamSetup bool
+	BootstrapWindow  bool
 }
 
 // configRequest is the body of POST /api/v1/net/config. Omitted fields keep
@@ -474,6 +485,7 @@ type configRequest struct {
 	Cameras          *[]string `json:"cameras"`
 	Region           *string   `json:"region"`
 	BlockStreamSetup *bool     `json:"block_stream_setup"`
+	BootstrapWindow  *bool     `json:"bootstrap_window"`
 }
 
 // merge returns the configuration the request asks for. It rejects an empty
@@ -506,6 +518,9 @@ func (req configRequest) merge(cur configValues) (configValues, error) {
 	if req.BlockStreamSetup != nil {
 		out.BlockStreamSetup = *req.BlockStreamSetup
 	}
+	if req.BootstrapWindow != nil {
+		out.BootstrapWindow = *req.BootstrapWindow
+	}
 	return out, nil
 }
 
@@ -529,6 +544,7 @@ func statusPayload(m *netstack.RulesetManager) map[string]any {
 		"region":             string(m.Region()),
 		"cameras":            m.CameraMACs(),
 		"block_stream_setup": m.BlockStreamSetupEnabled(),
+		"bootstrap_window":   m.WindowEnabled(),
 	}
 }
 
@@ -558,6 +574,7 @@ func handleNetConfig(w http.ResponseWriter, r *http.Request, m *netstack.Ruleset
 		Cameras:          m.CameraMACs(),
 		Region:           m.Region(),
 		BlockStreamSetup: m.BlockStreamSetupEnabled(),
+		BootstrapWindow:  m.WindowEnabled(),
 	}
 	cur.Block, _ = m.Active()
 	next, err := req.merge(cur)
@@ -573,10 +590,17 @@ func handleNetConfig(w http.ResponseWriter, r *http.Request, m *netstack.Ruleset
 		writeAPIError(w, http.StatusBadRequest, "invalid_request", err.Error())
 		return
 	}
+	if err := m.SetWindow(next.BootstrapWindow); err != nil {
+		_ = m.Reconfigure(cur.Cameras, cur.Region, cur.BlockStreamSetup)
+		mu.Unlock()
+		writeAPIError(w, http.StatusBadRequest, "invalid_request", err.Error())
+		return
+	}
 	if err := applyLocked(next.Block); err != nil {
 		// The kernel still has the previous rules: put the manager back so
 		// its reported configuration matches what is actually applied.
 		_ = m.Reconfigure(cur.Cameras, cur.Region, cur.BlockStreamSetup)
+		_ = m.SetWindow(cur.BootstrapWindow)
 		mu.Unlock()
 		writeAPIError(w, http.StatusInternalServerError, "apply_failed", err.Error())
 		return
@@ -605,6 +629,7 @@ func runDaemon(o options) {
 	// over the flags; an older file (no config_saved) keeps the flag.
 	if err == nil && state.ConfigSaved {
 		cfg.BlockStreamSetup = state.BlockStreamSetup
+		cfg.BootstrapWindow = state.BootstrapWindow
 	}
 	m, merr := netstack.NewRulesetManager(cfg)
 	if merr != nil {
@@ -636,6 +661,7 @@ func runDaemon(o options) {
 			Region:           m.Region(),
 			Cameras:          m.CameraMACs(),
 			BlockStreamSetup: m.BlockStreamSetupEnabled(),
+			BootstrapWindow:  m.WindowEnabled(),
 		}, m.LastRendered, status)
 	}
 
@@ -659,6 +685,31 @@ func runDaemon(o options) {
 		mu.Lock()
 		defer mu.Unlock()
 		return applyLocked(b)
+	}
+
+	// setWindowLocked opens or closes the timed stream-setup window. Opening
+	// needs the current addresses, so it resolves first. Caller holds mu.
+	setWindowLocked := func(open bool) error {
+		on, _ := m.Active()
+		if !on {
+			return fmt.Errorf("Block cloud video is off: there is no window to open")
+		}
+		if open {
+			resolveNow(m)
+		}
+		ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+		defer cancel()
+		var err error
+		if open {
+			err = m.OpenWindow(ctx)
+		} else {
+			err = m.CloseWindow(ctx)
+		}
+		if err != nil {
+			return err
+		}
+		printWarnings(m)
+		return persistLocked(true, netstack.StatusRulesLoaded)
 	}
 
 	if err := apply(block); err != nil {
@@ -737,6 +788,31 @@ func runDaemon(o options) {
 			return
 		}
 		writeJSON(w, http.StatusOK, map[string]any{"status": "applied", "block_cloud_video": *req.BlockCloudVideo})
+	})
+	mux.HandleFunc("/api/v1/net/window", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+			return
+		}
+		if !checkAuth(w, r) {
+			return
+		}
+		var req struct {
+			Open *bool `json:"open"`
+		}
+		r.Body = http.MaxBytesReader(w, r.Body, 4<<10)
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req.Open == nil {
+			http.Error(w, `body must be {"open": true|false}`, http.StatusBadRequest)
+			return
+		}
+		mu.Lock()
+		err := setWindowLocked(*req.Open)
+		mu.Unlock()
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"status": "applied", "window_open": *req.Open})
 	})
 	mux.HandleFunc("/api/v1/net/verdict", func(w http.ResponseWriter, r *http.Request) {
 		data, err := os.ReadFile(filepath.Join(o.stateDir, "verdict.json"))

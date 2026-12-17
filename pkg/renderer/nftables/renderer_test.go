@@ -226,3 +226,74 @@ func TestNftSyntax(t *testing.T) {
 		}
 	}
 }
+
+// A bootstrap document that is closed renders the stream path as declared but
+// empty timed sets, and no rule points at them: the camera cannot use the
+// cloud stream path, yet reopening it is adding elements, not recompiling.
+func TestBootstrapWindowClosed(t *testing.T) {
+	out := compile(t, true, policy.Options{BootstrapWindow: true})
+	for _, id := range policy.MediaDropIDs {
+		if !strings.Contains(out, "\tset "+id+"_v4 {\n\t\ttype ipv4_addr\n\t\tflags timeout\n\t}") {
+			t.Fatalf("%s is not an empty timed set:\n%s", id, out)
+		}
+		if strings.Contains(out, id+"_v4 {\n\t\ttype ipv4_addr\n\t\tflags timeout\n\t\telements") {
+			t.Fatalf("closed window carries elements for %s:\n%s", id, out)
+		}
+	}
+	// Controls, DNS and time are never in the window.
+	for _, s := range []string{
+		`ip daddr @control_v4 tcp dport 8883`,
+		`udp dport 53`,
+		`tcp dport 53`,
+		`udp dport 123`,
+	} {
+		if !strings.Contains(out, s) {
+			t.Fatalf("standing rule missing %q:\n%s", s, out)
+		}
+	}
+}
+
+// An open window carries the allowlist addresses with a kernel timeout, and
+// every stream rule points at them.
+func TestBootstrapWindowOpen(t *testing.T) {
+	doc, err := policy.Compile(cams, policy.Setting{BlockCloudVideo: true}, policy.Options{
+		BootstrapWindow: true, OpenWindow: true,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	r, err := NewRenderer(DefaultConfig())
+	if err != nil {
+		t.Fatal(err)
+	}
+	out, err := r.Compile(doc, resolved)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(out, "\tset control_v4 {\n\t\ttype ipv4_addr\n\t\telements = { 3.1.2.3, 3.1.2.4 }") {
+		t.Fatalf("controls must stay standing, not timed:\n%s", out)
+	}
+	if !strings.Contains(out, "\tset stream_setup_v4 {\n\t\ttype ipv4_addr\n\t\tflags timeout\n\t\telements = { 52.9.9.9 timeout 120s }") {
+		t.Fatalf("setup addresses are not timed:\n%s", out)
+	}
+	for _, id := range policy.MediaDropIDs {
+		if !strings.Contains(out, "daddr @"+id+"_v4 tcp dport") {
+			t.Fatalf("open window does not accept %s:\n%s", id, out)
+		}
+	}
+}
+
+// A window document must differ from a standing one only in the timeout flag,
+// so reopening can never change which rules exist.
+func TestBootstrapWindowWithoutWindowFlag(t *testing.T) {
+	doc, err := policy.Compile(cams, policy.Setting{BlockCloudVideo: true}, policy.Options{BootstrapWindow: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if doc.BootstrapOpen || doc.BootstrapSeconds != policy.BootstrapSeconds {
+		t.Fatalf("window document = open %v, seconds %d", doc.BootstrapOpen, doc.BootstrapSeconds)
+	}
+	if len(doc.TimedRules()) != len(policy.MediaDropIDs) {
+		t.Fatalf("timed rules = %d, want %d", len(doc.TimedRules()), len(policy.MediaDropIDs))
+	}
+}

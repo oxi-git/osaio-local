@@ -310,3 +310,56 @@ func TestStatusPayloadIncludesConfig(t *testing.T) {
 }
 
 func strPtr(s string) *string { return &s }
+
+func TestConfigWindowSwitch(t *testing.T) {
+	newManager := func(t *testing.T) *netstack.RulesetManager {
+		t.Helper()
+		m, err := netstack.NewRulesetManager(netstack.RulesetConfig{
+			Cameras: []string{"Front=aa:bb:cc:dd:ee:01"},
+			Region:  policy.RegionUS,
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return m
+	}
+	t.Run("bootstrap_window false turns the window off", func(t *testing.T) {
+		m := newManager(t)
+		if err := m.SetWindow(true); err != nil {
+			t.Fatal(err)
+		}
+		rec := httptest.NewRecorder()
+		req := httptest.NewRequest(http.MethodPost, "/api/v1/net/config", strings.NewReader(`{"bootstrap_window":false}`))
+		handleNetConfig(rec, req, m, &sync.Mutex{}, func(bool) error { return nil },
+			func() map[string]any { return statusPayload(m) })
+
+		if rec.Code != http.StatusOK {
+			t.Fatalf("status = %d (body %s)", rec.Code, rec.Body)
+		}
+		if m.WindowEnabled() {
+			t.Fatal("window still on after bootstrap_window=false")
+		}
+		var body map[string]any
+		if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
+			t.Fatal(err)
+		}
+		if body["bootstrap_window"] != false {
+			t.Fatalf("status payload = %v", body["bootstrap_window"])
+		}
+	})
+
+	t.Run("omitted field keeps the window", func(t *testing.T) {
+		m := newManager(t)
+		if err := m.SetWindow(true); err != nil {
+			t.Fatal(err)
+		}
+		rec := httptest.NewRecorder()
+		req := httptest.NewRequest(http.MethodPost, "/api/v1/net/config", strings.NewReader(`{"region":"eu"}`))
+		handleNetConfig(rec, req, m, &sync.Mutex{}, func(bool) error { return nil },
+			func() map[string]any { return statusPayload(m) })
+
+		if rec.Code != http.StatusOK || !m.WindowEnabled() {
+			t.Fatalf("status = %d window = %v", rec.Code, m.WindowEnabled())
+		}
+	})
+}

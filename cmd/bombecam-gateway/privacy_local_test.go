@@ -16,6 +16,7 @@ type localApply struct {
 	cameras          []string
 	region           string
 	blockStreamSetup bool
+	bootstrapWindow  bool
 }
 
 // fakeLocalFirewall stands in for bombecam-net. Apply updates its status the
@@ -37,12 +38,12 @@ func (f *fakeLocalFirewall) Status(context.Context) (netlocal.Status, error) {
 	return f.status, nil
 }
 
-func (f *fakeLocalFirewall) Apply(_ context.Context, block bool, cameras []string, region string, blockStreamSetup bool) error {
+func (f *fakeLocalFirewall) Apply(_ context.Context, block bool, cameras []string, region string, blockStreamSetup, bootstrapWindow bool) error {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.applies = append(f.applies, localApply{
 		block: block, cameras: append([]string(nil), cameras...),
-		region: region, blockStreamSetup: blockStreamSetup,
+		region: region, blockStreamSetup: blockStreamSetup, bootstrapWindow: bootstrapWindow,
 	})
 	if f.applyErr != nil {
 		return f.applyErr
@@ -53,6 +54,24 @@ func (f *fakeLocalFirewall) Apply(_ context.Context, block bool, cameras []strin
 	st.Cameras = append([]string(nil), cameras...)
 	st.Region = region
 	st.BlockStreamSetup = blockStreamSetup
+	st.BootstrapWindow = bootstrapWindow
+	f.status = st
+	return nil
+}
+
+// Window records the open/close call the way the daemon would: the window
+// setting follows, everything else stays.
+func (f *fakeLocalFirewall) Window(_ context.Context, open bool) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.applyErr != nil {
+		return f.applyErr
+	}
+	if !f.status.BlockCloudVideo {
+		return errors.New("Block cloud video is off: there is no window to open")
+	}
+	st := f.status
+	st.BootstrapWindow = open
 	f.status = st
 	return nil
 }
@@ -92,7 +111,8 @@ func TestPrivacyLocalInSync(t *testing.T) {
 	seedLocalPrivacy(t, pm, "eu", true)
 	f := stubLocalFirewall(t, &fakeLocalFirewall{status: netlocal.Status{
 		BlockCloudVideo: true, Applied: true, Region: "eu",
-		Cameras: []string{"AA-BB-CC-DD-EE-01"},
+		Cameras:         []string{"AA-BB-CC-DD-EE-01"},
+		BootstrapWindow: true,
 	}})
 
 	code, st := doJSON(t, mux, http.MethodGet, "/api/v1/privacy", nil)
@@ -249,7 +269,8 @@ func TestPrivacyLocalUnblockAll(t *testing.T) {
 	seedLocalPrivacy(t, pm, "us", true)
 	f := stubLocalFirewall(t, &fakeLocalFirewall{status: netlocal.Status{
 		BlockCloudVideo: true, Applied: true, Region: "us",
-		Cameras: []string{"aa:bb:cc:dd:ee:01"},
+		Cameras:         []string{"aa:bb:cc:dd:ee:01"},
+		BootstrapWindow: true,
 	}})
 
 	code, resp := doJSON(t, mux, http.MethodPost, "/api/v1/privacy/block-all", map[string]any{"blocked": false})
@@ -289,7 +310,8 @@ func TestPrivacyRegionChangeAppliesLocal(t *testing.T) {
 	seedLocalPrivacy(t, pm, "us", true)
 	f := stubLocalFirewall(t, &fakeLocalFirewall{status: netlocal.Status{
 		BlockCloudVideo: true, Applied: true, Region: "us",
-		Cameras: []string{"aa:bb:cc:dd:ee:01"},
+		Cameras:         []string{"aa:bb:cc:dd:ee:01"},
+		BootstrapWindow: true,
 	}})
 
 	code, resp := doJSON(t, mux, http.MethodPost, "/api/v1/privacy/region", map[string]any{"region": "eu"})
@@ -320,7 +342,8 @@ func TestPrivacyLocalAdoptsDaemonRegion(t *testing.T) {
 	})
 	f := stubLocalFirewall(t, &fakeLocalFirewall{status: netlocal.Status{
 		BlockCloudVideo: true, Applied: true, Region: "eu",
-		Cameras: []string{"aa:bb:cc:dd:ee:01"},
+		Cameras:         []string{"aa:bb:cc:dd:ee:01"},
+		BootstrapWindow: true,
 	}})
 
 	// Before any sync the status already reports the daemon's region and

@@ -16,7 +16,7 @@
 #
 # BombeCam's Connect button runs "connect --key ..." once with the router
 # password. That installs a key which can only run this script's "gate"
-# command (apply, status, connections, version, uninstall), so BombeCam can
+# command (apply, window, status, connections, version, uninstall), so BombeCam can
 # turn blocking on and off per camera without the password or a shell.
 #
 # Internal commands: load (boot and firewall reloads), refresh (cron, re-resolves
@@ -41,7 +41,7 @@ set -u
 LC_ALL=C
 export LC_ALL
 
-VERSION=1.1.0
+VERSION=1.2.0
 
 # --- policy (must match pkg/policy; a Go test checks) ------------------------
 # The default region, used when neither --region nor a saved choice is present.
@@ -51,13 +51,18 @@ REGION=us
 US_CONTROL_HOSTS="mqtts02-us.osaio.net"
 US_SETUP_HOST=wss-us.osaio.net
 US_APP_HOST=app-us.osaio.net
+US_MEDIA_HOST=ali-media-us.osaio.net
 EU_CONTROL_HOSTS="mqtts-eu.osaio.net mqtts01-eu.osaio.net"
 EU_SETUP_HOST=wss-eu.osaio.net
 EU_APP_HOST=app-eu.osaio.net
+EU_MEDIA_HOST=ali-media-eu.osaio.net
 # Osaio's global ingress: the same name in every region. The camera contacts
 # it while it prepares a stream, so it is allowed next to the regional
 # stream-setup host and blocked by the same switch.
 INGRESS_HOST=global.osaio.net
+# How long a camera's cloud path stays reachable each time BombeCam opens the
+# bootstrap window. The kernel expires the window by itself.
+BOOTSTRAP_SECONDS=120
 CONTROL_PORT=8883
 SETUP_PORT=443
 INGRESS_PORT=443
@@ -152,6 +157,14 @@ set_opt() {
 }
 
 stream_setup_allowed() { [ "$(opt BLOCK_STREAM_SETUP)" != 1 ]; }
+# Bootstrap window: the stream-setup hosts are reachable only while the window
+# is open, not always. The window is open while its timed sets hold elements
+# and the kernel expires them, so a stopped BombeCam cannot leave it open.
+bootstrap_window() { [ "$(opt BOOTSTRAP_WINDOW)" = 1 ]; }
+bootstrap_open() { [ "$(opt BOOTSTRAP_OPEN)" = 1 ]; }
+stream_allow_standing() { stream_setup_allowed && ! bootstrap_window; }
+stream_allow_timed() { stream_setup_allowed && bootstrap_window; }
+stream_in_force() { stream_allow_standing || { stream_allow_timed && bootstrap_open; }; }
 
 # --- BombeCam's key (instant per-camera updates) -----------------------------
 
@@ -297,12 +310,22 @@ app_host() {
 	esac
 }
 
+# media_host prints the region's Osaio streaming server, which carries the
+# camera's cloud viewers and its own uploads.
+media_host() {
+	case "$(effective_region)" in
+	eu) say "$EU_MEDIA_HOST" ;;
+	*) say "$US_MEDIA_HOST" ;;
+	esac
+}
+
 allowed_hosts() {
 	for h in $(control_hosts); do say "$h"; done
 	if stream_setup_allowed; then
 		say "$(setup_host)"
 		say "$INGRESS_HOST"
 		say "$(app_host)"
+		if bootstrap_window; then say "$(media_host)"; fi
 	fi
 }
 
@@ -364,10 +387,18 @@ gen_nft() {
 	printf '\tset cameras {\n\t\ttype ether_addr\n\t\telements = { %s }\n\t}\n' "$macs"
 	gen_nft_set control_v4 $(control_hosts)
 	if stream_setup_allowed; then
-		gen_nft_set stream_setup_v4 $(setup_host)
-		gen_nft_set stream_ingress_v4 $INGRESS_HOST
-		gen_nft_set stream_ingress_http_v4 $INGRESS_HOST
-		gen_nft_set stream_api_v4 $(app_host)
+		if stream_allow_timed; then
+			gen_nft_timed_set stream_setup_v4 "$(setup_host)"
+			gen_nft_timed_set stream_ingress_v4 "$INGRESS_HOST"
+			gen_nft_timed_set stream_ingress_http_v4 "$INGRESS_HOST"
+			gen_nft_timed_set stream_api_v4 "$(app_host)"
+			gen_nft_timed_set stream_media_v4 "$(media_host)"
+		else
+			gen_nft_set stream_setup_v4 $(setup_host)
+			gen_nft_set stream_ingress_v4 $INGRESS_HOST
+			gen_nft_set stream_ingress_http_v4 $INGRESS_HOST
+			gen_nft_set stream_api_v4 $(app_host)
+		fi
 	fi
 	printf '\n\tchain forward {\n'
 	printf '\t\ttype filter hook forward priority filter - 5; policy accept;\n'
@@ -375,14 +406,16 @@ gen_nft() {
 	printf '\tchain camera_out {\n'
 	printf '\t\tip daddr { %s } return comment "your network: untouched"\n' "$(echo $LOCAL_NETS | tr ' ' '\n' | join_csv)"
 	printf '\t\tip daddr @control_v4 tcp dport %s counter goto capped comment "control"\n' "$CONTROL_PORT"
-	stream_setup_allowed &&
+	stream_in_force &&
 		printf '\t\tip daddr @stream_setup_v4 tcp dport %s counter goto capped comment "stream_setup"\n' "$SETUP_PORT"
-	stream_setup_allowed &&
+	stream_in_force &&
 		printf '\t\tip daddr @stream_ingress_v4 tcp dport %s counter goto capped comment "stream_ingress"\n' "$INGRESS_PORT"
-	stream_setup_allowed &&
+	stream_in_force &&
 		printf '\t\tip daddr @stream_ingress_http_v4 tcp dport %s counter goto capped comment "stream_ingress_http"\n' "$INGRESS_HTTP_PORT"
-	stream_setup_allowed &&
+	stream_in_force &&
 		printf '\t\tip daddr @stream_api_v4 tcp dport %s counter goto capped comment "stream_api"\n' "$APP_PORT"
+	stream_in_force && bootstrap_window &&
+		printf '\t\tip daddr @stream_media_v4 tcp dport %s counter goto capped comment "stream_media"\n' "$SETUP_PORT"
 	printf '\t\tmeta nfproto ipv4 udp dport 53 counter goto capped comment "dns"\n'
 	printf '\t\tmeta nfproto ipv4 tcp dport 53 counter goto capped comment "dns"\n'
 	printf '\t\tmeta nfproto ipv4 udp dport 123 counter goto capped comment "time"\n'
@@ -404,6 +437,28 @@ gen_nft_set() {
 	ips=$(for h in "$@"; do host_ips "$h"; done | sort -u | join_csv)
 	printf '\tset %s {\n\t\ttype ipv4_addr\n' "$name"
 	[ -n "$ips" ] && printf '\t\telements = { %s }\n' "$ips"
+	printf '\t}\n'
+}
+
+# gen_nft_timed_set NAME HOST... writes a set the kernel empties by itself.
+# Elements are added with a timeout only while the bootstrap window is open;
+# once the timeout is spent the set is empty and the rule that points at it
+# matches nothing, so the camera's cloud path is closed without another reload.
+gen_nft_timed_set() {
+	name=$1
+	shift
+	ips=$(for h in "$@"; do host_ips "$h"; done | sort -u)
+	printf '\tset %s {\n\t\ttype ipv4_addr\n\t\tflags timeout\n' "$name"
+	if [ -n "$ips" ] && bootstrap_open; then
+		printf '\t\telements = { '
+		first=1
+		for ip in $ips; do
+			[ $first = 1 ] || printf ', '
+			printf '%s timeout %ds' "$ip" "$BOOTSTRAP_SECONDS"
+			first=0
+		done
+		printf ' }\n'
+	fi
 	printf '\t}\n'
 }
 
@@ -436,13 +491,17 @@ gen_ipt() {
 	say "*filter"
 	say ":bombecam_out - [0:0]"
 	say ":bombecam_cap - [0:0]"
+	say ":bombecam_window - [0:0]"
 	for n in $LOCAL_NETS; do
 		say "-A bombecam_out -d $n -j RETURN"
 	done
 	for ip in $(for h in $(control_hosts); do host_ips "$h"; done | sort -u); do
 		say "-A bombecam_out -d $ip/32 -p tcp -m tcp --dport $CONTROL_PORT -j bombecam_cap"
 	done
-	if stream_setup_allowed; then
+	# Bootstrap window: the stream path reaches bombecam_window, which holds
+	# nothing unless the window is open, so it is closed by flushing one chain.
+	stream_allow_timed && say "-A bombecam_out -j bombecam_window"
+	if stream_allow_standing; then
 		for ip in $(host_ips "$(setup_host)"); do
 			say "-A bombecam_out -d $ip/32 -p tcp -m tcp --dport $SETUP_PORT -j bombecam_cap"
 		done
@@ -736,6 +795,8 @@ parse_cameras() {
 			;;
 		--block-stream-setup) BSS=1; shift; continue ;;
 		--allow-stream-setup) BSS=0; shift; continue ;;
+		--bootstrap-window) BW=1; shift; continue ;;
+		--no-bootstrap-window) BW=0; shift; continue ;;
 		--region)
 			[ $# -ge 2 ] || die "--region needs us or eu"
 			RGN=$2
@@ -808,6 +869,7 @@ cmd_apply() {
 	[ "$fw" != none ] || die "no supported firewall found (need OpenWrt fw4/nftables or fw3/iptables)"
 	mkdir -p "$BC_DIR"
 	BSS=$(opt BLOCK_STREAM_SETUP)
+	BW=$(opt BOOTSTRAP_WINDOW)
 	RGN=$(opt REGION)
 	parse_cameras "$CAMS.new" "$@"
 	if [ -s "$CAMS.new" ]; then
@@ -820,7 +882,11 @@ cmd_apply() {
 	fi
 	rm -f "$CAMS.new"
 	set_opt BLOCK_STREAM_SETUP "${BSS:-0}"
+	set_opt BOOTSTRAP_WINDOW "${BW:-1}"
 	set_opt REGION "${RGN:-us}"
+	# A window installed now serves the session BombeCam is about to start;
+	# the kernel closes it after BOOTSTRAP_SECONDS by itself.
+	set_opt BOOTSTRAP_OPEN "${BW:-1}"
 
 	install_self
 
@@ -875,13 +941,21 @@ cmd_render() {
 		shift
 		tmpdir=$(mktemp -d)
 		BSS=0
+		BW=$(opt BOOTSTRAP_WINDOW)
+		BO=$(opt BOOTSTRAP_OPEN)
 		RGN=$(opt REGION)
 		parse_cameras "$tmpdir/cameras" "$@"
+		# parse_cameras reads --bootstrap-window into BW, so the options file
+		# is written after it, not before. A preview has no saved window state,
+		# so it shows the window open: with BOOTSTRAP_OPEN=0 the renderer would
+		# print the sets empty and hide the rules the user is previewing.
 		[ -f "$IPS" ] && cp "$IPS" "$tmpdir/ips"
 		CAMS=$tmpdir/cameras
 		IPS=$tmpdir/ips
 		OPTS=$tmpdir/options
 		printf 'BLOCK_STREAM_SETUP=%s\n' "$BSS" >"$OPTS"
+		printf 'BOOTSTRAP_WINDOW=%s\n' "${BW:-0}" >>"$OPTS"
+		printf 'BOOTSTRAP_OPEN=%s\n' "${BW:-0}" >>"$OPTS"
 		printf 'REGION=%s\n' "${RGN:-us}" >>"$OPTS"
 	fi
 	fw=$(detect_fw)
@@ -953,10 +1027,14 @@ camera_conns() {
 	cp "$IPS" "$d/ips" 2>/dev/null || : >"$d/ips"
 	sa=0
 	stream_setup_allowed && sa=1
+	sp=0
+	bootstrap_open && sp=1
+	sf=0
+	stream_in_force && sf=1
 	awk -v fc="$d/cams" -v fself="$d/self" -v fips="$d/ips" \
 		-v ch="$(control_hosts)" -v cport="$CONTROL_PORT" -v shost="$(setup_host)" -v sport="$SETUP_PORT" \
-		-v ihost="$INGRESS_HOST" \
-		-v iport="$INGRESS_PORT" -v ihttp="$INGRESS_HTTP_PORT" -v sa="$sa" \
+		-v ihost="$INGRESS_HOST" -v mhost="$(media_host)" \
+		-v iport="$INGRESS_PORT" -v ihttp="$INGRESS_HTTP_PORT" -v sa="$sa" -v sp="$sp" -v sf="$sf" \
 		-v ahost="$(app_host)" -v aport="$APP_PORT" '
 		function loc4(a, o) {
 			split(a, o, ".")
@@ -992,9 +1070,10 @@ camera_conns() {
 			else if (fam == "ipv6" && loc6(dst)) k = "your network"
 			else if (fam == "ipv4") {
 				if (proto == "tcp" && dport == cport && inhosts(ch, dst)) k = "control"
-				else if (proto == "tcp" && sa == 1 && dport == sport && ((shost " " dst) in allow)) k = "stream_setup"
-				else if (proto == "tcp" && sa == 1 && (dport == iport || dport == ihttp) && ((ihost " " dst) in allow)) k = "stream_setup"
-				else if (proto == "tcp" && sa == 1 && dport == aport && ((ahost " " dst) in allow)) k = "stream_setup"
+				else if (proto == "tcp" && sf == 1 && dport == sport && ((shost " " dst) in allow)) k = "stream_setup"
+				else if (proto == "tcp" && sf == 1 && (dport == iport || dport == ihttp) && ((ihost " " dst) in allow)) k = "stream_setup"
+				else if (proto == "tcp" && sf == 1 && dport == aport && ((ahost " " dst) in allow)) k = "stream_setup"
+				else if (proto == "tcp" && sp == 1 && dport == sport && ((mhost " " dst) in allow)) k = "stream_media"
 				else if ((proto == "udp" || proto == "tcp") && dport == "53") k = "dns"
 				else if (proto == "udp" && dport == "123") k = "time"
 			}
@@ -1119,9 +1198,20 @@ cmd_status() {
 	done
 	if stream_setup_allowed; then
 		shost=$(setup_host)
-		say "    setup     $shost:$SETUP_PORT -> $(host_ips "$shost" | tr '\n' ' ')"
-		say "    ingress   $INGRESS_HOST:$INGRESS_PORT,$INGRESS_HTTP_PORT -> $(host_ips "$INGRESS_HOST" | tr '\n' ' ')"
-		say "    api       $(app_host):$APP_PORT -> $(host_ips "$(app_host)" | tr '\n' ' ')"
+		if bootstrap_window; then
+			if bootstrap_open; then
+				say "    setup     $shost:$SETUP_PORT -> open for ${BOOTSTRAP_SECONDS}s per attempt, then blocked"
+			else
+				say "    setup     $shost:$SETUP_PORT -> BLOCKED (bootstrap window closed; opens when a stream starts)"
+			fi
+			say "    ingress   $INGRESS_HOST:$INGRESS_PORT,$INGRESS_HTTP_PORT -> same window"
+			say "    api       $(app_host):$APP_PORT -> same window"
+			say "    media     $(media_host):$SETUP_PORT -> same window"
+		else
+			say "    setup     $shost:$SETUP_PORT -> $(host_ips "$shost" | tr '\n' ' ')"
+			say "    ingress   $INGRESS_HOST:$INGRESS_PORT,$INGRESS_HTTP_PORT -> $(host_ips "$INGRESS_HOST" | tr '\n' ' ')"
+			say "    api       $(app_host):$APP_PORT -> $(host_ips "$(app_host)" | tr '\n' ' ')"
+		fi
 	else
 		say "    setup     $(setup_host):$SETUP_PORT -> BLOCKED (--block-stream-setup)"
 		say "    ingress   $INGRESS_HOST -> BLOCKED (--block-stream-setup)"
@@ -1306,6 +1396,10 @@ cmd_uninstall() {
 cmd_gate() {
 	case "${SSH_ORIGINAL_COMMAND:-}" in
 	apply) gate_apply ;;
+	window) cmd_window ;;
+	"window" | "window open" | "window close" | "window status")
+		cmd_window ${SSH_ORIGINAL_COMMAND#window}
+		;;
 	status) cmd_status ;;
 	connections) cmd_connections ;;
 	version)
@@ -1313,7 +1407,7 @@ cmd_gate() {
 		say "BOMBECAM_RESULT status=ok connected=$(yes_no is_connected) firewall=$(detect_fw) version=$VERSION"
 		;;
 	uninstall) cmd_uninstall ;;
-	*) die "BombeCam's key can only run: apply, status, connections, version, uninstall" ;;
+	*) die "BombeCam's key can only run: apply, window, status, connections, version, uninstall" ;;
 	esac
 }
 
@@ -1321,12 +1415,15 @@ gate_apply() {
 	spec=$(mktemp)
 	head -c 65536 >"$spec"
 	bss=""
+	bw=""
 	rgn=""
 	set --
 	while IFS= read -r line || [ -n "$line" ]; do
 		case "$line" in
 		"block_stream_setup 1") bss=1 ;;
 		"block_stream_setup 0") bss=0 ;;
+		"bootstrap_window 1") bw=1 ;;
+		"bootstrap_window 0") bw=0 ;;
 		"region us" | "region eu") rgn=${line#region } ;;
 		"camera "*)
 			rest=${line#camera }
@@ -1349,12 +1446,103 @@ gate_apply() {
 	fi
 	[ "$bss" = 1 ] && set -- "$@" --block-stream-setup
 	[ "$bss" = 0 ] && set -- "$@" --allow-stream-setup
+	[ "$bw" = 1 ] && set -- "$@" --bootstrap-window
+	[ "$bw" = 0 ] && set -- "$@" --no-bootstrap-window
 	[ -n "$rgn" ] && set -- "$@" --region "$rgn"
 	cmd_apply yes "$@"
 }
 
-usage() {
-	awk 'NR > 1 && /^#/ { sub(/^# ?/, ""); print; next } NR > 1 { exit }' "$0" 2>/dev/null
+# cmd_window opens or closes the bootstrap window on this router. It only
+# touches the timed sets: no rule is added or removed, so the camera is never
+# briefly unfiltered. Opening re-adds the allowlist addresses with a timeout
+# the kernel enforces; closing removes them, which ends the window at once.
+# Usage: window open|close|status
+cmd_window() {
+	action=${1:-status}
+	[ "${BC_DRYRUN:-0}" = 1 ] || [ "$(id -u)" = 0 ] || die "run this as root on the router"
+	if [ "${BC_DRYRUN:-0}" != 1 ] && ! window_supported; then
+		die "this router was configured without a bootstrap window (--no-bootstrap-window)"
+	fi
+	fw=$(detect_fw)
+	case "$fw" in
+	fw4) load_window_nft "$action" ;;
+	fw3) load_window_ipt "$action" ;;
+	*) die "no supported firewall found" ;;
+	esac
+	case "$action" in
+	open) set_opt BOOTSTRAP_OPEN 1 ;;
+	close) set_opt BOOTSTRAP_OPEN 0 ;;
+	*) : ;;
+	esac
+	say "BOMBECAM_RESULT status=ok window=$(window_state) firewall=$fw version=$VERSION"
+}
+
+# window_state prints open or closed, as the saved option says.
+window_state() { if bootstrap_open; then echo open; else echo closed; fi; }
+
+# window_supported reports whether the saved setup asked for a bootstrap
+# window. Routers configured with --no-bootstrap-window have no window to
+# open or close, and say so instead of failing.
+window_supported() { [ -n "$(opt BOOTSTRAP_WINDOW)" ] && bootstrap_window; }
+
+# load_window_nft ACTION adds or removes the timed elements of every bootstrap
+# set in the live table. "close" also asks nft to list the sets, so a router
+# that cannot change them reports it instead of claiming success.
+load_window_nft() {
+	[ -n "$(cam_macs)" ] || die "no cameras configured"
+	script="$BC_DIR/window.nft"
+	mkdir -p "$BC_DIR"
+	{
+		say "table inet $TABLE {"
+		if [ "$1" = open ]; then
+			set_elems_script
+		else
+			empty_elems_script
+		fi
+		say "}"
+	} >"$script"
+	run nft -f "$script"
+	rm -f "$script"
+}
+
+# set_elems_script prints, for every bootstrap set, "add element" lines with a
+# kernel timeout. The addresses come from the same cache the rules use.
+set_elems_script() {
+	for pair in "stream_setup_v4 $(setup_host)" "stream_ingress_v4 $INGRESS_HOST" \
+		"stream_ingress_http_v4 $INGRESS_HOST" "stream_api_v4 $(app_host)" "stream_media_v4 $(media_host)"; do
+		name=${pair%% *}
+		host=${pair#* }
+		for ip in $(host_ips "$host"); do
+			printf '\tadd element inet %s %s { %s timeout %ds }\n' "$TABLE" "$name" "$ip" "$BOOTSTRAP_SECONDS"
+		done
+	done
+}
+
+empty_elems_script() {
+	for name in stream_setup_v4 stream_ingress_v4 stream_ingress_http_v4 stream_api_v4 stream_media_v4; do
+		printf '\tflush set inet %s %s\n' "$TABLE" "$name"
+	done
+}
+
+# load_window_ipt is the fw3 fallback. iptables has no set with a timeout, so
+# the window is a chain that is flushed when it closes. gen_ipt inserts the
+# jump at the top of bombecam_out only while the option says open.
+load_window_ipt() {
+	iptables -N bombecam_window 2>/dev/null || true
+	iptables -F bombecam_window 2>/dev/null || true
+	if [ "$1" = open ]; then
+		for pair in "$(setup_host) $SETUP_PORT" "$INGRESS_HOST $INGRESS_PORT" \
+			"$INGRESS_HOST $INGRESS_HTTP_PORT" "$(app_host) $APP_PORT" "$(media_host) $SETUP_PORT"; do
+			host=${pair%% *}
+			port=${pair#* }
+			for ip in $(host_ips "$host"); do
+				iptables -A bombecam_window -d "$ip/32" -p tcp -m tcp --dport "$port" -j bombecam_cap
+			done
+		done
+	fi
+}
+
+usage() {	awk 'NR > 1 && /^#/ { sub(/^# ?/, ""); print; next } NR > 1 { exit }' "$0" 2>/dev/null
 }
 
 cmd=${1:-help}

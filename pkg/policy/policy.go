@@ -10,7 +10,7 @@ import (
 )
 
 // Version of the policy format. Bumped whenever the allowlist semantics change.
-const Version = "1.1.0"
+const Version = "1.2.0"
 
 // Region selects which Osaio cloud endpoints the allowlist trusts. A camera
 // enrolled in the EU talks to different hosts than one enrolled in the US, so
@@ -51,6 +51,11 @@ type Endpoints struct {
 	// acknowledging offers it never answers.
 	AppHost string
 	AppPort int
+	// MediaHost is the region's streaming server (the WebRTC media path).
+	// A camera that still holds a cloud stream open sends its video here, so
+	// every rule that leaves the setup path open must drop this host, and
+	// closing the block has to drop it as well.
+	MediaHost string
 }
 
 // GlobalIngressHost is Osaio's global ingress. It is the same name in every
@@ -70,6 +75,7 @@ var regionEndpoints = map[Region]Endpoints{
 		IngressHTTPPort: 80,
 		AppHost:         "app-us.osaio.net",
 		AppPort:         443,
+		MediaHost:       "ali-media-us.osaio.net",
 	},
 	// Observed on a WS03 enrolled in the EU: mqtts-eu and mqtts01-eu are two
 	// load-balanced control names, wss-eu is the stream-setup server.
@@ -83,6 +89,7 @@ var regionEndpoints = map[Region]Endpoints{
 		IngressHTTPPort: 80,
 		AppHost:         "app-eu.osaio.net",
 		AppPort:         443,
+		MediaHost:       "ali-media-eu.osaio.net",
 	},
 }
 
@@ -154,6 +161,34 @@ const (
 	MaxCapBytesPerSecond = 16384
 )
 
+// BootstrapSeconds is how long a camera's cloud path stays reachable each
+// time BombeCam starts a live session with it, measured from the start of the
+// attempt. The camera needs that time for the intro, the SDP answer and the
+// first media packets; a camera whose session never starts gets the time back
+// on the next attempt. The kernel closes the window by itself (an nft set
+// with a timeout), so a stopped gateway, a crashed verifier or an unplugged
+// PC cannot leave it open.
+const BootstrapSeconds = 120
+
+// MediaDropSetup and the IDs next to it are the allow rules that a closed
+// cloud path removes: everything the session needed to start, plus the
+// region's streaming server. The control channel, DNS and time stay.
+const (
+	MediaDropSetup    = "stream_setup"
+	MediaDropIngress  = "stream_ingress"
+	MediaDropIngressH = "stream_ingress_http"
+	MediaDropAPI      = "stream_api"
+	MediaDropMedia    = "stream_media"
+)
+
+// MediaDropIDs lists the allow rules a closed cloud path removes.
+var MediaDropIDs = []string{MediaDropSetup, MediaDropIngress, MediaDropIngressH, MediaDropAPI, MediaDropMedia}
+
+// HeadlineCredential is the shown sentence when the bootstrap window is on:
+// what the rules guarantee once it closes. What the camera sent before it
+// closed stays described by Headline.
+const HeadlineCredential = "A camera's cloud stream path closes %d s after BombeCam starts a session with it. Controls, DNS and time sync stay; uploads to Osaio's streaming server are dropped from then on."
+
 // Headline is the one-sentence description shown next to the setting. It is
 // deliberately limited to what the rules actually guarantee.
 const Headline = "Camera internet access is limited by destination and rate; encrypted traffic may still carry image data."
@@ -176,6 +211,23 @@ type Options struct {
 	// streams while cloud video is blocked. Intended for testing whether the
 	// camera really needs it.
 	BlockStreamSetup bool
+	// BootstrapWindow keeps the stream-setup hosts reachable only inside a
+	// timed window the kernel owns (BootstrapSeconds per attempt), instead of
+	// always. From the start of a BombeCam session that window is open; a
+	// closed cloud path reopens it for the attempt that is just starting and
+	// closes again by itself once the window is spent. The camera's own cloud
+	// viewers and uploads get the same short window once per attempt, and
+	// nothing outside it.
+	BootstrapWindow bool
+	// MediaOpen is set on documents that keep the streaming server reachable
+	// besides the timed window (stream_media rule). Only a bootstrap document
+	// uses it; a closed cloud path never does.
+	MediaOpen bool
+	// OpenWindow asks for a document whose bootstrap window is open right now:
+	// the timed sets carry the allowlist addresses with a timeout, so this
+	// file alone never leaves a camera a standing opening. A document compiled
+	// without it is closed, or open only where MediaOpen says so.
+	OpenWindow bool
 }
 
 // Compile builds the policy document for the given cameras and setting.
@@ -216,6 +268,12 @@ func Compile(subjects []Subject, s Setting, opts Options) (*Document, error) {
 	if !s.BlockCloudVideo {
 		return doc, doc.Validate()
 	}
+	if opts.BootstrapWindow {
+		doc.BootstrapSeconds = BootstrapSeconds
+	}
+	if opts.OpenWindow {
+		doc.BootstrapOpen = true
+	}
 
 	for i, host := range eps.ControlHosts {
 		id := "control"
@@ -234,38 +292,56 @@ func Compile(subjects []Subject, s Setting, opts Options) (*Document, error) {
 	}
 	if !opts.BlockStreamSetup {
 		doc.Allow = append(doc.Allow, AllowRule{
-			ID:        "stream_setup",
+			ID:        MediaDropSetup,
 			Purpose:   "Stream-setup endpoint used when a local stream starts; encrypted payload content is not inspected",
 			Protocols: []Protocol{TCP},
 			Port:      eps.StreamSetupPort,
 			Host:      eps.StreamSetupHost,
+			Bootstrap: opts.BootstrapWindow,
 		})
 		// The camera fetches its stream-configuration blobs from the global
 		// ingress before it answers a local SDP offer. Blocking it leaves the
 		// camera ACKing every command and never sending an SDP answer.
 		doc.Allow = append(doc.Allow,
 			AllowRule{
-				ID:        "stream_ingress",
+				ID:        MediaDropIngress,
 				Purpose:   "Osaio's global stream-configuration ingress the camera contacts before answering a stream request",
 				Protocols: []Protocol{TCP},
 				Port:      eps.IngressPort,
 				Host:      eps.IngressHost,
+				Bootstrap: opts.BootstrapWindow,
 			},
 			AllowRule{
-				ID:        "stream_ingress_http",
+				ID:        MediaDropIngressH,
 				Purpose:   "Plain-HTTP side of the same global ingress",
 				Protocols: []Protocol{TCP},
 				Port:      eps.IngressHTTPPort,
 				Host:      eps.IngressHost,
+				Bootstrap: opts.BootstrapWindow,
 			},
 			AllowRule{
-				ID:        "stream_api",
+				ID:        MediaDropAPI,
 				Purpose:   "Osaio API host for this region; the camera reads its stream settings from it before answering",
 				Protocols: []Protocol{TCP},
 				Port:      eps.AppPort,
 				Host:      eps.AppHost,
+				Bootstrap: opts.BootstrapWindow,
 			},
 		)
+		if opts.BootstrapWindow || opts.MediaOpen {
+			// The streaming server carries the camera's cloud viewers and
+			// its own uploads. A bootstrap document keeps it reachable only
+			// inside the timed window (Bootstrap is set); MediaOpen keeps it
+			// outside as well, which only test documents ask for.
+			doc.Allow = append(doc.Allow, AllowRule{
+				ID:        MediaDropMedia,
+				Purpose:   "Osaio's streaming server: the camera's cloud viewers and its own uploads",
+				Protocols: []Protocol{TCP},
+				Port:      eps.StreamSetupPort,
+				Host:      eps.MediaHost,
+				Bootstrap: opts.BootstrapWindow && !opts.MediaOpen,
+			})
+		}
 	}
 	doc.Allow = append(doc.Allow,
 		AllowRule{
@@ -379,6 +455,12 @@ func (d *Document) Validate() error {
 		if r.ID == "stream_api" && (r.Host != eps.AppHost || r.Port != eps.AppPort) {
 			return fmt.Errorf("allow rule %q: must be %s:%d", r.ID, eps.AppHost, eps.AppPort)
 		}
+		if r.ID == MediaDropMedia && (r.Host != eps.MediaHost || r.Port != eps.StreamSetupPort) {
+			return fmt.Errorf("allow rule %q: must be %s:%d", r.ID, eps.MediaHost, eps.StreamSetupPort)
+		}
+		if r.Bootstrap && !d.InBootstrapWindow() {
+			return fmt.Errorf("allow rule %q is timed but the document has no bootstrap window", r.ID)
+		}
 	}
 	for _, h := range eps.ControlHosts {
 		if !hasControl[h] {
@@ -386,6 +468,24 @@ func (d *Document) Validate() error {
 		}
 	}
 	return nil
+}
+
+// InBootstrapWindow reports whether the document was compiled for the timed
+// window (BootstrapSeconds > 0).
+func (d *Document) InBootstrapWindow() bool {
+	return d != nil && d.BootstrapSeconds > 0
+}
+
+// TimedRules returns the allow rules that only exist inside the bootstrap
+// window, in rule order.
+func (d *Document) TimedRules() []AllowRule {
+	var out []AllowRule
+	for _, r := range d.Allow {
+		if r.Bootstrap {
+			out = append(out, r)
+		}
+	}
+	return out
 }
 
 // containsString reports whether s is in list.

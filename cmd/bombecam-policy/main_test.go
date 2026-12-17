@@ -32,7 +32,7 @@ func TestRunTargets(t *testing.T) {
 	if code := run([]string{"-block", "yes", "-camera", "Test Camera=AA:BB:CC:DD:EE:01", "-target", "openwrt-command"}, &out, &errb); code != 0 {
 		t.Fatal(errb.String())
 	}
-	want := "sh /tmp/bombecam-router.sh apply yes --camera 'Test Camera=aa:bb:cc:dd:ee:01' --allow-stream-setup"
+	want := "sh /tmp/bombecam-router.sh apply yes --camera 'Test Camera=aa:bb:cc:dd:ee:01' --allow-stream-setup --no-bootstrap-window"
 	if strings.TrimSpace(out.String()) != want {
 		t.Fatalf("command = %q", out.String())
 	}

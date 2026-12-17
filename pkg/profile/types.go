@@ -189,6 +189,10 @@ type PrivacySettings struct {
 	RouterScriptVersion string `json:"router_script_version,omitempty"`
 	// BlockStreamSetup mirrors policy.Options.BlockStreamSetup.
 	BlockStreamSetup bool `json:"block_stream_setup,omitempty"`
+	// BootstrapWindow keeps Osaio's stream-setup hosts reachable only inside
+	// a timed window per attempt instead of always. Nil means on: it is what
+	// keeps the camera's cloud video from running after the session starts.
+	BootstrapWindow *bool `json:"bootstrap_window,omitempty"`
 	// Region is the Osaio region the camera account belongs to ("us" or
 	// "eu"). The firewall allowlist trusts only that region's servers.
 	// Empty means the default (US).
@@ -204,6 +208,10 @@ func (s PrivacySettings) Clone() PrivacySettings {
 	if s.BlockCloudVideo != nil {
 		v := *s.BlockCloudVideo
 		cp.BlockCloudVideo = &v
+	}
+	if s.BootstrapWindow != nil {
+		v := *s.BootstrapWindow
+		cp.BootstrapWindow = &v
 	}
 	if s.AppliedCameras != nil {
 		cp.AppliedCameras = append([]string(nil), s.AppliedCameras...)

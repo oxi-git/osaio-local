@@ -40,6 +40,9 @@ type RulesetConfig struct {
 	CameraInterface string
 	// Resolver looks up the allowlisted host names. Defaults to DefaultResolver.
 	Resolver func(ctx context.Context, host string) ([]net.IP, error)
+	// BootstrapWindow makes the stream-setup hosts reachable only inside a
+	// timed window the kernel closes by itself (policy.Options.BootstrapWindow).
+	BootstrapWindow bool
 }
 
 // ParseCameras turns "Name=MAC" / "MAC" entries into policy subjects.
@@ -127,7 +130,15 @@ func (m *RulesetManager) snapshot() ([]policy.Subject, policy.Region, bool) {
 func (m *RulesetManager) Document(block bool) (*policy.Document, error) {
 	subs, region, blockSetup := m.snapshot()
 	return policy.Compile(subs, policy.Setting{BlockCloudVideo: block, Region: region},
-		policy.Options{BlockStreamSetup: blockSetup})
+		policy.Options{BlockStreamSetup: blockSetup, BootstrapWindow: m.WindowEnabled()})
+}
+
+// WindowEnabled reports whether the stream-setup hosts live behind a timed
+// window rather than a standing allow.
+func (m *RulesetManager) WindowEnabled() bool {
+	m.mu.RLock()
+	defer m.mu.RUnlock()
+	return m.cfg.BootstrapWindow
 }
 
 // Region returns the Osaio region the allowlist is built for.
@@ -183,6 +194,64 @@ func (m *RulesetManager) Reconfigure(cameras []string, region policy.Region, blo
 	m.cfg.BlockStreamSetup = blockStreamSetup
 	m.subjects = subs
 	return nil
+}
+
+// SetWindow switches the stream-setup hosts between a standing allow and a
+// timed bootstrap window. It only validates; the caller re-applies the rules.
+func (m *RulesetManager) SetWindow(on bool) error {
+	if _, err := policy.Compile(m.subjectsLockedCopy(), policy.Setting{BlockCloudVideo: true, Region: m.Region()},
+		policy.Options{BlockStreamSetup: m.BlockStreamSetupEnabled(), BootstrapWindow: on}); err != nil {
+		return err
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.cfg.BootstrapWindow = on
+	return nil
+}
+
+func (m *RulesetManager) subjectsLockedCopy() []policy.Subject {
+	m.mu.RLock()
+	defer m.mu.RUnlock()
+	out := make([]policy.Subject, len(m.subjects))
+	copy(out, m.subjects)
+	return out
+}
+
+// OpenWindow applies the ruleset with the stream-setup hosts reachable for
+// policy.BootstrapSeconds. The kernel holds the timeout, so a gateway that
+// dies right after opening cannot leave the window open. Re-applying an open
+// window restarts it; the ruleset itself is unchanged.
+func (m *RulesetManager) OpenWindow(ctx context.Context) error {
+	ruleset, err := m.renderWindow(ctx, true)
+	if err != nil {
+		return err
+	}
+	return m.applyRendered(ctx, ruleset, true)
+}
+
+// CloseWindow applies the ruleset with the stream-setup hosts closed again.
+func (m *RulesetManager) CloseWindow(ctx context.Context) error {
+	ruleset, err := m.renderWindow(ctx, false)
+	if err != nil {
+		return err
+	}
+	return m.applyRendered(ctx, ruleset, true)
+}
+
+// renderWindow compiles the ruleset with the bootstrap window open or closed.
+// A closed window keeps the sets declared but empty, so closing is the same
+// file as a normal apply.
+func (m *RulesetManager) renderWindow(ctx context.Context, open bool) (string, error) {
+	subs, region, blockSetup := m.snapshot()
+	doc, err := policy.Compile(subs, policy.Setting{BlockCloudVideo: true, Region: region},
+		policy.Options{BlockStreamSetup: blockSetup, BootstrapWindow: m.WindowEnabled(), OpenWindow: open})
+	if err != nil {
+		return "", err
+	}
+	m.mu.RLock()
+	resolved := m.resolvedLocked()
+	m.mu.RUnlock()
+	return m.renderer.Compile(doc, resolved)
 }
 
 // Resolved returns the currently allowed addresses per host.

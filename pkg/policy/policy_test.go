@@ -269,3 +269,81 @@ func TestValidateRejectsForeignRegionHosts(t *testing.T) {
 		t.Fatal("document validated with mismatched region hosts")
 	}
 }
+func TestBootstrapWindowIsTimed(t *testing.T) {
+	doc, err := Compile([]Subject{testCam}, Setting{BlockCloudVideo: true}, Options{BootstrapWindow: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !doc.InBootstrapWindow() || doc.BootstrapSeconds != BootstrapSeconds {
+		t.Fatalf("window = %v for %ds", doc.InBootstrapWindow(), doc.BootstrapSeconds)
+	}
+	// Every rule that reaches Osaio's stream path must expire with the
+	// window: a standing allow is exactly the leak this replaces.
+	timed := map[string]bool{}
+	for _, r := range doc.TimedRules() {
+		timed[r.ID] = true
+	}
+	for _, id := range MediaDropIDs {
+		if !timed[id] {
+			t.Errorf("%s is not in the window", id)
+		}
+	}
+	for _, id := range []string{"control", "dns", "time"} {
+		if timed[id] {
+			t.Errorf("%s must stay a standing allow", id)
+		}
+		if _, ok := doc.Rule(id); !ok {
+			t.Errorf("missing %s rule", id)
+		}
+	}
+	media, ok := doc.Rule(MediaDropMedia)
+	if !ok || media.Host != "ali-media-us.osaio.net" || media.Port != StreamSetupPort {
+		t.Fatalf("media rule = %+v", media)
+	}
+}
+
+func TestBootstrapWindowMediaOpen(t *testing.T) {
+	// MediaOpen keeps the streaming host outside the window: the camera can
+	// upload while a session is live, and the document never closes on it.
+	doc, err := Compile([]Subject{testCam}, Setting{BlockCloudVideo: true}, Options{BootstrapWindow: true, MediaOpen: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	media, _ := doc.Rule(MediaDropMedia)
+	if media.Bootstrap {
+		t.Fatal("media rule is timed despite MediaOpen")
+	}
+	for _, id := range []string{MediaDropSetup, MediaDropIngress, MediaDropIngressH, MediaDropAPI} {
+		r, _ := doc.Rule(id)
+		if !r.Bootstrap {
+			t.Errorf("%s is not timed", id)
+		}
+	}
+}
+
+func TestBootstrapWindowOffKeepsStandingAllows(t *testing.T) {
+	doc, err := Compile([]Subject{testCam}, Setting{BlockCloudVideo: true}, Options{BlockStreamSetup: false})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if doc.InBootstrapWindow() || doc.BootstrapSeconds != 0 {
+		t.Fatalf("window = %v", doc.InBootstrapWindow())
+	}
+	if _, ok := doc.Rule(MediaDropMedia); ok {
+		t.Fatal("media rule exists without the window")
+	}
+	if len(doc.TimedRules()) != 0 {
+		t.Fatalf("timed rules = %d", len(doc.TimedRules()))
+	}
+}
+
+func TestValidateRejectsTimedRuleOutsideWindow(t *testing.T) {
+	doc, err := Compile([]Subject{testCam}, Setting{BlockCloudVideo: true}, Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	doc.Allow[0].Bootstrap = true
+	if err := doc.Validate(); err == nil {
+		t.Fatal("a timed rule validated in a document with no window")
+	}
+}

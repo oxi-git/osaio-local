@@ -1585,6 +1585,10 @@ func (sm *StreamManager) streamOnce(ctx context.Context, mc *ManagedCamera, c *b
 		} else {
 			fmt.Printf("[%s] local media confirmed; signaling stays open for controls\n", dev.Name)
 		}
+
+		// The cloud stream path was only open long enough to start this
+		// session. Close it now: the camera's video must travel on the LAN.
+		go closeBootstrapWindow(context.Background(), sm)
 	}
 
 	sig.SetOnMsg(v.OnMessage)

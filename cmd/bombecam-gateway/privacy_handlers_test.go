@@ -876,6 +876,62 @@ func TestRouterApplyWarningsOldScript(t *testing.T) {
 	}
 }
 
+func TestCloseRouterBootstrapWindow(t *testing.T) {
+	_, _, pm, _, _, _ := setupFullTestEnvironment(t)
+	seedPrivacyProfile(t, pm, map[string]profile.CameraProfile{})
+	calls := stubRouter(t, okRouter("nftables"))
+	_, _ = pm.Update(context.Background(), func(p *profile.Profile) error {
+		p.Privacy.Backend = profile.FirewallBackendRouter
+		p.Privacy.RouterAddress = "192.168.8.1:22"
+		p.Privacy.RouterUser = "root"
+		p.Privacy.RouterConnected = true
+		p.Privacy.RouterHostKey = "SHA256:routerkey"
+		p.Privacy.RouterHostKeyType = "ssh-ed25519"
+		p.RouterKey = profile.SecretString(testKeys.PEM())
+		return nil
+	})
+	prof := pm.GetProfile()
+	closeRouterBootstrapWindow(context.Background(), prof)
+	if len(*calls) != 1 {
+		t.Fatalf("expected one router call, got %d", len(*calls))
+	}
+	c := (*calls)[0]
+	if !c.viaKey() || c.command != openwrt.GateWindow+" close" {
+		t.Fatalf("unexpected command %q", c.command)
+	}
+	if len(c.stdin) != 0 {
+		t.Fatalf("the window verb takes no input, got %q", c.stdin)
+	}
+	if res, ok := openwrt.ParseResult("BOMBECAM_RESULT status=ok window=closed"); !ok || res.Fields["window"] != "closed" {
+		t.Fatalf("script window reply not understood")
+	}
+}
+
+// TestCloseRouterBootstrapWindowSkipped: a window that is off, or a router
+// that is not connected, costs no SSH round trip.
+func TestCloseRouterBootstrapWindowSkipped(t *testing.T) {
+	_, _, pm, _, _, _ := setupFullTestEnvironment(t)
+	seedPrivacyProfile(t, pm, map[string]profile.CameraProfile{})
+	calls := stubRouter(t, okRouter("nftables"))
+	closeRouterBootstrapWindow(context.Background(), pm.GetProfile()) // nothing connected
+	if len(*calls) != 0 {
+		t.Fatalf("no router call expected, got %d", len(*calls))
+	}
+	_, _ = pm.Update(context.Background(), func(p *profile.Profile) error {
+		off := false
+		p.Privacy.Backend = profile.FirewallBackendRouter
+		p.Privacy.RouterAddress = "192.168.8.1:22"
+		p.Privacy.RouterConnected = true
+		p.Privacy.BootstrapWindow = &off
+		p.RouterKey = profile.SecretString(testKeys.PEM())
+		return nil
+	})
+	closeRouterBootstrapWindow(context.Background(), pm.GetProfile()) // window turned off
+	if len(*calls) != 0 {
+		t.Fatalf("no router call expected with the window off, got %d", len(*calls))
+	}
+}
+
 func TestPickRouterAddress(t *testing.T) {
 	_, mainNet, _ := net.ParseCIDR("10.0.0.23/24")
 	_, travelNet, _ := net.ParseCIDR("192.168.8.123/24")

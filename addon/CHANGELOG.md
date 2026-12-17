@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.7 — 2026-12-17
+
+**Add-on / camera firewall**
+- The cloud video path now closes itself once a stream starts. The camera still reaches the Osaio servers long enough to be initialised — the setup, ingress and API endpoints, plus the media server, accept traffic in a timed window the kernel enforces — and the window closes the moment local media is confirmed, so the feed no longer keeps leaving for the internet while you watch it on the LAN. If BombeCam never confirms the stream (or stops while the window is open), the kernel's 120-second timeout closes it anyway; a stopped add-on cannot leave the path open. Controls, DNS and time sync are unaffected and stay allowed.
+- The window is a new setting, on by default; routers set up without it keep the older standing allowlist.
+
 ## 1.3.6 — 2026-12-07
 
 **Add-on / camera firewall**

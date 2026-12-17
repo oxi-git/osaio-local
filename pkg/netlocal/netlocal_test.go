@@ -59,14 +59,14 @@ func TestApplySendsConfigAndBearer(t *testing.T) {
 	defer srv.Close()
 
 	err := New(srv.URL, "secret-token").Apply(context.Background(), true,
-		[]string{"aa:bb:cc:dd:ee:01", "aa:bb:cc:dd:ee:02"}, "eu", true)
+		[]string{"aa:bb:cc:dd:ee:01", "aa:bb:cc:dd:ee:02"}, "eu", true, true)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(got) != 4 {
+	if len(got) != 5 {
 		t.Fatalf("body has %d fields: %v", len(got), got)
 	}
-	if got["block_cloud_video"] != true || got["region"] != "eu" || got["block_stream_setup"] != true {
+	if got["block_cloud_video"] != true || got["region"] != "eu" || got["block_stream_setup"] != true || got["bootstrap_window"] != true {
 		t.Fatalf("body = %v", got)
 	}
 	cams, _ := got["cameras"].([]any)
@@ -83,7 +83,7 @@ func TestApplyWithNoCamerasSendsEmptyList(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	if err := New(srv.URL, "").Apply(context.Background(), false, nil, "us", false); err != nil {
+	if err := New(srv.URL, "").Apply(context.Background(), false, nil, "us", false, true); err != nil {
 		t.Fatal(err)
 	}
 	if cams, ok := got["cameras"].([]any); !ok || len(cams) != 0 {
@@ -99,7 +99,7 @@ func TestNon2xxReturnsErrorWithBody(t *testing.T) {
 	defer srv.Close()
 	c := New(srv.URL, "")
 
-	err := c.Apply(context.Background(), true, []string{"aa:bb:cc:dd:ee:01"}, "us", false)
+	err := c.Apply(context.Background(), true, []string{"aa:bb:cc:dd:ee:01"}, "us", false, true)
 	if err == nil || !strings.Contains(err.Error(), "502") || !strings.Contains(err.Error(), "iptables refused the rule") {
 		t.Fatalf("Apply error = %v", err)
 	}

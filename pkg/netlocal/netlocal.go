@@ -33,6 +33,7 @@ type Status struct {
 	Region           string              `json:"region"`
 	Cameras          []string            `json:"cameras"`
 	BlockStreamSetup bool                `json:"block_stream_setup"`
+	BootstrapWindow  bool                `json:"bootstrap_window"`
 	AllowedAddresses map[string][]string `json:"allowed_addresses"`
 	Headline         string              `json:"headline"`
 	OS               string              `json:"os"`
@@ -99,8 +100,13 @@ func (c *Client) Status(ctx context.Context) (Status, error) {
 
 // Apply sends the whole desired state to the daemon. A 2xx reply means the
 // rules were applied; 4xx means the request was invalid, 5xx that applying
-// failed.
-func (c *Client) Apply(ctx context.Context, block bool, cameras []string, region string, blockStreamSetup bool) error {
+// failed. bootstrapWindow keeps the stream-setup hosts behind a timed window
+// instead of a standing allow.
+func (c *Client) Apply(ctx context.Context, block bool, cameras []string, region string, blockStreamSetup, bootstrapWindow bool) error {
+	return c.apply(ctx, block, cameras, region, blockStreamSetup, bootstrapWindow)
+}
+
+func (c *Client) apply(ctx context.Context, block bool, cameras []string, region string, blockStreamSetup, window bool) error {
 	if cameras == nil {
 		cameras = []string{}
 	}
@@ -109,7 +115,8 @@ func (c *Client) Apply(ctx context.Context, block bool, cameras []string, region
 		Cameras          []string `json:"cameras"`
 		Region           string   `json:"region"`
 		BlockStreamSetup bool     `json:"block_stream_setup"`
-	}{block, cameras, region, blockStreamSetup})
+		BootstrapWindow  bool     `json:"bootstrap_window"`
+	}{block, cameras, region, blockStreamSetup, window})
 	if err != nil {
 		return err
 	}
@@ -128,6 +135,34 @@ func (c *Client) Apply(ctx context.Context, block bool, cameras []string, region
 		return responseError(resp)
 	}
 	// The reply repeats the status; the caller re-reads Status to check it.
+	_, _ = io.Copy(io.Discard, resp.Body)
+	return nil
+}
+
+// Window opens or closes the camera's bootstrap window without resending the
+// camera list. Opening gives the cached allowlist addresses a kernel timeout;
+// closing removes them at once. Both leave every other rule untouched.
+func (c *Client) Window(ctx context.Context, open bool) error {
+	body, err := json.Marshal(struct {
+		Open bool `json:"open"`
+	}{open})
+	if err != nil {
+		return err
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.BaseURL+"/api/v1/net/window", bytes.NewReader(body))
+	if err != nil {
+		return err
+	}
+	req.Header.Set("Content-Type", "application/json")
+	c.authorize(req)
+	resp, err := c.http.Do(req)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		return responseError(resp)
+	}
 	_, _ = io.Copy(io.Discard, resp.Body)
 	return nil
 }

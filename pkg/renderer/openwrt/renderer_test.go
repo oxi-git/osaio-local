@@ -85,7 +85,7 @@ func TestApplyArgs(t *testing.T) {
 		t.Fatal(err)
 	}
 	got := strings.Join(args, "|")
-	want := "apply|yes|--camera|Test Camera=aa:bb:cc:dd:ee:01|--camera|Porch=aa:bb:cc:dd:ee:02|--allow-stream-setup"
+	want := "apply|yes|--camera|Test Camera=aa:bb:cc:dd:ee:01|--camera|Porch=aa:bb:cc:dd:ee:02|--allow-stream-setup|--no-bootstrap-window"
 	if got != want {
 		t.Fatalf("args = %s\nwant   %s", got, want)
 	}
@@ -110,7 +110,7 @@ func TestApplyArgsEU(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := "apply|yes|--camera|Test Camera=aa:bb:cc:dd:ee:01|--camera|Porch=aa:bb:cc:dd:ee:02|--allow-stream-setup|--region|eu"
+	want := "apply|yes|--camera|Test Camera=aa:bb:cc:dd:ee:01|--camera|Porch=aa:bb:cc:dd:ee:02|--allow-stream-setup|--no-bootstrap-window|--region|eu"
 	if got := strings.Join(args, "|"); got != want {
 		t.Fatalf("args = %s\nwant   %s", got, want)
 	}
@@ -677,5 +677,63 @@ func TestScriptConnectGateUninstall(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(root, "etc/bombecam")); !os.IsNotExist(err) {
 		t.Fatal("config left behind after uninstall")
+	}
+}
+
+func TestScriptBootstrapWindowRender(t *testing.T) {
+	sh, env, root := shellEnv(t, "fw4")
+	// Every window host needs a cached address: the script omits the elements
+	// line of an empty set while the Go renderer writes an empty list, so the
+	// two outputs only line up when all of them resolve.
+	must(t, os.WriteFile(filepath.Join(root, "etc/bombecam/ips"), []byte(
+		"mqtts02-us.osaio.net 3.1.2.3 20000\n"+
+			"mqtts02-us.osaio.net 3.1.2.4 20000\n"+
+			"wss-us.osaio.net 52.9.9.9 20000\n"+
+			"global.osaio.net 54.225.180.109 20000\n"+
+			"app-us.osaio.net 8.209.118.219 20000\n"+
+			"ali-media-us.osaio.net 13.7.7.7 20000\n"), 0o644))
+	out, err := runScript(t, sh, env, root, "render", "yes",
+		"--camera", "Test Camera=AA:BB:CC:DD:EE:01", "--camera", "Porch=aa-bb-cc-dd-ee-02", "--bootstrap-window")
+	if err != nil {
+		t.Fatalf("render failed: %v\n%s", err, out)
+	}
+	if !strings.Contains(out, "flags timeout") {
+		t.Fatalf("window render has no timed set:\n%s", out)
+	}
+	// The script's preview opens the window, so the elements carry the same
+	// timeout the kernel will enforce.
+	if !strings.Contains(out, "timeout 120s") {
+		t.Fatalf("preview window is closed:\n%s", out)
+	}
+	doc, _ := policy.Compile(cams, policy.Setting{BlockCloudVideo: true},
+		policy.Options{BootstrapWindow: true, OpenWindow: true})
+	r, _ := nftables.NewRenderer(nftables.DefaultConfig())
+	goOut, err := r.Compile(doc, map[string][]net.IP{
+		policy.ControlHost:       {net.ParseIP("3.1.2.3"), net.ParseIP("3.1.2.4")},
+		policy.StreamSetupHost:   {net.ParseIP("52.9.9.9")},
+		policy.GlobalIngressHost: {net.ParseIP("54.225.180.109")},
+		"app-us.osaio.net":       {net.ParseIP("8.209.118.219")},
+		"ali-media-us.osaio.net": {net.ParseIP("13.7.7.7")},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if a, b := normalizeNft(out), normalizeNft(goOut); a != b {
+		t.Fatalf("script and Go renderer disagree on the window\n--- script\n%s\n--- go\n%s", a, b)
+	}
+}
+
+func TestScriptBootstrapWindowOff(t *testing.T) {
+	sh, env, root := shellEnv(t, "fw4")
+	out, err := runScript(t, sh, env, root, "render", "yes",
+		"--camera", "Test Camera=AA:BB:CC:DD:EE:01", "--no-bootstrap-window")
+	if err != nil {
+		t.Fatalf("render failed: %v\n%s", err, out)
+	}
+	if strings.Contains(out, "flags timeout") {
+		t.Fatalf("standing allow rendered as a timed set:\n%s", out)
+	}
+	if strings.Contains(out, policy.MediaDropMedia) {
+		t.Fatalf("media rule exists without the window:\n%s", out)
 	}
 }

@@ -191,3 +191,74 @@ func must(t *testing.T, err error) {
 		t.Fatal(err)
 	}
 }
+func TestWindowRenderOpensAndClosesWithoutChangingRules(t *testing.T) {
+	answers := map[string][]string{
+		"wss-us.osaio.net":       {"52.9.9.9"},
+		"global.osaio.net":       {"54.225.180.109"},
+		"app-us.osaio.net":       {"8.209.118.219"},
+		"mqtts02-us.osaio.net":   {"3.1.2.3"},
+		"ali-media-us.osaio.net": {"13.7.7.7"},
+	}
+	m, err := NewRulesetManager(RulesetConfig{
+		Cameras:         []string{"Test Camera=aa:bb:cc:dd:ee:01"},
+		Resolver:        fakeResolver(answers),
+		BootstrapWindow: true,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := m.Resolve(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	open, err := m.renderWindow(context.Background(), true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	closed, err := m.renderWindow(context.Background(), false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(open, "52.9.9.9 timeout 120s") {
+		t.Fatalf("open window has no timed element:\n%s", open)
+	}
+	if strings.Contains(closed, "timeout 120s") {
+		t.Fatalf("closed window still carries elements:\n%s", closed)
+	}
+	// Only the set elements differ: closing must not need a rule change.
+	strip := func(s string) string {
+		var keep []string
+		for _, line := range strings.Split(s, "\n") {
+			if strings.Contains(line, "timeout 120s") {
+				continue
+			}
+			keep = append(keep, line)
+		}
+		return strings.Join(keep, "\n")
+	}
+	if strip(open) != strip(closed) {
+		t.Fatalf("closing the window changed more than the element lists")
+	}
+}
+
+func TestSetWindowSwitchesTheManager(t *testing.T) {
+	m, err := NewRulesetManager(RulesetConfig{Cameras: []string{"Front=aa:bb:cc:dd:ee:01"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if m.WindowEnabled() {
+		t.Fatal("window on by default")
+	}
+	if err := m.SetWindow(true); err != nil {
+		t.Fatal(err)
+	}
+	if !m.WindowEnabled() {
+		t.Fatal("window did not switch on")
+	}
+	doc, err := m.Document(true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !doc.InBootstrapWindow() {
+		t.Fatal("manager document is not a window document")
+	}
+}

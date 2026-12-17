@@ -9,13 +9,14 @@ These pages explain why BombeCam needs the Osaio server key and app ID, how to s
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Find where configuration, the cloud client, device control and media live |
 | [MAINTAINERS.md](MAINTAINERS.md) | Run the tests, cut a release, or handle a vendor change in code |
 | [MODULARIZATION_PLAN.md](MODULARIZATION_PLAN.md) | See what has been separated already and what is left |
+| [FIRMWARE_OTA.md](FIRMWARE_OTA.md) | See which endpoints the Osaio app uses to check for and start a camera firmware update |
 
 Release steps are in [../releasing.md](../releasing.md). Contribution rules are in [CONTRIBUTING.md](../../CONTRIBUTING.md). Warranty and affiliation terms are in [DISCLAIMER.md](../../DISCLAIMER.md).
 
 ## What these pages do not contain
 
 - The key and app ID values. They are not in the code either: builds take them from `osaio-setup.txt` or GitHub Actions secrets ([CONFIGURATION.md](CONFIGURATION.md#building-with-a-key)); the web page never shows them.
-- Vendor server addresses, message formats or the signing method. Those live in the code (`pkg/bridge`).
+- The signing method, and vendor server addresses and message formats beyond what a protocol note needs to explain a confirmed finding. The code in `pkg/bridge` is the source of truth.
 - Account details, device identifiers, network addresses or test data from anyone's setup. Examples use placeholders.
 
 ## How sure are these pages?
