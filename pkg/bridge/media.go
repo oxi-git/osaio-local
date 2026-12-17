@@ -934,12 +934,20 @@ func (v *Viewer) SameLoginViewerActive(d time.Duration) bool {
 }
 
 func (v *Viewer) OnMessage(method string, data any) {
+	// The camera acknowledges our own commands with an empty Data, so a nil
+	// one is routine; but an answer that arrives empty is the difference
+	// between a camera that stayed silent and one that answered nothing, and
+	// the stream waits on it either way.
 	if data == nil {
+		if strings.Contains(method, "SdpAnswer") || strings.Contains(method, "IceCandidate") {
+			fmt.Printf("[%s] WS recv dropped: %s arrived with no data\n", v.model, method)
+		}
 		return
 	}
 	fmt.Printf("[%s] WS recv: %s\n", v.model, method)
 	dataMap, ok := data.(map[string]any)
 	if !ok {
+		fmt.Printf("[%s] WS recv dropped: %s data is %T, not an object\n", v.model, method, data)
 		return
 	}
 	// The vendor socket also carries the camera's replies to other viewers,

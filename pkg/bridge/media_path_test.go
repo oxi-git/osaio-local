@@ -89,3 +89,24 @@ func TestOnMessage_NotesSameLoginViewer(t *testing.T) {
 		t.Fatal("the window must bound how long it counts")
 	}
 }
+
+// A message whose Data is missing or is not an object is dropped, but an
+// answer among them is not dropped silently: a camera that answered with
+// nothing and one that never answered look the same in the stream's wait.
+func TestOnMessage_DropsMalformedPayloads(t *testing.T) {
+	v := &Viewer{model: "t", vc: &VideoCall{SessionID: "usr0bombecam000a:e56:OWN"}}
+	for _, m := range []struct {
+		method string
+		data   any
+	}{
+		{"response.SdpAnswer", nil},
+		{"event.IceCandidate", nil},
+		{"response.SdpAnswer", "not an object"},
+		{"service.Switch", []any{1, 2}},
+	} {
+		v.OnMessage(m.method, m.data)
+	}
+	if len(v.pendingICE) != 0 {
+		t.Fatalf("a malformed message left %d candidates pending", len(v.pendingICE))
+	}
+}
