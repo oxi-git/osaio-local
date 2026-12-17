@@ -10,6 +10,7 @@ These pages explain why BombeCam needs the Osaio server key and app ID, how to s
 | [MAINTAINERS.md](MAINTAINERS.md) | Run the tests, cut a release, or handle a vendor change in code |
 | [MODULARIZATION_PLAN.md](MODULARIZATION_PLAN.md) | See what has been separated already and what is left |
 | [FIRMWARE_OTA.md](FIRMWARE_OTA.md) | See which endpoints the Osaio app uses to check for and start a camera firmware update |
+| [HANDOFF-stream-drop.md](HANDOFF-stream-drop.md) | Pick up the open investigation into a webcam stream that drops before the SDP answer arrives |
 
 Release steps are in [../releasing.md](../releasing.md). Contribution rules are in [CONTRIBUTING.md](../../CONTRIBUTING.md). Warranty and affiliation terms are in [DISCLAIMER.md](../../DISCLAIMER.md).
 
