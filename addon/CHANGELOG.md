@@ -3,13 +3,14 @@
 ## 1.3.8 — 2026-12-17
 
 **Tests**
-- The end-to-end router tests no longer fail on slow machines: a privacy change now waits the 90 seconds the gateway itself allows, instead of the harness's 5-second default. 1.3.7's behaviour is unchanged.
+- The end-to-end router tests let a router update take as long as it really can. The harness used a 5-second timeout for every request, so on a slow CI runner connecting or toggling a camera sometimes timed out mid-SSH and failed the run; privacy changes now wait up to 90 seconds, the same bound the gateway itself uses. 1.3.7's behaviour is unchanged.
 
 ## 1.3.7 — 2026-12-17
 
 **Add-on / camera firewall**
 - The cloud video path now closes itself once a stream starts. The camera still reaches the Osaio servers long enough to be initialised — the setup, ingress and API endpoints, plus the media server, accept traffic in a timed window the kernel enforces — and the window closes the moment local media is confirmed, so the feed no longer keeps leaving for the internet while you watch it on the LAN. If BombeCam never confirms the stream (or stops while the window is open), the kernel's 120-second timeout closes it anyway; a stopped add-on cannot leave the path open. Controls, DNS and time sync are unaffected and stay allowed.
-- The window is a new setting, on by default; routers set up without it keep the older standing allowlist.
+- The window is a new add-on/gateway setting, on by default. Routers set up with `--no-bootstrap-window` keep the older standing allowlist.
+- Router script 1.2.0: the same timed window for the router backend, driven by the new `window close` gate verb, so a router refuses the camera's video path just as soon as the add-on does.
 
 ## 1.3.6 — 2026-12-07
 
