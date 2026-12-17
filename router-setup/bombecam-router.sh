@@ -609,6 +609,9 @@ load_rules() {
 			return 0
 		fi
 		gen_ipt | iptables-restore -n || die "iptables-restore rejected the rules"
+		# iptables-restore does not touch bombecam_window (it is not in the
+		# ruleset), so the bootstrap window is filled from the saved state.
+		load_window_ipt "$(bootstrap_open && echo open || echo closed)"
 		ensure_jumps iptables bombecam_out
 		if have ip6tables; then
 			ip6tables -N bombecam_v6 2>/dev/null
@@ -640,7 +643,7 @@ unload_rules() {
 	if [ "${BC_DRYRUN:-0}" = 1 ]; then
 		case "$fw" in
 		fw4) run nft delete table inet $TABLE ;;
-		fw3) say "[dry-run] remove bombecam iptables chains" ;;
+		fw3) say "[dry-run] remove bombecam iptables chains (out, cap, window)" ;;
 		esac
 		return 0
 	fi
@@ -651,8 +654,10 @@ unload_rules() {
 		remove_jumps iptables bombecam_out
 		iptables -F bombecam_out 2>/dev/null
 		iptables -F bombecam_cap 2>/dev/null
+		iptables -F bombecam_window 2>/dev/null
 		iptables -X bombecam_out 2>/dev/null
 		iptables -X bombecam_cap 2>/dev/null
+		iptables -X bombecam_window 2>/dev/null
 	fi
 	if have ip6tables; then
 		remove_jumps ip6tables bombecam_v6
