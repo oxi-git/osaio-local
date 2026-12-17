@@ -248,9 +248,11 @@ connections_clean() {
 
 # A stream the camera opened before blocking: 100 UDP packets/s to the "relay",
 # counting the echoes that come back. stream_rate prints echoes per second.
+# The client counts echoes itself, because the camera sends to the relay too
+# during the traffic matrix, so the server log cannot tell the runs apart.
 stream_start() {
 	rm -f "$WORK/stream.count"
-	ip netns exec bc_cam python3 "$WORK/client.py" stream 1.2.3.4 3478 "$WORK/stream.count" &
+	X bc_cam python3 "$WORK/client.py" stream 1.2.3.4 3478 "$WORK/stream.count" &
 	sleep 1
 }
 stream_stop() {
