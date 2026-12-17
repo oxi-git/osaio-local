@@ -37,6 +37,7 @@ The **Source code** archives that GitHub adds to every release are for [building
 - [The web page](#the-web-page)
 - [Using the streams (Frigate, Home Assistant, VLC)](#using-the-streams-frigate-home-assistant-vlc)
 - [Home Assistant](#home-assistant)
+- [Pan and tilt from Home Assistant over HTTP](#pan-and-tilt-from-home-assistant-over-http)
 - [How BombeCam works](#how-bombecam-works)
 - [Block cloud video](#block-cloud-video)
 - [Security and privacy](#security-and-privacy)
@@ -85,6 +86,7 @@ Model codes are matched loosely, so a code with extra letters or a hardware revi
 - **4G cameras** such as GW40 are recognized in the control mapping but remain unverified. They are outside the supported local Wi-Fi streaming and [Block cloud video](#block-cloud-video) setup. Their presence in an Osaio account does not establish that BombeCam can stream them through a relay.
 - **Other apps, other products.** Only cameras that use the Osaio app work. The same brands also sell action cameras and other products that use different apps; those don't.
 - **A model that isn't listed** may work if it uses the same Osaio protocol. It gets pan/tilt buttons and no spotlight by default; those buttons do not prove the camera has a motor or that streaming works.
+- **Pan/tilt from an automation without the integration (optional).** An automation can send `POST /api/v1/cameras/{id}/ptz` to the gateway with an API token, instead of pressing the integration's buttons. Start BombeCam so other devices can reach it (`-http 0.0.0.0:8654`), mint the token once, and use it in a `rest_command`; see [Pan and tilt from Home Assistant over HTTP](#pan-and-tilt-from-home-assistant-over-http).
 
 If your model is missing or shows the wrong controls, or you've tried one of the models above, open an issue with its brand, model code from the **Cameras** tab, firmware version, BombeCam version, and which features you verified (video, sound, audible talkback, controls). Include relevant `gateway.log` lines after removing camera names, device IDs, email addresses, passwords and tokens.
 
@@ -191,6 +193,87 @@ The repository ships a Home Assistant integration in `custom_components/bombecam
 
 The integration↔gateway contract and entity list are in [docs/technical/HA_INTEGRATION.md](docs/technical/HA_INTEGRATION.md); a ready-made dashboard card is in [docs/examples/webcam-card.yaml](docs/examples/webcam-card.yaml).
 
+## Pan and tilt from Home Assistant over HTTP
+
+The **BombeCam** integration above is the normal way to move a camera from Home Assistant: install it, and each camera gets pan, tilt and stop buttons. An automation is the other way: it can call the gateway's `POST /api/v1/cameras/{id}/ptz` directly. Or you can drop the integration and send the same request yourself with a `rest_command`. The rest of this section is for the second case; nothing in it is needed when the integration is installed.
+
+The Host, Origin and sign-in guards apply to this route like every other API route, so a LAN client authenticates with an API token: a bearer token also needs no CSRF header. Nothing else is opened by this recipe.
+
+1. Make the API reachable from the LAN: start BombeCam with `-http 0.0.0.0:8654` (the default `127.0.0.1:8654` accepts this computer only). On the add-on the bind address is already `0.0.0.0` (**Page and API bind address**), so there is nothing to change there. If you address the gateway by a name, for example `bombecam.lan`, name it in `BOMBECAM_ALLOWED_HOSTS`, or in the add-on's **Extra hostnames** option. IP addresses always pass the Host guard, so the usual `http://192.168.1.20:8654` needs no extra setting.
+2. Mint an API token once, with the **BombeCam administrator** name and password (an Osaio password does not work here). The integration does this for you on install, and a new token for a `rest_command` can be minted from the BombeCam computer:
+
+   ```bash
+   curl -sS -u 'admin:YOUR_BOMBECAM_PASSWORD' -X POST http://127.0.0.1:8654/api/v1/operator/token
+   # {"ok":true,"token":"bc_tok_..."}
+   ```
+
+   Replace `admin` with the administrator name you chose at first start. Add `-H 'X-BombeCam-Code: 123456'` when two-step sign-in is on. Tokens are kept in `api_tokens.json` next to the profile and survive a restart.
+3. Find the camera id: it is the `id` value for the camera in `GET /api/v1/inventory/discover` (the Osaio UUID):
+
+   ```bash
+   curl -sS -H 'Authorization: Bearer bc_tok_...' http://127.0.0.1:8654/api/v1/inventory/discover
+   ```
+4. Add the command and a script to Home Assistant. Replace `192.168.1.20` with the BombeCam computer's LAN address and `OSAIO_CAMERA_ID` with the id from step 3; keep the rest as is.
+
+   ```yaml
+   # configuration.yaml
+   rest_command:
+     bombecam_ws03_ptz:
+       url: "http://192.168.1.20:8654/api/v1/cameras/OSAIO_CAMERA_ID/ptz"
+       method: POST
+       headers:
+         Authorization: !secret bombecam_authorization
+         Content-Type: "application/json"
+       payload: >-
+         {"direction": "{{ direction }}", "duration_ms": {{ duration_ms | int(400) }}}
+       timeout: 5
+
+   script:
+     ws03_ptz:
+       fields:
+         direction:
+           selector:
+             select:
+               options: [left, right, up, down, stop]
+         duration_ms:
+           default: 400
+           selector:
+             number:
+               min: 0
+               max: 2000
+               unit_of_measurement: ms
+       sequence:
+         - action: rest_command.bombecam_ws03_ptz
+           data:
+             direction: "{{ direction }}"
+             duration_ms: "{{ duration_ms }}"
+   ```
+
+   ```yaml
+   # secrets.yaml
+   bombecam_authorization: "Bearer bc_tok_..."
+   ```
+5. Call it from an automation or a dashboard button. For example, `input_button.ws03_left` pans left for 400 ms:
+
+   ```yaml
+   automation:
+     - alias: "WS03: pan left"
+       triggers:
+         - trigger: state
+           entity_id: input_button.ws03_left
+       actions:
+         - action: script.ws03_ptz
+           data:
+             direction: left
+             duration_ms: 400
+   ```
+
+**Transport.** This API is plain HTTP with no TLS: the administrator password used to mint the token, and the token in every later call, travel in clear text over your network. Keep port 8654 on your own LAN or behind a VPN, never forward it from the internet, and mint the token on the BombeCam computer as shown. A token stays valid until it is removed from `api_tokens.json`, so anyone who can read that traffic can replay it.
+
+`direction` accepts `left`, `right`, `up`, `down`, `stop` (or `1`–`4`, `0`); when omitted, `duration_ms` defaults to 400 ms. The gateway sends the stop command itself when the time is up. The local MQTT control transport accepts at most 2000 ms per pulse, so use short pulses and repeat them for a longer pan; on a local-control setup a longer value fails with HTTP 503. A successful call returns `{"ok": true, "camera": "...", "uuid": "...", "direction": 1, "direction_name": "left", "duration_ms": 400, "transport": "..."}`. Without a token the route answers `401`; an unknown camera `404`; an unreachable control transport `503`.
+
+The transport in that reply is the camera's stream transport, not the control path. While the camera is not streaming it reads `Stopped`, `unknown` or empty.
+
 ## How BombeCam works
 
 | | Path |
@@ -240,7 +323,7 @@ Details, manual setup without BombeCam, and how to check that blocking works: [d
 
 ## Security and privacy
 
-- **Web page and API** listen on `127.0.0.1:8654` by default, so only this computer can use them. BombeCam has its own **administrator** sign-in, created on this computer at first start; Osaio logins never sign anyone in to BombeCam. If you make the page reachable from the LAN (`-http 0.0.0.0:8654`), other devices must sign in as the administrator before they can see or change anything. On this computer the page opens without signing in unless you chose **Also ask for this sign-in on this PC**. Optional **two-step sign-in** asks for a code from an authenticator app (one-time recovery codes cover a lost phone). Five wrong passwords or codes from one address lock it out for 10 minutes. Passwords are stored as Argon2id hashes inside the encrypted profile. Cross-origin and DNS-rebinding requests are rejected. For a machine whose page you only open from other devices (no browser on it), set `BOMBECAM_ADMIN_PASSWORD` (and optionally `BOMBECAM_ADMIN_NAME`) once to create the administrator at start-up.
+- **Web page and API** listen on `127.0.0.1:8654` by default, so only this computer can use them. BombeCam has its own **administrator** sign-in, created on this computer at first start; Osaio logins never sign anyone in to BombeCam. If you make the page reachable from the LAN (`-http 0.0.0.0:8654`), other devices must sign in as the administrator before they can see or change anything. On this computer the page opens without signing in unless you chose **Also ask for this sign-in on this PC**. Optional **two-step sign-in** asks for a code from an authenticator app (one-time recovery codes cover a lost phone). Five wrong passwords or codes from one address lock it out for 10 minutes. Passwords are stored as Argon2id hashes inside the encrypted profile. Cross-origin and DNS-rebinding requests are rejected; IP addresses pass the Host check, and a name you reach the page through must be listed in `BOMBECAM_ALLOWED_HOSTS` (the add-on's **Extra hostnames**). For a machine whose page you only open from other devices (no browser on it), set `BOMBECAM_ADMIN_PASSWORD` (and optionally `BOMBECAM_ADMIN_NAME`) once to create the administrator at start-up.
 - **Streams** (RTSP, HLS, WebRTC) can be read by any device on your network, so NVRs can connect without setup. Turn on the **stream password** to require a user name and password. Only BombeCam on this computer may publish streams or use MediaMTX's management API, which listens on `127.0.0.1` only.
 - **Stored data:** your Osaio logins, camera list, settings and BombeCam's router key are stored in an AES-256-GCM encrypted profile: on Windows in `%LOCALAPPDATA%\Bombecam\` with the key protected by Windows DPAPI; on Linux in the data directory described above, with a key file readable only by its owner. A server key or app ID saved from the web page is kept next to it in `server.key` or `app.id`, readable only by your user. Passwords, the server key and the app ID are never written to logs.
 - **Router access:** see [Connecting the router](#block-cloud-video).
@@ -272,6 +355,8 @@ The live view always says what it is waiting for:
 ## Command-line options
 
 Every option can also be set with the environment variable shown.
+
+A name the gateway is reached by, such as `bombecam.lan`, is set with the environment variable alone: `BOMBECAM_ALLOWED_HOSTS=bombecam.lan` (comma-separated for more names). There is no command-line flag for it. IP addresses always pass the Host check; the add-on sets the same variable from its **Extra hostnames** option.
 
 ```
 -http string              web page / API address (default 127.0.0.1:8654; OSAIO_HTTP)

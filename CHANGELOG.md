@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+**Docs**
+- README: how an automation or a `rest_command` moves a camera from Home Assistant over `POST /api/v1/cameras/{id}/ptz` with an API token, next to the integration that already offers the same buttons. The API is plain HTTP on the LAN, so the recipe says to keep port 8654 off the internet.
+- README: "Extra hostnames" gained the environment variable's name. `BOMBECAM_ALLOWED_HOSTS` is the only way to set it (the add-on option feeds it); there is no `-allowed-hosts` flag.
+
 ## 1.3.8 — 2026-12-17
 
 **Tests**
