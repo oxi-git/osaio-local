@@ -1401,7 +1401,6 @@ cmd_uninstall() {
 cmd_gate() {
 	case "${SSH_ORIGINAL_COMMAND:-}" in
 	apply) gate_apply ;;
-	window) cmd_window ;;
 	"window" | "window open" | "window close" | "window status")
 		cmd_window ${SSH_ORIGINAL_COMMAND#window}
 		;;
