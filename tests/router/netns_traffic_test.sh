@@ -271,7 +271,15 @@ relay_tracked() { X bc_router conntrack -L -f ipv4 -s 192.168.8.123 -d 1.2.3.4 2
 # the router no longer tracks its connection (it was cleared, not just dropped).
 stream_cut() {
 	r=$(stream_rate)
-	[ "$r" = 0 ] && ok "$1: the stream stopped" || bad "$1: the stream still gets through ($r echoes/s)"
+	if [ "$r" = 0 ]; then
+		ok "$1: the stream stopped"
+	else
+		bad "$1: the stream still gets through ($r echoes/s)"
+		echo "--- rules:"
+		X bc_router "$WORK/ipt/iptables" -S 2>&1 | grep -i bombecam
+		echo "--- conntrack for the camera:"
+		X bc_router conntrack -L -s 192.168.8.123 2>&1 | head -20
+	fi
 	[ "$(relay_tracked)" = 0 ] && ok "$1: the router no longer tracks the earlier relay connection" ||
 		{ bad "$1: the earlier relay connection is still tracked"; X bc_router conntrack -L -s 192.168.8.123 2>/dev/null; }
 }
