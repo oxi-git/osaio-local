@@ -32,4 +32,8 @@ deploy/mosquitto/certs/
 dist/
 
 # Binaries left in the tree by `go build ./...`
+/bombecam-certgen
+/bombecam-fwinfo
 /bombecam-net
+/bombecam-policy
+/bombecam-verify
