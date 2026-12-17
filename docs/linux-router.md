@@ -28,7 +28,10 @@ Flags:
 --state-dir           persistent state (default /var/lib/bombecam)
 --masquerade          add return-path NAT, only for a machine that routes the camera subnet without NAT of its own
 --api-host/--api-port local REST API (default 127.0.0.1:8653)
+--ntp-responder       daemon: also answer the cameras' NTP requests on --gateway-ip (port 123, also BOMBECAM_NTP_RESPONDER=1)
 ```
+
+Cameras keep their clock right by asking a time server; the rules let those requests out and cap them. On a camera network with no other time source, the daemon can answer them itself instead: add `--ntp-responder` (or `BOMBECAM_NTP_RESPONDER=1`) and give it the address the cameras reach it on with `--gateway-ip`. It is off by default because it wants port 123; if that port is taken or not permitted, the daemon says so and keeps filtering.
 
 The region selects the Osaio endpoints the allowlist trusts: US (`mqtts02-us.osaio.net`, `wss-us.osaio.net`) or EU (`mqtts-eu.osaio.net`, `mqtts01-eu.osaio.net`, `wss-eu.osaio.net`). Use the region the cameras' Osaio account belongs to; the wrong one blocks their control channel.
 
