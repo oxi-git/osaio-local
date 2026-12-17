@@ -340,10 +340,20 @@ func parseDeviceList(data any) ([]Device, error) {
 
 type VideoCall struct {
 	SessionID  string `json:"session_id"`
+	Token      string `json:"token"`
 	Expired    int64  `json:"expired"`
 	DeviceICEs []ICE  `json:"device_ices"`
 	UserICEs   []ICE  `json:"user_ices"`
 }
+
+// HasToken reports whether Osaio also handed out a call token beside the
+// SessionId. Nothing uses it today: the vendor socket is opened with the
+// login's api-token and the offer carries the SessionId only, so the token is
+// read to see whether the camera expects it somewhere still unknown.
+func (vc *VideoCall) HasToken() bool {
+	return vc != nil && vc.Token != ""
+}
+
 type ICE struct {
 	URL      string `json:"iceurl"`
 	Username string `json:"username"`
@@ -365,9 +375,16 @@ func (c *Cloud) VideoCall(deviceID string) (*VideoCall, error) {
 	if code, _ := j["code"].(float64); code != 1000 {
 		return nil, fmt.Errorf("videocall code=%v", j["code"])
 	}
-	raw, _ := json.Marshal(j["data"])
+	raw, err := json.Marshal(j["data"])
+	if err != nil {
+		return nil, fmt.Errorf("%w: videocall", ErrUpstreamMalformedData)
+	}
 	var vc VideoCall
-	json.Unmarshal(raw, &vc)
+	if err := json.Unmarshal(raw, &vc); err != nil {
+		return nil, fmt.Errorf("%w: videocall", ErrUpstreamMalformedData)
+	}
+	// A boolean, never the value: it is a credential.
+	fmt.Printf("[videocall] session=%s token=%v\n", vc.SessionID, vc.HasToken())
 	return &vc, nil
 }
 
