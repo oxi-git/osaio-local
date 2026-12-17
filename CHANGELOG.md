@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+**Gateway**
+- Video now plays from cameras that mark keyframes differently from the WS03: the P5 (`GP5_T6S8A3`) is recognised directly, and for other unfamiliar cameras keyframes are recognised from the video itself instead of being treated as P-slices. If no keyframe arrives within 10 seconds, the log names what the camera sent.
+
 **Docs**
 - README: how an automation or a `rest_command` moves a camera from Home Assistant over `POST /api/v1/cameras/{id}/ptz` with an API token, next to the integration that already offers the same buttons. The API is plain HTTP on the LAN, so the recipe says to keep port 8654 off the internet.
 - README: "Extra hostnames" gained the environment variable's name. `BOMBECAM_ALLOWED_HOSTS` is the only way to set it (the add-on option feeds it); there is no `-allowed-hosts` flag.
