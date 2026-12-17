@@ -179,6 +179,7 @@ type options struct {
 	gatewayIP    string
 	wanIf        string
 	ntpPort      int
+	ntpResponder bool
 	apiHost      string
 	apiPort      int
 	apiKey       string
@@ -205,6 +206,7 @@ func main() {
 	fs.StringVar(&o.gatewayIP, "gateway-ip", getEnvOrDefault("CAMERA_GATEWAY_IP", ""), "router address on the camera network (NTP responder bind)")
 	fs.StringVar(&o.wanIf, "wan-if", getEnvOrDefault("WAN_INTERFACE", ""), "WAN interface (NAT only)")
 	fs.IntVar(&o.ntpPort, "ntp-port", 123, "local NTP responder port")
+	fs.BoolVar(&o.ntpResponder, "ntp-responder", os.Getenv("BOMBECAM_NTP_RESPONDER") == "1", "daemon: also answer NTP requests from the cameras on --gateway-ip (needs port 123)")
 	fs.StringVar(&o.apiHost, "api-host", getEnvOrDefault("BOMBECAM_NET_API_HOST", "127.0.0.1"), "local REST API bind host")
 	fs.IntVar(&o.apiPort, "api-port", getEnvIntOrDefault("BOMBECAM_NET_API_PORT", 8653), "local REST API port")
 	fs.StringVar(&o.apiKey, "api-key", getEnvOrDefault("BOMBECAM_NET_API_KEY", ""), "bearer token for the POST route")
@@ -321,6 +323,7 @@ Flags:
   --masquerade          add return-path NAT (only for a box that routes the camera subnet without NAT of its own)
   --lan-forwarding      let the camera network reach the LAN and be reached from it (the box is the camera network's router)
   --camera-if           interface facing the camera network (default: the interface whose subnet matches --camera-subnet)
+  --ntp-responder       daemon: also answer the cameras' NTP requests on --gateway-ip (port 123; also BOMBECAM_NTP_RESPONDER=1)
   --api-host/--api-port local REST API (default 127.0.0.1:8653)`)
 }
 
@@ -825,6 +828,16 @@ func runDaemon(o options) {
 		_, _ = w.Write(data)
 	})
 
+	if o.ntpResponder {
+		ep := fmt.Sprintf("%s:%d", o.gatewayIP, o.ntpPort)
+		ntp, nerr := startNTP(ep)
+		if nerr != nil {
+			fmt.Fprintf(os.Stderr, "[!] NTP responder not started on %s: %v\n", ep, nerr)
+		} else {
+			defer func() { _ = ntp.Stop() }()
+		}
+	}
+
 	apiAddr := net.JoinHostPort(o.apiHost, strconv.Itoa(o.apiPort))
 	srv := &http.Server{Addr: apiAddr, Handler: mux, ReadHeaderTimeout: 10 * time.Second}
 	go func() {
@@ -846,14 +859,24 @@ func runDaemon(o options) {
 func runNTP(bind string) {
 	stop := make(chan os.Signal, 1)
 	signal.Notify(stop, os.Interrupt, syscall.SIGTERM)
-	srv := netstack.NewNTPServer(bind)
-	if err := srv.Start(); err != nil {
+	srv, err := startNTP(bind)
+	if err != nil {
 		fmt.Fprintf(os.Stderr, "[!] NTP responder failed to start on %s: %v\n", bind, err)
 		os.Exit(1)
 	}
-	fmt.Printf("[+] NTP responder listening on %s\n", bind)
+	defer func() { _ = srv.Stop() }()
 	<-stop
-	_ = srv.Stop()
+}
+
+// startNTP binds the responder and returns it, so a caller that runs other
+// work (the daemon) can keep going when port 123 is taken or not permitted.
+func startNTP(bind string) (*netstack.NTPServer, error) {
+	srv := netstack.NewNTPServer(bind)
+	if err := srv.Start(); err != nil {
+		return nil, err
+	}
+	fmt.Printf("[+] NTP responder listening on %s\n", bind)
+	return srv, nil
 }
 
 func runNAT(cameraIf, cameraSubnet, wanIf, action string) {

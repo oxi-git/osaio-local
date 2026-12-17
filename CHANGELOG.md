@@ -6,6 +6,7 @@
 - Video now plays from cameras that mark keyframes differently from the WS03: the P5 (`GP5_T6S8A3`) is recognised directly, and for other unfamiliar cameras keyframes are recognised from the video itself instead of being treated as P-slices. If no keyframe arrives within 10 seconds, the log names what the camera sent.
 - Pan/tilt: when the stop at the end of a move fails to reach the camera, the log now says so and warns that the camera may still be moving, instead of dropping the error.
 - Shutdown: the router sync and stream-name loops now stop with the gateway instead of outliving the streams they work on. Home Assistant MQTT commands are handled at most 32 at a time; extra messages during a flood are dropped and logged.
+- `bombecam-net daemon --ntp-responder` (`BOMBECAM_NTP_RESPONDER=1`) also answers the cameras' NTP requests, so a camera network with no other time source can still sync. Off by default, because it wants port 123. A port already in use is logged and the daemon keeps filtering.
 
 **Docs**
 - README: how an automation or a `rest_command` moves a camera from Home Assistant over `POST /api/v1/cameras/{id}/ptz` with an API token, next to the integration that already offers the same buttons. The API is plain HTTP on the LAN, so the recipe says to keep port 8654 off the internet.

@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -362,4 +363,23 @@ func TestConfigWindowSwitch(t *testing.T) {
 			t.Fatalf("status = %d window = %v", rec.Code, m.WindowEnabled())
 		}
 	})
+}
+
+// The daemon starts the responder because it is asked to, never as a side
+// effect of being started, and a refused port leaves the daemon running.
+func TestStartNTPDoesNotKillTheCallerOnABusyPort(t *testing.T) {
+	first, err := startNTP("127.0.0.1:0")
+	if err != nil {
+		t.Fatalf("first responder: %v", err)
+	}
+	defer func() { _ = first.Stop() }()
+
+	addr, _ := first.Addr().(*net.UDPAddr)
+	if addr == nil {
+		t.Fatal("responder did not report its address")
+	}
+	if second, err := startNTP(addr.String()); err == nil {
+		_ = second.Stop()
+		t.Fatalf("second responder on %s should have failed", addr)
+	}
 }
