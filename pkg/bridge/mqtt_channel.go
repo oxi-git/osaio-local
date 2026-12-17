@@ -90,7 +90,9 @@ func (m *MQTTControlChannel) MovePTZ(ctx context.Context, cameraUUID string, dir
 				m.mu.Lock()
 				if !m.closed && m.ptzCancel[cameraUUID] == cancelCh {
 					delete(m.ptzCancel, cameraUUID)
-					_ = d.DispatchDesired(context.Background(), cameraUUID, map[string]any{"direction": 0})
+					if err := d.DispatchDesired(context.Background(), cameraUUID, map[string]any{"direction": 0}); err != nil {
+						fmt.Printf("[local-control] PTZ stop failed thing=%s: %v; the camera may still be moving\n", cameraUUID, err)
+					}
 				}
 				m.mu.Unlock()
 			case <-cancelCh:

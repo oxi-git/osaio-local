@@ -117,7 +117,9 @@ func (s *SignalingControlChannel) MovePTZ(ctx context.Context, cameraUUID string
 				s.mu.Lock()
 				if !s.closed && s.ptzCancel[cameraUUID] == ch {
 					delete(s.ptzCancel, cameraUUID)
-					_ = sig.Send("service.MovePTZ", map[string]any{"direction": 0})
+					if err := sig.Send("service.MovePTZ", map[string]any{"direction": 0}); err != nil {
+						fmt.Printf("[signaling-control] PTZ stop failed thing=%s: %v; the camera may still be moving\n", cameraUUID, err)
+					}
 				}
 				s.mu.Unlock()
 			case <-ch:
