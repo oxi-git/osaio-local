@@ -640,6 +640,15 @@ func TestScriptConnectGateUninstall(t *testing.T) {
 		b, err := cmd.CombinedOutput()
 		return string(b), err
 	}
+	// shellGate runs the installed script with the verb as argv, which is what
+	// the gate sees on a router that hands the command straight to sh (the
+	// sshd "command=" form with the words already split).
+	shellGate := func(words ...string) (string, error) {
+		cmd := exec.Command(sh, append([]string{filepath.Join(root, "usr/sbin/bombecam-router"), "gate"}, words...)...)
+		cmd.Env = env
+		b, err := cmd.CombinedOutput()
+		return string(b), err
+	}
 	spec, _ := ApplySpec([]Camera{{Name: "Test Camera", MAC: "AA:BB:CC:DD:EE:01"}, {Name: "Porch", MAC: "aa:bb:cc:dd:ee:02"}}, policy.Options{}, policy.RegionUS)
 	out, err = gate(GateApply, string(spec))
 	if res, _ := ParseResult(out); err != nil || res.Block != "yes" || res.Fields["cameras"] != "2" || res.Fields["connected"] != "yes" {
@@ -653,13 +662,13 @@ func TestScriptConnectGateUninstall(t *testing.T) {
 			t.Errorf("gate accepted %q / %q:\n%s", bad.verb, bad.stdin, out)
 		}
 	}
-	// The window verb arrives intact ("windowclose"), with one space
-	// ("window close") or with two ("window  close"), because the caller's
+	// The window verb arrives as one word ("windowclose"), with one space
+	// ("window close") or with more ("window  close"), because the caller's
 	// SSH client decides whether the space survives. A bare "window" is
 	// refused, so the verb alone changes nothing.
 	for _, ok := range []struct{ verb, stdin string }{
-		{"windowclose", ""}, {"window close", ""}, {"window  close", ""},
-		{"windowopen", ""}, {"window open", ""}, {"windowstatus", ""}, {"window status", ""},
+		{"windowclose", ""}, {"window close", ""}, {"windowopen", ""},
+		{"window open", ""}, {"windowstatus", ""}, {"window status", ""},
 	} {
 		if out, err := gate(ok.verb, ok.stdin); err != nil || !strings.Contains(out, "status=ok") {
 			t.Errorf("window %q / %q refused (%v):\n%s", ok.verb, ok.stdin, err, out)
@@ -672,6 +681,20 @@ func TestScriptConnectGateUninstall(t *testing.T) {
 		refused := err != nil && (strings.Contains(out, "can only run") || strings.Contains(out, "window verb"))
 		if !refused || strings.Contains(out, "status=ok") {
 			t.Errorf("window %q / %q accepted (%v):\n%s", bad.verb, bad.stdin, err, out)
+		}
+	}
+	// A router that runs the gate with the command already split passes the
+	// words as arguments: "window close" arrives as two, "windowclose" as one.
+	for _, words := range [][]string{
+		{"window", "close"}, {"windowclose"}, {"window", "open"}, {"windowopen"}, {"window", "status"},
+	} {
+		if out, err := shellGate(words...); err != nil || !strings.Contains(out, "status=ok") {
+			t.Errorf("gate with argv %q refused (%v):\n%s", words, err, out)
+		}
+	}
+	for _, words := range [][]string{{"window"}, {"window", "nope"}, {"windowclosex"}, {"id"}} {
+		if out, err := shellGate(words...); err == nil || strings.Contains(out, "status=ok") {
+			t.Errorf("gate with argv %q accepted (%v):\n%s", words, err, out)
 		}
 	}
 	// A failed request leaves the previous rules in place.

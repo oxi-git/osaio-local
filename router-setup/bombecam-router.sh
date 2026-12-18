@@ -1423,14 +1423,20 @@ cmd_uninstall() {
 # does not survive every SSH client; the spaced form is kept for anything that
 # already sends it. A bare "window" is refused.
 cmd_gate() {
+	# The verb is the command string. A router that hands the command straight
+	# to sh (sshd "command=" with the words already split) puts the verb in
+	# SSH_ORIGINAL_COMMAND too, but a script started by hand may only have argv.
+	[ $# -gt 0 ] && SSH_ORIGINAL_COMMAND="$*"
 	case "${SSH_ORIGINAL_COMMAND:-}" in
 	apply) gate_apply ;;
 	window*)
-		# Word splitting makes "window close", "window  close" and
-		# "windowclose" all give the same word; "window" alone gives none.
-		set -- ${SSH_ORIGINAL_COMMAND#window}
-		case "${1:-}" in
-		open | close | status) cmd_window "$1" ;;
+		# The space is folded away first: some SSH clients deliver the whole
+		# command as one word ("windowclose"), and for the others the
+		# arguments are already separated, so "window close" loses nothing.
+		w=${SSH_ORIGINAL_COMMAND#window}
+		w=${w# }
+		case "$w" in
+		open | close | status) cmd_window "$w" ;;
 		*) die "a window verb needs open, close or status" ;;
 		esac
 		;;
@@ -1589,7 +1595,7 @@ status) cmd_status "$@" ;;
 connections) cmd_connections ;;
 connect) cmd_connect "$@" ;;
 uninstall) cmd_uninstall ;;
-gate) cmd_gate ;;
+gate) cmd_gate "$@" ;;
 clients) cmd_clients ;;
 render) cmd_render "$@" ;;
 version) say "$VERSION" ;;
