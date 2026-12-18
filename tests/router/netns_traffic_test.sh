@@ -259,12 +259,24 @@ stream_stop() {
 	pkill -f "$WORK/client.py stream" 2>/dev/null
 	while pgrep -f "$WORK/client.py stream" >/dev/null; do sleep 0.1; done
 }
-stream_rate() {
-	a=$(cat "$WORK/stream.count" 2>/dev/null || echo 0)
+stream_rate() { # [count-to-read] echoes per second over one whole second
+	c=${1:-$WORK/stream.count}
+	a=$(cat "$c" 2>/dev/null || echo 0)
 	sleep 1
-	b=$(cat "$WORK/stream.count" 2>/dev/null || echo 0)
+	b=$(cat "$c" 2>/dev/null || echo 0)
 	echo $((b - a))
 }
+# stream_restart: a fresh client, so the echoes still arriving for the packets
+# sent before the reload cannot be counted as new ones. A fresh socket sends
+# only SYN-less datagrams, which the rules see like any other packet.
+stream_restart() {
+	: >"$WORK/stream2.count"
+	X bc_cam python3 "$WORK/client.py" stream 1.2.3.4 3478 "$WORK/stream2.count" &
+	sleep 1
+}
+# stream_rate_restarted prints the echoes/s of the client stream_restart
+# started; stream_stop stops it with the other ones.
+stream_rate_restarted() { stream_rate "$WORK/stream2.count"; }
 # relay_tracked: connections the router tracks from the camera to the relay.
 relay_tracked() { X bc_router conntrack -L -f ipv4 -s 192.168.8.123 -d 1.2.3.4 2>/dev/null | grep -c 'dport=3478'; }
 # stream_cut LABEL: after blocking, the earlier stream gets nothing through and
@@ -282,6 +294,18 @@ stream_cut() {
 	fi
 	[ "$(relay_tracked)" = 0 ] && ok "$1: the router no longer tracks the earlier relay connection" ||
 		{ bad "$1: the earlier relay connection is still tracked"; X bc_router conntrack -L -s 192.168.8.123 2>/dev/null; }
+	# The stream that started during the reload is dropped, too: it must not
+	# ride on the connection the router kept for it or on a stale neighbour.
+	r=$(stream_rate_restarted)
+	if [ "$r" = 0 ]; then
+		ok "$1: a stream started during the reload gets nothing"
+	else
+		bad "$1: a stream started during the reload still gets through ($r echoes/s)"
+		echo "--- rules:"
+		X bc_router "$WORK/ipt/iptables" -S 2>&1 | grep -i bombecam
+		echo "--- conntrack for the camera:"
+		X bc_router conntrack -L -s 192.168.8.123 2>&1 | head -20
+	fi
 }
 
 run_router() { # run_router <fw3|fw4> args...

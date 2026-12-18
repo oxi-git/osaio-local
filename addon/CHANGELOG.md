@@ -1,9 +1,11 @@
 # Changelog
 
-## 1.3.10 — 2026-12-18
+## Unreleased
 
 **Add-on / camera firewall**
-- The router script's key accepts the window verb whether the SSH client keeps the space (`window close`) or folds it (`windowclose`), and the gateway's own window close works again. The earlier script matched only the quoted forms, so a router refused the command the gateway sends and the stream window could not be closed over the key. A bare `window` is refused.
+- The router script accepts the window verb whether the SSH client keeps the space (`window close`) or folds it (`windowclose`), and the gateway's own window close works again. The earlier script matched only the quoted forms, so a router refused the command the gateway sends and the stream window could not be closed over the key. A bare `window` is refused.
+- The router script only reports vendor hardware accelerators and loads the two modules its own cap needs (`xt_mark`, `xt_hashlimit`) when a firmware lacks them. Reporting `xt_hashlimit` as acceleration was wrong: with it loaded the kernel's own forwarder stands aside and every packet passes the cap, so that router is slower, not leakier.
+- The router script has one acceleration check instead of two, and its "Block cloud video" text no longer names the old product.
 
 ## 1.3.9 — 2026-12-18
 

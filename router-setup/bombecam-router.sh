@@ -87,6 +87,7 @@ CRONTAB="$ROOT/etc/crontabs/root"
 LEASES="$ROOT/tmp/dhcp.leases"
 LOADED="$ROOT/tmp/bombecam.loaded"
 CT_FILE="${BC_CONNTRACK:-/proc/net/nf_conntrack}"
+PROC="${BC_PROC:-/proc}"
 KEYMARK="$BC_DIR/connected"
 TABLE=bombecam
 
@@ -473,7 +474,10 @@ ipt_can() {
 	return $r
 }
 
-# CAP_MODE: "bytes" (hashlimit, exact) or "packets" (limit, fallback).
+# CAP_MODE is "bytes" (hashlimit, exact) or "packets" (limit, 4 packets/s).
+# The hashlimit tests below run without an extra module repository, so they
+# also report missing pieces exactly; installing a match module later does not
+# change what they find.
 fw3_caps() {
 	if [ -n "${BC_CAP_MODE:-}" ]; then
 		CAP_MODE=$BC_CAP_MODE
@@ -481,10 +485,31 @@ fw3_caps() {
 		return
 	fi
 	CAP_MODE=packets
+	# hashlimit only counts one key per rule unless its mode names which
+	# fields to sum. Without a mode it counts by source address, and a camera
+	# is one source address, so a whole camera shares one bucket.
 	ipt_can -m hashlimit --hashlimit-above "${CAP_BPS}b/s" --hashlimit-burst "${CAP_BURST}b" \
 		--hashlimit-name bc_probe -j DROP && CAP_MODE=bytes
 	IPT_LOG=0
 	ipt_can -m limit --limit 10/min -j LOG --log-prefix "bombecam-probe: " && IPT_LOG=1
+}
+
+# accel_modules prints the module names of hardware/network acceleration
+# that are loaded, but not those that only sit in the way of forwarding.
+# xt_hashlimit and xt_mark are not acceleration: the kernel's own packet
+# forwarder cannot use them, so while our cap rules are in force the router
+# falls back to the slower path and no packet skips the cap. The script loads
+# them itself when the firmware does not.
+accel_modules() {
+	[ -r "$PROC/modules" ] || return 0
+	loaded() { grep -qE "^$1 " "$PROC/modules"; }
+	for m in xt_mark xt_hashlimit; do
+		# A firmware that lacks the module cannot be helped here; the rules
+		# then fail to load with a message of their own.
+		have modprobe && ! loaded "$m" && modprobe "$m" >/dev/null 2>&1
+	done
+	grep -oE '^(shortcut_fe[a-z_]*|fast_classifier|qca_nss_ecm|ecm|mtkhnat|mtk_hnat|hw_nat|hnat)( |$)' "$PROC/modules" |
+		tr -d ' ' | tr '\n' ' ' | sed 's/ *$//'
 }
 
 gen_ipt() {
@@ -773,12 +798,6 @@ restore_offload() {
 		run uci commit firewall
 		run /etc/init.d/firewall reload >/dev/null 2>&1
 	fi
-}
-
-accel_modules() {
-	[ -r /proc/modules ] || return 0
-	grep -oE '^(shortcut_fe[a-z_]*|fast_classifier|qca_nss_ecm|ecm|mtkhnat|mtk_hnat|hw_nat|hnat)( |$)' /proc/modules |
-		tr -d ' ' | tr '\n' ' ' | sed 's/ *$//'
 }
 
 # --- commands -------------------------------------------------------------------------------

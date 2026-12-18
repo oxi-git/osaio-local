@@ -757,3 +757,60 @@ func TestScriptBootstrapWindowOff(t *testing.T) {
 		t.Fatalf("media rule exists without the window:\n%s", out)
 	}
 }
+
+// TestAccelerationCheckIgnoresTheCapsOwnModules: the fw3 cap needs xt_hashlimit
+// and the camera match needs xt_mark. Neither is acceleration: with them loaded
+// the kernel's own software forwarder cannot run, so the router is slower, not
+// leakier. The check must not report them, must load them when they are
+// missing, and must still report a real accelerator.
+func TestAccelerationCheckIgnoresTheCapsOwnModules(t *testing.T) {
+	sh, env, root := shellEnv(t, "fw3")
+	sh = shellForFakeApplets(t, sh)
+	state := t.TempDir()
+	log := filepath.Join(state, "modprobe.log")
+	proc := filepath.Join(state, "proc")
+	mods := filepath.Join(state, "modprobe-bin")
+	must(t, os.MkdirAll(proc, 0o755))
+	must(t, os.MkdirAll(mods, 0o755))
+	modules := filepath.Join(proc, "modules")
+	must(t, os.WriteFile(modules, nil, 0o644))
+	// The camera list makes "status" take the blocking branch, which is the
+	// only one that runs the acceleration check.
+	must(t, os.WriteFile(filepath.Join(root, "etc/bombecam/cameras"),
+		[]byte("aa:bb:cc:dd:ee:01\tTest Camera\n"), 0o644))
+
+	must(t, os.WriteFile(filepath.Join(mods, "modprobe"), []byte(
+		"#!/bin/sh\necho \"$1\" >> \""+log+"\"\n"+
+			"grep -q \"^$1 \" \""+modules+"\" || echo \"$1 1 0 - Live 0x0\" >>\""+modules+"\"\n"), 0o755))
+	env = append(prependPath(env, mods), "BC_PROC="+proc)
+
+	out, err := runScript(t, sh, env, root, "status")
+	if strings.Contains(out, "Acceleration modules: xt_") {
+		t.Errorf("the cap's own module is reported as acceleration (%v):\n%s", err, out)
+	}
+	loaded, _ := os.ReadFile(log)
+	for _, need := range []string{"xt_mark", "xt_hashlimit"} {
+		if !strings.Contains(string(loaded), need+"\n") {
+			t.Errorf("the script did not load %s:\n%s", need, loaded)
+		}
+	}
+	// Once loaded, a second run asks for nothing.
+	os.Remove(log)
+	if out, err = runScript(t, sh, env, root, "status"); err != nil || strings.Contains(out, "Acceleration modules: xt_") {
+		t.Fatalf("second status (%v):\n%s", err, out)
+	}
+	if again, _ := os.ReadFile(log); len(again) != 0 {
+		t.Errorf("the script loaded modules it already had: %s", again)
+	}
+
+	// A real accelerator is still reported, by name.
+	before, _ := os.ReadFile(modules)
+	must(t, os.WriteFile(modules, append(before, "shortcut_fe  1 0 - Live 0x0\n"...), 0o644))
+	out, err = runScript(t, sh, env, root, "status")
+	if !strings.Contains(out, "Acceleration modules: shortcut_fe") {
+		t.Errorf("status does not report the accelerator (%v):\n%s", err, out)
+	}
+	if strings.Contains(out, "Acceleration modules: shortcut_fe xt_") {
+		t.Errorf("the accelerator is reported together with the cap's modules:\n%s", out)
+	}
+}
