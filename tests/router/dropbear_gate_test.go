@@ -108,7 +108,8 @@ func TestDropbearGate(t *testing.T) {
 			t.Fatalf("window %s: %v", want, err)
 		}
 		if r, ok := openwrt.ParseResult(res.Output); !ok || r.Fields["window"] != want {
-			t.Fatalf("window %s failed:\n%s", want, res.Output)
+			probe, perr := routerpush.Run(ctx, keyTarget, openwrt.GateVersion, nil)
+			t.Fatalf("window %s failed: exit=%d err=%v probe=%q/%v\n%s", want, res.ExitCode, err, probe.Output, perr, res.Output)
 		}
 	}
 	if cams, _ := os.ReadFile(filepath.Join(e.root, "etc/bombecam/cameras")); string(cams) != "aa:bb:cc:dd:ee:01\tTest Camera\n" {
