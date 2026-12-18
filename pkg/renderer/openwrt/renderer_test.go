@@ -640,11 +640,16 @@ func TestScriptConnectGateUninstall(t *testing.T) {
 		b, err := cmd.CombinedOutput()
 		return string(b), err
 	}
-	// shellGate runs the installed script with the verb as argv, which is what
-	// the gate sees on a router that hands the command straight to sh (the
-	// sshd "command=" form with the words already split).
+	// shellGate runs the gate with the verb as argv, which is what it sees on a
+	// router that hands the command straight to sh (the sshd "command=" form
+	// with the words already split). Busybox only treats the script as one of
+	// its applets when it is started as the first word of the shell command.
 	shellGate := func(words ...string) (string, error) {
-		cmd := exec.Command(sh, append([]string{filepath.Join(root, "usr/sbin/bombecam-router"), "gate"}, words...)...)
+		argv := []string{filepath.Join(root, ScriptName), "gate"}
+		if sh == "busybox" {
+			argv = append([]string{"sh"}, argv...)
+		}
+		cmd := exec.Command(sh, append(argv, words...)...)
 		cmd.Env = env
 		b, err := cmd.CombinedOutput()
 		return string(b), err
