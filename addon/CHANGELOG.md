@@ -1,11 +1,21 @@
 # Changelog
 
-## Unreleased
+## 1.3.10 — 2026-12-18
+
+**Rename: the source tree follows Osaio Local**
+- The Go module is now `github.com/oxi-git/osaio-local`, with every import updated, so the source and the repository it lives in agree again. Nothing visible changes: the executables, the `BOMBECAM_*` environment variables, the state directories and the `bombecam` nftables tables keep their names, so existing installs and router scripts keep working.
+- Every link to the project points at `github.com/oxi-git/osaio-local`; the old `Fever-r/osaio-local` address was never a live repository. The Docker image references name `ghcr.io/oxi-git/osaio-local-gateway`, which is what the release workflow publishes, so `docker compose pull` finds the image instead of a "denied" error.
+- The key-watch workflow derives the image owner from the repository instead of naming it, so it keeps tracking the upstream gateway after a move.
+
+**Web UI**
+- The Firewall tab calls the local daemon "the local firewall" and "This computer" instead of showing its internal service name, so the tab matches the product name. The service itself is unchanged, and so is the name you type on a Linux machine.
+- The two tests that need FFmpeg skip with "ffmpeg not installed" when it is absent, like every other FFmpeg-dependent test in the package, instead of failing the suite on a machine that does not have it.
 
 **Add-on / camera firewall**
 - The router script accepts the window verb however the SSH client delivers it: `windowclose`, `window close` or `window  close`. Osaio Local now sends the one-word form, because a command string with a space in it does not survive every SSH client; the spaced form is kept for anything that already sends it.
 - The router script only reports vendor hardware accelerators and loads the two modules its own cap needs (`xt_mark`, `xt_hashlimit`) when a firmware lacks them. Reporting `xt_hashlimit` as acceleration was wrong: with it loaded the kernel's own forwarder stands aside and every packet passes the cap, so that router is slower, not leakier.
 - The router script has one acceleration check instead of two, and its "Block cloud video" text no longer names the old product.
+- The router test now asks the key to close the window with `windowclose` instead of `windowclosed`, a verb the script never accepted. The script and the gateway were already correct; the test was sending the closed state where the close verb belongs, and had failed on every run since the one-word form went in.
 
 ## 1.3.9 — 2026-12-18
 
