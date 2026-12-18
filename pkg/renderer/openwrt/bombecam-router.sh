@@ -1423,6 +1423,7 @@ cmd_uninstall() {
 # does not survive every SSH client; the spaced form is kept for anything that
 # already sends it. A bare "window" is refused.
 cmd_gate() {
+	printf 'DBG argv=[%s] SOC=[%s]\n' "$*" "${SSH_ORIGINAL_COMMAND:-}" >&2
 	# The verb is the command string. A router that hands the command straight
 	# to sh (sshd "command=" with the words already split) puts the verb in
 	# SSH_ORIGINAL_COMMAND too, but a script started by hand may only have argv.
