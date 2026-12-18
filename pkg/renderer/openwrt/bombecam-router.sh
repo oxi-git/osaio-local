@@ -1424,6 +1424,7 @@ cmd_gate() {
 	case "${SSH_ORIGINAL_COMMAND:-}" in
 	apply) gate_apply ;;
 	window*)
+		{ printf 'GATEDBG len=%s hex=' "${#SSH_ORIGINAL_COMMAND}"; printf '%s' "$SSH_ORIGINAL_COMMAND" | od -An -tx1 | tr -d ' \n'; printf '\n'; } >&2
 		# Word splitting makes "window close", "window  close" and
 		# "windowclose" all give the same word; "window" alone gives none.
 		set -- ${SSH_ORIGINAL_COMMAND#window}
