@@ -653,6 +653,26 @@ func TestScriptConnectGateUninstall(t *testing.T) {
 			t.Errorf("gate accepted %q / %q:\n%s", bad.verb, bad.stdin, out)
 		}
 	}
+	// The window verb arrives intact ("windowclose") or with a space
+	// ("window close"). A bare "window" is refused, so it cannot change
+	// anything by itself.
+	for _, ok := range []struct{ verb, stdin string }{
+		{"windowclose", ""}, {"window close", ""},
+		{"windowopen", ""}, {"window open", ""}, {"windowstatus", ""}, {"window status", ""},
+	} {
+		if out, err := gate(ok.verb, ok.stdin); err != nil || !strings.Contains(out, "status=ok") {
+			t.Errorf("window %q / %q refused (%v):\n%s", ok.verb, ok.stdin, err, out)
+		}
+	}
+	for _, bad := range []struct{ verb, stdin string }{
+		{"window", ""}, {"window", "nope"}, {"window", "half"}, {"windowclosex", ""},
+	} {
+		out, err := gate(bad.verb, bad.stdin)
+		refused := err != nil && (strings.Contains(out, "can only run") || strings.Contains(out, "window verb"))
+		if !refused || strings.Contains(out, "status=ok") {
+			t.Errorf("window %q / %q accepted (%v):\n%s", bad.verb, bad.stdin, err, out)
+		}
+	}
 	// A failed request leaves the previous rules in place.
 	if cams, _ := os.ReadFile(filepath.Join(root, "etc/bombecam/cameras")); strings.Count(string(cams), "\n") != 2 {
 		t.Fatalf("cameras file changed by a refused request: %q", cams)

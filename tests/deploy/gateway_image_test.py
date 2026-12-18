@@ -26,7 +26,7 @@ def run(*args):
 
 def check_runtime(image, platform, version):
     actual = run("docker", "run", "--rm", "--platform", platform, image, "-version")
-    if actual != f"BombeCam {version}":
+    if actual != f"Osaio Local {version}":
         raise AssertionError(f"wrong gateway version: {actual}")
     # Prove that the unmodified image installs FFmpeg and can encode and decode.
     run("docker", "run", "--rm", "--platform", platform, "--entrypoint", "sh", image, "-c", """set -eu
@@ -57,7 +57,7 @@ ffmpeg -nostdin -hide_banner -loglevel error -i /tmp/check.aac -f null -
                 connection.request("GET", "/")
                 response = connection.getresponse()
                 body = response.read()
-                if response.status != 200 or b"BombeCam" not in body:
+                if response.status != 200 or b"Osaio Local" not in body:
                     raise AssertionError(f"gateway page: HTTP {response.status}")
                 break
             except (ConnectionResetError, socket.timeout):

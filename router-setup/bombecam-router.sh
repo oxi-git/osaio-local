@@ -1398,11 +1398,22 @@ cmd_uninstall() {
 #   camera <mac> <name>        (one line per camera; none = block no camera)
 #   block_stream_setup 0|1
 #   region us|eu               (optional; omitted keeps the saved choice)
+#
+# A verb may arrive with its arguments already separated by the caller's
+# quoting ("window close" arrives as "windowclose"), with a space
+# ("window close") or as nothing at all ("window"). A bare "window" reads
+# the wanted state from stdin, because that is the only form every SSH
+# client delivers intact: some refuse a command string with a space in it.
 cmd_gate() {
 	case "${SSH_ORIGINAL_COMMAND:-}" in
 	apply) gate_apply ;;
-	"window" | "window open" | "window close" | "window status")
-		cmd_window ${SSH_ORIGINAL_COMMAND#window}
+	window | windowopen | windowclose | windowstatus) cmd_gate_window "${SSH_ORIGINAL_COMMAND#window}" ;;
+	window*)
+		# "window close", with the space SSH_ORIGINAL_COMMAND keeps.
+		case "${SSH_ORIGINAL_COMMAND#window }" in
+		open | close | status) cmd_window "${SSH_ORIGINAL_COMMAND#window }" ;;
+		*) die "a window verb needs open, close or status" ;;
+		esac
 		;;
 	status) cmd_status ;;
 	connections) cmd_connections ;;
@@ -1411,7 +1422,25 @@ cmd_gate() {
 		say "BOMBECAM_RESULT status=ok connected=$(yes_no is_connected) firewall=$(detect_fw) version=$VERSION"
 		;;
 	uninstall) cmd_uninstall ;;
-	*) die "BombeCam's key can only run: apply, window, status, connections, version, uninstall" ;;
+	*) die "Osaio Local's key can only run: apply, window, status, connections, version, uninstall" ;;
+	esac
+}
+
+# cmd_gate_window runs "window <open|close|status>". The state comes from the
+# verb itself or, when the verb is a bare "window", from the first word on
+# stdin: a caller whose SSH client drops a command with a space in it can
+# still send the state this way.
+cmd_gate_window() {
+	case "$1" in
+	open | close | status) cmd_window "$1" ;;
+	"")
+		read -r want || want=""
+		case "$want" in
+		open | close | status) cmd_window "$want" ;;
+		*) die "a bare window verb needs open, close or status on stdin" ;;
+		esac
+		;;
+	*) die "a window verb needs open, close or status" ;;
 	esac
 }
 
