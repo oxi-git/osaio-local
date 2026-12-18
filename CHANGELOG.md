@@ -3,7 +3,7 @@
 ## 1.3.10 — 2026-12-18
 
 **Add-on / camera firewall**
-- The router script's key accepts a window command either as `windowclose` or as `window close`, which is the form the gateway sends. The earlier script refused both on a shell that keeps the space, so the stream window could not be opened or closed over the key on those routers. A bare `window` is refused.
+- The router script's key accepts the window verb whether the SSH client keeps the space (`window close`) or folds it (`windowclose`), and the gateway's own window close works again. The earlier script matched only the quoted forms, so a router refused the command the gateway sends and the stream window could not be closed over the key. A bare `window` is refused.
 
 ## 1.3.9 — 2026-12-18
 

@@ -99,13 +99,15 @@ func TestDropbearGate(t *testing.T) {
 	}
 
 	// 3b. The window closes and opens over the key, without touching the rules.
-	for _, want := range []string{"closed", "open"} {
-		res, err = routerpush.Run(ctx, keyTarget, openwrt.GateWindow+" "+want, nil)
-		if err != nil {
-			t.Fatalf("window %s: %v", want, err)
-		}
-		if r, ok := openwrt.ParseResult(res.Output); !ok || r.Fields["window"] != want {
-			t.Fatalf("window %s failed:\n%s", want, res.Output)
+	for _, verb := range []string{openwrt.GateWindow + " ", openwrt.GateWindow} {
+		for _, want := range []string{"closed", "open"} {
+			res, err = routerpush.Run(ctx, keyTarget, verb+want, nil)
+			if err != nil {
+				t.Fatalf("window %s: %v", verb+want, err)
+			}
+			if r, ok := openwrt.ParseResult(res.Output); !ok || r.Fields["window"] != want {
+				t.Fatalf("window %s failed:\n%s", verb+want, res.Output)
+			}
 		}
 	}
 	if cams, _ := os.ReadFile(filepath.Join(e.root, "etc/bombecam/cameras")); string(cams) != "aa:bb:cc:dd:ee:01\tTest Camera\n" {

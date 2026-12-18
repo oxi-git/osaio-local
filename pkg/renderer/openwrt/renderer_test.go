@@ -665,7 +665,7 @@ func TestScriptConnectGateUninstall(t *testing.T) {
 		}
 	}
 	for _, bad := range []struct{ verb, stdin string }{
-		{"window", ""}, {"window", "nope"}, {"window", "half"}, {"windowclosex", ""},
+		{"window", ""}, {"window ", ""}, {"window nope", ""}, {"windowclosex", ""},
 	} {
 		out, err := gate(bad.verb, bad.stdin)
 		refused := err != nil && (strings.Contains(out, "can only run") || strings.Contains(out, "window verb"))
