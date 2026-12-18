@@ -114,6 +114,38 @@ fi
 # setting live under /data so they survive an add-on update.
 mkdir -p /recordings /var/lib/bombecam /data/bombecam-net
 
+# Older installs were called BombeCam, with the slug bombecam. The Supervisor
+# keys an add-on's /data on its slug, so this add-on cannot see that folder:
+# it starts empty. The data is not lost on its own — it sits next to this
+# add-on until the user removes the old one, which deletes it.
+#
+# Nothing here can reach it: /data of another add-on is not mapped into this
+# container on purpose. So the upgrade is a copy the user makes once, and this
+# only reads the result. Point them at docs/technical/UPGRADING_FROM_BOMBECAM.md
+# when the profile is missing and the old folder is still there.
+ADOPT=/share/osaio-local-migrate
+if [ ! -f /data/bombecam/profile.enc ] && [ -f "$ADOPT/profile.enc" ]; then
+    echo "[addon] found a profile to adopt in $ADOPT (from the BombeCam add-on)"
+    mkdir -p /data/bombecam
+    # The key decrypts the profile, so both must come across or neither.
+    if [ -f "$ADOPT/profile.key" ]; then
+        cp -a "$ADOPT/profile.enc" "$ADOPT/profile.key" /data/bombecam/
+        echo "[addon] adopted the saved profile; the sign-in and cameras come back"
+        mkdir -p "$ADOPT/adopted"
+        mv -f "$ADOPT/profile.enc" "$ADOPT/profile.key" "$ADOPT/adopted/" 2>/dev/null || true
+    else
+        # Leave both where they are: the user can add the key and try again,
+        # which a half-moved pair would not allow.
+        echo "[addon] $ADOPT/profile.key is missing; the profile cannot be decrypted, so it is left alone"
+    fi
+    if [ -f "$ADOPT/state.json" ]; then
+        cp -a "$ADOPT/state.json" /data/bombecam-net/
+        echo "[addon] adopted the saved firewall cameras"
+        mkdir -p "$ADOPT/adopted"
+        mv -f "$ADOPT/state.json" "$ADOPT/adopted/" 2>/dev/null || true
+    fi
+fi
+
 # Children are tracked as "name:pid" so the supervisor can name the one that
 # exited, and so a later start does not have to renumber the list.
 CHILDREN=()

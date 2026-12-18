@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.11 — 2026-12-18
+
+**Add-on: upgrading from BombeCam**
+- The add-on adopts a saved profile left in `/share/osaio-local-migrate` on start, so the move from the old **BombeCam** add-on does not need a hand copy into `/data`. It runs only when the new `/data` has no profile, needs `profile.enc` and `profile.key` together, and moves what it used to `adopted/` so a restart does not repeat it. The add-on now maps `share:rw` for this.
+- The upgrade note no longer says the old add-on's `/data` survives. The Supervisor keys `/data` on the slug and deletes it with the add-on, so removing **BombeCam** loses the profile, its key, the operator tokens and the firewall's saved cameras unless they are copied across first. `docs/technical/UPGRADING_FROM_BOMBECAM.md` has the exact steps, and the add-on's own documentation says the same.
+
 ## 1.3.10 — 2026-12-18
 
 **Rename: the source tree follows Osaio Local**
@@ -21,7 +27,7 @@
 
 **Rename: BombeCam is now Osaio Local**
 - The project is called **Osaio Local** on every surface you see: README, the Home Assistant add-on (**Osaio Local**, slug `osaio_local`), the Home Assistant integration (folder and domain `custom_components/osaio_local`) and the published images (`ghcr.io/oxi-git/osaio-local-addon`, `ghcr.io/<owner>/osaio-local-gateway`). The integration is the product now: the README opens with the two buttons that add this repository to the add-on store and start the integration's sign-in, the same way other Home Assistant integrations are installed.
-- **Upgrading from BombeCam.** The add-on has a new slug, so the Supervisor sees a new add-on: remove the old **BombeCam** add-on (its `/data` survives), install **Osaio Local**, restart Home Assistant, then delete the old **BombeCam** entry under Settings → Devices & services and add **Osaio Local**. The add-on removes the old `custom_components/bombecam` folder itself when it was the one that installed it; a manual or HACS copy is yours to delete. Cameras, profile and recordings are unchanged.
+- **Upgrading from BombeCam.** The add-on has a new slug, so the Supervisor sees a new add-on with its own `/data`. The Supervisor keys `/data` on the slug, so removing **BombeCam** deletes `/data/bombecam` with it: the saved Osaio profile (`profile.enc`), its key (`profile.key`), the operator tokens and the local firewall's saved cameras. Back up first, or copy that folder out, and restore it into the new add-on. `docs/technical/UPGRADING_FROM_BOMBECAM.md` has the exact steps. Recordings under `/recordings` and the integration in `custom_components/osaio_local` are unaffected. Once the profile is carried over, cameras and the sign-in are unchanged; the add-on removes the old `custom_components/bombecam` folder itself when it was the one that installed it, and a manual or HACS copy is yours to delete.
 - What did not change: the executables (`bombecam-gateway`, `bombecam-net`, `bombecam.exe`), the `BOMBECAM_*` environment variables, the state directories, the `bombecam` nftables tables and the local build tag `bombecam-gateway:local`. A router set up with an older script keeps working with the new gateway and vice versa.
 - Integration version `0.5.0`.
 

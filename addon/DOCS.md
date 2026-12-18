@@ -108,12 +108,24 @@ Updates come from the Supervisor: **Settings → Add-ons → Osaio Local → Upd
 
 ### Upgrading from the BombeCam add-on
 
-This add-on was previously published as **BombeCam**, under the add-on name `bombecam`. It is a different add-on now (slug `osaio_local`), so the Supervisor treats it as a new install:
+This add-on was previously published as **BombeCam**, under the add-on name `bombecam`. It is a different add-on now (slug `osaio_local`), so the Supervisor treats it as a new install with its own `/data`.
 
-1. Remove the old **BombeCam** add-on from the store (keep `/data`: the Supervisor keeps it under `addons_data`, so the administrator password, the saved Osaio login and the firewall setting come back).
-2. Install **Osaio Local** from the same repository and set its options again.
-3. Restart Home Assistant. On start the add-on removes the `bombecam` integration folder only if the old add-on created it, then installs `osaio_local`.
-4. Under **Settings → Devices & services**, delete the old **BombeCam** entry and add **Osaio Local**.
+**The Supervisor keys `/data` on the slug, and removing an add-on deletes its `/data`.** Removing BombeCam therefore deletes the saved Osaio profile, its key, the operator tokens and the firewall's saved cameras. Carry them across before you remove it:
+
+1. **Back up the old add-on.** Settings → System → Backups → *Create backup*, and tick only **BombeCam**. Keep that file: it holds `/data`.
+2. **Install Osaio Local** from the same repository and set its options again.
+3. **Put the old data back.** Stop Osaio Local, then copy the old `/data` over the new one. In a backup file, the data is `data/` inside the archive. With SSH on the host (port 22222), the folders are `/mnt/data/supervisor/addons/data/bombecam` and `.../osaio_local`:
+
+   ```bash
+   cp -a /mnt/data/supervisor/addons/data/bombecam/. /mnt/data/supervisor/addons/data/osaio_local/
+   ```
+
+   The paths inside stay `bombecam/…`, because the gateway looks for `/data/bombecam/profile.enc` whatever the add-on is called.
+4. **Start Osaio Local.** The sign-in and the cameras come back; recordings under `/recordings` were never inside `/data`.
+5. **Restart Home Assistant.** On start the add-on removes the `bombecam` integration folder only if the old add-on created it, then installs `osaio_local`.
+6. Under **Settings → Devices & services**, delete the old **BombeCam** entry and add **Osaio Local**.
+
+If you skip step 3 you start from an empty profile and sign in to Osaio again. Everything else still works, but the cameras have to be added once more.
 
 If you installed the integration by hand or from HACS, delete `config/custom_components/bombecam` and its entry yourself.
 
