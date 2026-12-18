@@ -1436,9 +1436,7 @@ cmd_gate() {
 		w=${SSH_ORIGINAL_COMMAND#window}
 		w=${w# }
 		case "$w" in
-		open | close | status)
-			printf 'D3 case took [%s]\n' "$w" >&2
-			cmd_window "$w" ;;
+		open | close | status) cmd_window "$w" ;;
 		*) die "a window verb needs open, close or status" ;;
 		esac
 		;;
