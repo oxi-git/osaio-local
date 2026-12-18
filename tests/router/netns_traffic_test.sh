@@ -266,6 +266,13 @@ stream_rate() { # [count-to-read] echoes per second over one whole second
 	b=$(cat "$c" 2>/dev/null || echo 0)
 	echo $((b - a))
 }
+# stream_drain: let the echoes still in flight for packets sent before a rule
+# change arrive and be counted, so the next stream_rate measures only traffic
+# that crosses the rules in their new state. Without it a fast reader counts
+# a few echoes that were already on the wire when the rules changed.
+stream_drain() {
+	sleep 1
+}
 # stream_restart: a fresh client, so the echoes still arriving for the packets
 # sent before the reload cannot be counted as new ones. A fresh socket sends
 # only SYN-less datagrams, which the rules see like any other packet.
@@ -282,6 +289,7 @@ relay_tracked() { X bc_router conntrack -L -f ipv4 -s 192.168.8.123 -d 1.2.3.4 2
 # stream_cut LABEL: after blocking, the earlier stream gets nothing through and
 # the router no longer tracks its connection (it was cleared, not just dropped).
 stream_cut() {
+	stream_drain
 	r=$(stream_rate)
 	if [ "$r" = 0 ]; then
 		ok "$1: the stream stopped"
