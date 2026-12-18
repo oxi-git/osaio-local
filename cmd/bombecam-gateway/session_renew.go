@@ -11,7 +11,7 @@ import (
 )
 
 // Signing in again mid-run. When a stream start fails because the Osaio
-// sign-in has expired, BombeCam signs in again with the saved login, at most
+// sign-in has expired, Osaio Local signs in again with the saved login, at most
 // once every 10 minutes per login (a wrong password is not retried in a loop).
 
 const renewMinInterval = 10 * time.Minute

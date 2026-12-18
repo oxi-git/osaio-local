@@ -1,4 +1,4 @@
-# BombeCam - Linux / Docker deployment
+# Osaio Local - Linux / Docker deployment
 #
 #   docker compose up -d                        # camera gateway (RTSP/HLS/WebRTC + controls)
 #   docker compose --profile isolation up -d    # + firewall appliance (needs CAMERA_MAC etc. in .env)
@@ -22,12 +22,12 @@ services:
         read_only: true
 
   gateway:
-    # BombeCam's published image: the program from the Linux downloads, with
+    # Osaio Local's published image: the program from the Linux downloads, with
     # the Osaio server key and app ID built in. The 1 tag follows the newest
     # 1.x release; update with docker compose pull && docker compose up -d.
     # BOMBECAM_GATEWAY_IMAGE in .env pins a release or runs an image you
     # built yourself (see .env.example).
-    image: ${BOMBECAM_GATEWAY_IMAGE:-ghcr.io/fever-r/bombecam-gateway:1}
+    image: ${BOMBECAM_GATEWAY_IMAGE:-ghcr.io/fever-r/osaio-local-gateway:1}
     restart: unless-stopped
     network_mode: host
     environment:
@@ -50,7 +50,7 @@ services:
       BOMBECAM_WEBRTC_BASE: http://127.0.0.1:8889
       # Web UI / API bind address. 127.0.0.1 = this machine only; use 0.0.0.0 to reach it from the LAN.
       OSAIO_HTTP: ${GATEWAY_HTTP_BIND:-127.0.0.1}:${GATEWAY_HTTP_PORT:-8654}
-      # Creates BombeCam's administrator at start-up if there is none yet
+      # Creates Osaio Local's administrator at start-up if there is none yet
       # (for a machine whose page you only open from other devices).
       BOMBECAM_ADMIN_NAME: ${BOMBECAM_ADMIN_NAME:-}
       BOMBECAM_ADMIN_PASSWORD: ${BOMBECAM_ADMIN_PASSWORD:-}

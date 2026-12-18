@@ -236,7 +236,7 @@ func openBrowser(targetURL string) {
 	}
 }
 
-// isBombeCamStatus reports whether resp is BombeCam's onboarding status reply.
+// isBombeCamStatus reports whether resp is Osaio Local's onboarding status reply.
 func isBombeCamStatus(resp *http.Response) bool {
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
@@ -251,7 +251,7 @@ func isBombeCamStatus(resp *http.Response) bool {
 }
 
 // claimControlPort binds the web UI port before anything else starts. If
-// another BombeCam already owns it (e.g. a window left open), that instance's
+// another Osaio Local already owns it (e.g. a window left open), that instance's
 // page is shown (an open tab is reused) and this one exits, instead of starting a second
 // gateway whose UI can never be reached.
 func claimControlPort(addr string, headless bool) net.Listener {
@@ -262,8 +262,8 @@ func claimControlPort(addr string, headless bool) net.Listener {
 	target := browserURL(addr)
 	client := &http.Client{Timeout: 2 * time.Second}
 	if resp, herr := client.Get(target + "api/v1/onboarding/status"); herr == nil && isBombeCamStatus(resp) {
-		fmt.Printf("[control] BombeCam is already running at %s; opening it and exiting this copy.\n", target)
-		fmt.Printf("[control] (Close the other BombeCam window first if you meant to restart it.)\n")
+		fmt.Printf("[control] Osaio Local is already running at %s; opening it and exiting this copy.\n", target)
+		fmt.Printf("[control] (Close the other Osaio Local window first if you meant to restart it.)\n")
 		if !headless {
 			showPage(target)
 		}
@@ -271,9 +271,9 @@ func claimControlPort(addr string, headless bool) net.Listener {
 		os.Exit(0)
 	}
 	fmt.Printf("[control] ERROR: cannot use %s for the web interface: %v\n", addr, err)
-	fmt.Printf("[control] Another program is using that port. Close it, or start BombeCam with -http 127.0.0.1:<other port>.\n")
+	fmt.Printf("[control] Another program is using that port. Close it, or start Osaio Local with -http 127.0.0.1:<other port>.\n")
 	if !headless {
-		fatalNotice(fmt.Sprintf("BombeCam can't start: another program is using %s, the address of BombeCam's page.\n\nClose that program and open BombeCam again.", addr))
+		fatalNotice(fmt.Sprintf("Osaio Local can't start: another program is using %s, the address of Osaio Local's page.\n\nClose that program and open Osaio Local again.", addr))
 	}
 	time.Sleep(10 * time.Second)
 	os.Exit(1)
@@ -382,7 +382,7 @@ func main() {
 	versionFlag := flag.Bool("version", false, "print the version and exit")
 	flag.Parse()
 	if *versionFlag {
-		fmt.Println("BombeCam " + version.Version)
+		fmt.Println("Osaio Local " + version.Version)
 		return
 	}
 	gatewayHeadless.Store(*headlessFlag)
@@ -434,13 +434,13 @@ func main() {
 		anyEnvSet("OSAIO_RTSP_BASE", "BOMBECAM_RTSP_PUBLISH_BASE", "OSAIO_RTSP_PUBLISH_BASE", "OSAIO_HLS_BASE", "BOMBECAM_WEBRTC_BASE")
 	switch {
 	case *noMediamtxSupervisorFlag:
-		setPortsLocked(true, "MediaMTX runs outside BombeCam here (Docker): its ports and passwords are set in its own configuration (deploy/mediamtx.yml).")
+		setPortsLocked(true, "MediaMTX runs outside Osaio Local here (Docker): its ports and passwords are set in its own configuration (deploy/mediamtx.yml).")
 	case *mediamtxConfigFlag != "":
-		setPortsLocked(true, "BombeCam is using your own MediaMTX configuration (-mediamtx-config): set ports and passwords there.")
+		setPortsLocked(true, "Osaio Local is using your own MediaMTX configuration (-mediamtx-config): set ports and passwords there.")
 	case mediaBasesSet:
-		setPortsLocked(true, "The video server addresses were set when BombeCam was started (command line or environment), so ports can't be changed here.")
+		setPortsLocked(true, "The video server addresses were set when Osaio Local was started (command line or environment), so ports can't be changed here.")
 	case portFlagsSet:
-		setPortsLocked(true, "Ports were set when BombeCam was started (-rtsp-port and friends), so they can't be changed here.")
+		setPortsLocked(true, "Ports were set when Osaio Local was started (-rtsp-port and friends), so they can't be changed here.")
 	}
 
 	var mtxSupervisor *mediamtx.Supervisor
@@ -657,7 +657,7 @@ func main() {
 	ch := make(chan os.Signal, 1)
 	signal.Notify(ch, syscall.SIGINT, syscall.SIGTERM)
 	// On Windows the tray icon runs here (it needs the main thread) until
-	// BombeCam is told to stop.
+	// Osaio Local is told to stop.
 	runMainLoop(trayConfig{
 		disabled: *headlessFlag,
 		uiURL:    browserURL(*httpAddr),

@@ -76,8 +76,8 @@ func TestTOTPReplayAndSkew(t *testing.T) {
 }
 
 func TestTOTPURI(t *testing.T) {
-	u := TOTPURI("ABC", "admin", "BombeCam")
-	if !strings.HasPrefix(u, "otpauth://totp/BombeCam:admin?") || !strings.Contains(u, "secret=ABC") || !strings.Contains(u, "issuer=BombeCam") {
+	u := TOTPURI("ABC", "admin", "Osaio Local")
+	if !strings.HasPrefix(u, "otpauth://totp/Osaio%20Local:admin?") || !strings.Contains(u, "secret=ABC") || !strings.Contains(u, "issuer=Osaio+Local") {
 		t.Fatalf("uri %s", u)
 	}
 }

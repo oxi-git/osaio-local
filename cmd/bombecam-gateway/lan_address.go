@@ -13,7 +13,7 @@ type LANAddress struct {
 	IP        string `json:"ip"`
 	Interface string `json:"interface"`
 	// Default marks the address of the default route (the one Windows uses
-	// for the internet), which BombeCam picks when the user hasn't chosen.
+	// for the internet), which Osaio Local picks when the user hasn't chosen.
 	Default bool `json:"default"`
 }
 

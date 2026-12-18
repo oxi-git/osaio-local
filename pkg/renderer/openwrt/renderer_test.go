@@ -598,8 +598,8 @@ esac
 	}
 }
 
-// connect installs BombeCam's key restricted to the gate; the gate runs only
-// its verbs; "apply no" keeps BombeCam connected; uninstall removes it all.
+// connect installs Osaio Local's key restricted to the gate; the gate runs only
+// its verbs; "apply no" keeps Osaio Local connected; uninstall removes it all.
 func TestScriptConnectGateUninstall(t *testing.T) {
 	sh, env, root := shellEnv(t, "fw4")
 	authKeys := filepath.Join(root, "etc/dropbear/authorized_keys")
@@ -624,7 +624,7 @@ func TestScriptConnectGateUninstall(t *testing.T) {
 		!regexp.MustCompile(`^command="[^"]*bombecam-router gate",no-port-forwarding,no-agent-forwarding,no-X11-forwarding,no-pty ssh-ed25519 \S+ bombecam-gateway$`).MatchString(lines[1]) {
 		t.Fatalf("authorized_keys:\n%s", ak)
 	}
-	// Connecting again replaces BombeCam's line rather than adding another.
+	// Connecting again replaces Osaio Local's line rather than adding another.
 	if _, err := runScript(t, sh, env, root, "connect", "--key", key); err != nil {
 		t.Fatal(err)
 	}
@@ -657,13 +657,13 @@ func TestScriptConnectGateUninstall(t *testing.T) {
 	if cams, _ := os.ReadFile(filepath.Join(root, "etc/bombecam/cameras")); strings.Count(string(cams), "\n") != 2 {
 		t.Fatalf("cameras file changed by a refused request: %q", cams)
 	}
-	// An empty list turns blocking off but keeps BombeCam connected.
+	// An empty list turns blocking off but keeps Osaio Local connected.
 	out, err = gate(GateApply, "block_stream_setup 0\n")
 	if res, _ := ParseResult(out); err != nil || res.Block != "no" || res.Fields["connected"] != "yes" {
 		t.Fatalf("empty apply (%v):\n%s", err, out)
 	}
 	if _, err := os.Stat(filepath.Join(root, "usr/sbin/bombecam-router")); err != nil {
-		t.Fatal("program removed although BombeCam is still connected")
+		t.Fatal("program removed although Osaio Local is still connected")
 	}
 	if out, err = gate(GateVersion, ""); err != nil || !strings.Contains(out, "connected=yes") {
 		t.Fatalf("version (%v):\n%s", err, out)

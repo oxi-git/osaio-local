@@ -1,0 +1,17 @@
+{
+  "domain": "osaio_local",
+  "name": "Osaio Local",
+  "codeowners": [
+    "@oxi-git"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "stream"
+  ],
+  "documentation": "https://github.com/oxi-git/osaio-local/blob/main/docs/technical/HA_INTEGRATION.md",
+  "integration_type": "hub",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/oxi-git/osaio-local/issues",
+  "requirements": [],
+  "version": "0.5.0"
+}

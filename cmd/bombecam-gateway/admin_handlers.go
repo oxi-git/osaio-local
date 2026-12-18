@@ -19,10 +19,10 @@ import (
 	"github.com/Fever-r/BombeCam/pkg/profile"
 )
 
-// BombeCam's administrator. It is created on this PC at first start, before
-// any Osaio login, and is the only way into BombeCam from other devices.
+// Osaio Local's administrator. It is created on this PC at first start, before
+// any Osaio login, and is the only way into Osaio Local from other devices.
 // The administrator chooses whether this PC asks for the sign-in too.
-// Osaio logins never sign anyone in to BombeCam.
+// Osaio logins never sign anyone in to Osaio Local.
 
 // signInRequired reports whether a request needs a signed-in administrator:
 // always from other devices, and on this PC when the administrator chose so.
@@ -120,7 +120,7 @@ func startAdminSession(w http.ResponseWriter, r *http.Request) (string, bool) {
 func adminProfileManager(w http.ResponseWriter, streamMgr *StreamManager) (profile.ProfileManager, bool) {
 	pm := streamMgr.ProfileManager()
 	if pm == nil {
-		writeJSON(w, http.StatusServiceUnavailable, map[string]any{"error": "profile_unavailable", "message": "BombeCam's saved data can't be opened."})
+		writeJSON(w, http.StatusServiceUnavailable, map[string]any{"error": "profile_unavailable", "message": "Osaio Local's saved data can't be opened."})
 		return nil, false
 	}
 	return pm, true
@@ -155,7 +155,7 @@ func handleAdminStatus(w http.ResponseWriter, r *http.Request, streamMgr *Stream
 			}
 		}
 	}
-	// The hint is for whoever sits at the PC running BombeCam, not for
+	// The hint is for whoever sits at the PC running Osaio Local, not for
 	// other devices on the network.
 	if exists && isLoopbackRequest(r) && admin.PasswordHint != "" {
 		resp["password_hint"] = admin.PasswordHint
@@ -179,7 +179,7 @@ func handleAdminSetup(w http.ResponseWriter, r *http.Request, streamMgr *StreamM
 		return
 	}
 	if !isLoopbackRequest(r) {
-		writeJSON(w, http.StatusForbidden, map[string]any{"error": "this_pc_only", "message": "Create the administrator on the PC running BombeCam."})
+		writeJSON(w, http.StatusForbidden, map[string]any{"error": "this_pc_only", "message": "Create the administrator on the PC running Osaio Local."})
 		return
 	}
 	pm, ok := adminProfileManager(w, streamMgr)
@@ -220,7 +220,7 @@ func handleAdminSetup(w http.ResponseWriter, r *http.Request, streamMgr *StreamM
 		return
 	}
 	if exists {
-		writeJSON(w, http.StatusConflict, map[string]any{"error": "admin_exists", "message": "BombeCam already has an administrator. Sign in instead."})
+		writeJSON(w, http.StatusConflict, map[string]any{"error": "admin_exists", "message": "Osaio Local already has an administrator. Sign in instead."})
 		return
 	}
 	fmt.Printf("[admin] administrator %q created (sign-in on this PC: %v)\n", req.Name, req.RequireLocalSignIn != nil && *req.RequireLocalSignIn)
@@ -508,7 +508,7 @@ func handleAdminTwoStepStart(w http.ResponseWriter, r *http.Request, streamMgr *
 		writeJSON(w, http.StatusInternalServerError, map[string]any{"error": "internal_error"})
 		return
 	}
-	uri := auth.TOTPURI(secret, admin.Name, "BombeCam")
+	uri := auth.TOTPURI(secret, admin.Name, "Osaio Local")
 	img := ""
 	if code, err := qr.Encode(uri, qr.M); err == nil {
 		code.Scale = 6
@@ -541,7 +541,7 @@ func handleAdminTwoStepConfirm(w http.ResponseWriter, r *http.Request, streamMgr
 	}
 	step, good := auth.VerifyTOTP(secret, req.Code, time.Now(), 0)
 	if !good {
-		writeJSON(w, http.StatusUnauthorized, map[string]any{"error": "wrong_code", "message": "That code didn't match. Check the app shows BombeCam and try the current code."})
+		writeJSON(w, http.StatusUnauthorized, map[string]any{"error": "wrong_code", "message": "That code didn't match. Check the app shows Osaio Local and try the current code."})
 		return
 	}
 	codes, hashes, err := auth.NewRecoveryCodes()
@@ -676,7 +676,7 @@ func ensureAdminFromEnv(pm profile.ProfileManager, getenv func(string) string) {
 	fmt.Printf("[admin] administrator %q created from BOMBECAM_ADMIN_PASSWORD\n", name)
 }
 
-// startOverShutdown shuts BombeCam down after starting over (replaced in tests).
+// startOverShutdown shuts Osaio Local down after starting over (replaced in tests).
 var startOverShutdown = func() {
 	time.Sleep(shutdownDelay)
 	requestShutdown()
@@ -684,9 +684,9 @@ var startOverShutdown = func() {
 
 // handleAdminStartOver handles POST /api/v1/admin/start-over: after a
 // forgotten password, deletes all saved data, the administrator included
-// (taking BombeCam's rules and key off the router first), then shuts
-// BombeCam down. The next start begins from scratch. Only on the PC running
-// BombeCam, which needs no password for it: whoever sits there could delete
+// (taking Osaio Local's rules and key off the router first), then shuts
+// Osaio Local down. The next start begins from scratch. Only on the PC running
+// Osaio Local, which needs no password for it: whoever sits there could delete
 // the file anyway. Other devices have no way to do this.
 func handleAdminStartOver(w http.ResponseWriter, r *http.Request, sessionMgr *SessionManager, streamMgr *StreamManager) {
 	if r.Method != http.MethodPost {
@@ -694,7 +694,7 @@ func handleAdminStartOver(w http.ResponseWriter, r *http.Request, sessionMgr *Se
 		return
 	}
 	if !isLoopbackRequest(r) {
-		writeJSON(w, http.StatusForbidden, map[string]any{"error": "this_pc_only", "message": "Only the PC running BombeCam can start it over."})
+		writeJSON(w, http.StatusForbidden, map[string]any{"error": "this_pc_only", "message": "Only the PC running Osaio Local can start it over."})
 		return
 	}
 	resp := resetStoredInformation(r.Context(), sessionMgr, streamMgr, streamMgr.ProfileManager(), false)

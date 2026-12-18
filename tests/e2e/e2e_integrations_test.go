@@ -574,7 +574,7 @@ func TestE2E_Combo_BlockCloudVideo_AppliedOnRouterOverSSH(t *testing.T) {
 		t.Fatalf("apply no: %d %+v", code, resp)
 	}
 	if h.MockRouter.Installed() {
-		t.Fatal("router still has BombeCam's rules after No")
+		t.Fatal("router still has Osaio Local's rules after No")
 	}
 	code, resp = h.ApplyPrivacyWith(map[string]any{
 		"block_cloud_video": true, "router_address": h.MockRouter.Addr, "router_password": "wrong",
@@ -628,7 +628,7 @@ func TestE2E_Combo_BlockCloudVideoToggle_IntegrationConsistency(t *testing.T) {
 // TestE2E_Combo_PerCameraBlocking_OverRouterKey drives the real gateway
 // binary through the per-camera flow: Block all, connect the router once with
 // its password, then per-camera changes, camera removal and "delete all"
-// reach the router over BombeCam's restricted key, including after a restart.
+// reach the router over Osaio Local's restricted key, including after a restart.
 func TestE2E_Combo_PerCameraBlocking_OverRouterKey(t *testing.T) {
 	requireRouterShell(t)
 	h := NewGatewayHarness(t, WithSeededCameras())
@@ -647,7 +647,7 @@ func TestE2E_Combo_PerCameraBlocking_OverRouterKey(t *testing.T) {
 		t.Fatalf("router camera list = %q", got)
 	}
 	if !h.MockRouter.Connected() || h.MockRouter.KeyLoginCount() != 1 {
-		t.Fatalf("expected BombeCam's key installed and used once (key logins %d)", h.MockRouter.KeyLoginCount())
+		t.Fatalf("expected Osaio Local's key installed and used once (key logins %d)", h.MockRouter.KeyLoginCount())
 	}
 
 	// The key survives a restart; later changes need no password.
@@ -674,10 +674,10 @@ func TestE2E_Combo_PerCameraBlocking_OverRouterKey(t *testing.T) {
 		t.Fatalf("router still lists cameras after removal: %q", h.MockRouter.CameraList())
 	}
 	if !h.MockRouter.Connected() {
-		t.Fatal("BombeCam should stay connected with no cameras blocked")
+		t.Fatal("Osaio Local should stay connected with no cameras blocked")
 	}
 
-	// Deleting all stored information removes BombeCam's key from the router.
+	// Deleting all stored information removes Osaio Local's key from the router.
 	code, resp = h.Reset()
 	if code != http.StatusOK || resp["router_updated"] != true || h.MockRouter.Connected() {
 		t.Fatalf("delete all: %d %+v (router still connected: %v)", code, resp, h.MockRouter.Connected())

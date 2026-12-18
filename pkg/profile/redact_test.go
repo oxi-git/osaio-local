@@ -273,7 +273,7 @@ func TestDecodeLegacyPrivacyModeProfile(t *testing.T) {
 	}
 }
 
-// BombeCam's router key lives only in the encrypted profile: it round-trips
+// Osaio Local's router key lives only in the encrypted profile: it round-trips
 // through the disk format and never appears in JSON, String or logs.
 func TestRouterKeyStaysSecret(t *testing.T) {
 	const key = "-----BEGIN OPENSSH PRIVATE KEY-----\nROUTERKEYMATERIAL\n-----END OPENSSH PRIVATE KEY-----\n"

@@ -1,20 +1,20 @@
 # Making a release
 
-A release is a Git tag (such as `v1.0.0`) plus ready-to-run downloads built from exactly that tag. Users download from the [Releases page](https://github.com/Fever-r/BombeCam/releases); the repository itself holds only source code.
+A release is a Git tag (such as `v1.0.0`) plus ready-to-run downloads built from exactly that tag. Users download from the [Releases page](https://github.com/Fever-r/osaio-local/releases); the repository itself holds only source code.
 
 ## What a release contains
 
 | File | Contents |
 |---|---|
-| `BombeCam-<version>-windows-amd64.zip` | `bombecam.exe` (tray program), `bombecam-gateway.exe` (the same with a console window), README, LICENSE, DISCLAIMER, THIRD_PARTY_NOTICES, CHANGELOG, and `docs/technical/` CONFIGURATION and TROUBLESHOOTING |
-| `BombeCam-<version>-linux-amd64.tar.gz` | `bombecam-gateway`, `bombecam-net`, `bombecam-verify`, `bombecam-policy`, `bombecam-certgen`, `router-setup/bombecam-router.sh`, and the same documents |
-| `BombeCam-<version>-linux-arm64.tar.gz` | The same for 64-bit ARM (Raspberry Pi 3/4/5 with a 64-bit OS) |
-| `BombeCam-<version>-linux-armv6.tar.gz` | The same for 32-bit ARM (32-bit Raspberry Pi OS; also runs on armv7) |
+| `OsaioLocal-<version>-windows-amd64.zip` | `bombecam.exe` (tray program), `bombecam-gateway.exe` (the same with a console window), README, LICENSE, DISCLAIMER, THIRD_PARTY_NOTICES, CHANGELOG, and `docs/technical/` CONFIGURATION and TROUBLESHOOTING |
+| `OsaioLocal-<version>-linux-amd64.tar.gz` | `bombecam-gateway`, `bombecam-net`, `bombecam-verify`, `bombecam-policy`, `bombecam-certgen`, `router-setup/bombecam-router.sh`, and the same documents |
+| `OsaioLocal-<version>-linux-arm64.tar.gz` | The same for 64-bit ARM (Raspberry Pi 3/4/5 with a 64-bit OS) |
+| `OsaioLocal-<version>-linux-armv6.tar.gz` | The same for 32-bit ARM (32-bit Raspberry Pi OS; also runs on armv7) |
 | `SHA256SUMS.txt` | The SHA-256 checksum of each archive |
 
 GitHub adds **Source code (zip)** and **Source code (tar.gz)** to every release automatically.
 
-The release also has a **Docker image**, `ghcr.io/fever-r/bombecam-gateway:<version>`, for linux/amd64, arm64, arm/v7 and arm/v6. It is made from the Linux downloads above: the image build takes `bombecam-gateway` out of each archive (requiring exactly one matching filename and SHA-256 in `SHA256SUMS.txt`), so the image runs exactly the downloaded program and its build never sees the secrets. Before pushing the image, the workflow builds and runs each platform, checks that its binary matches the download, exercises FFmpeg encoding and decoding, and requests the gateway's web page. Publishing the release points the image's major-version tag (`1`) and `latest` at it; `deploy/docker-compose.yml` runs the major-version tag.
+The release also has a **Docker image**, `ghcr.io/fever-r/osaio-local-gateway:<version>`, for linux/amd64, arm64, arm/v7 and arm/v6. It is made from the Linux downloads above: the image build takes `bombecam-gateway` out of each archive (requiring exactly one matching filename and SHA-256 in `SHA256SUMS.txt`), so the image runs exactly the downloaded program and its build never sees the secrets. Before pushing the image, the workflow builds and runs each platform, checks that its binary matches the download, exercises FFmpeg encoding and decoding, and requests the gateway's web page. Publishing the release points the image's major-version tag (`1`) and `latest` at it; `deploy/docker-compose.yml` runs the major-version tag.
 
 `go run ./tools/release` builds the download archives and checksum list. It cross-compiles every target from any computer with Go (no CGO), puts each into a folder named after the archive, and dates every file with the last commit's time. Byte-identical archives require the same source, Go toolchain, build inputs and timestamp. It builds in the Osaio server key and app ID, obscured, from `BOMBECAM_SERVER_KEY`/`BOMBECAM_APP_ID` or `osaio-setup.txt`, and stops without them; `-allow-no-key` overrides that for test builds only. The workflow builds the Docker image separately.
 
@@ -33,8 +33,10 @@ The release also has a **Docker image**, `ghcr.io/fever-r/bombecam-gateway:<vers
    ```
 
    The tag must be `v` + the version in `internal/version/version.go`; the build stops if they differ.
-3. **GitHub builds the draft.** The **Release** workflow (`.github/workflows/release.yml`) runs the tests, builds the downloads from the tag, pushes the Docker image `ghcr.io/fever-r/bombecam-gateway:1.1.0` and creates a **draft** release with the downloads, titled "BombeCam 1.1.0", with notes from the changelog. Watch it under the repository's **Actions** tab.
-4. **Test the draft.** Download the Windows ZIP from the draft on a Windows PC, extract it, run `bombecam.exe`, and check that the header shows the new version and your cameras work. Under **Settings → Server key** and **Settings → App ID**, check that the built-in key and app ID are in use. To try the image, set `BOMBECAM_GATEWAY_IMAGE=ghcr.io/fever-r/bombecam-gateway:1.1.0` in `deploy/.env` and run `docker compose up -d`.
+
+   The add-on has the same version: set `version:` in `addon/config.yaml` to the same string, or `python3 addon/validate.py` fails and the Supervisor keeps offering the old one.
+3. **GitHub builds the draft.** The **Release** workflow (`.github/workflows/release.yml`) runs the tests, builds the downloads from the tag, pushes the Docker image `ghcr.io/fever-r/osaio-local-gateway:1.1.0` and creates a **draft** release with the downloads, titled "Osaio Local 1.1.0", with notes from the changelog. Watch it under the repository's **Actions** tab.
+4. **Test the draft.** Download the Windows ZIP from the draft on a Windows PC, extract it, run `bombecam.exe`, and check that the header shows the new version and your cameras work. Under **Settings → Server key** and **Settings → App ID**, check that the built-in key and app ID are in use. To try the image, set `BOMBECAM_GATEWAY_IMAGE=ghcr.io/fever-r/osaio-local-gateway:1.1.0` in `deploy/.env` and run `docker compose up -d`.
 5. **Publish.** On the draft, press **Edit → Publish release**. It becomes the latest release that the README links to, and the Release workflow runs again to point the image's `1` and `latest` tags at `1.1.0` (not for a pre-release such as `1.2.0-beta.1`). Publish releases in version order: publishing an older patch after a newer release would move those tags back to it.
 
 A draft is only visible to people with write access to the repository, and releases of a private repository are only visible to people with access to it.
@@ -60,7 +62,7 @@ go run ./tools/release -targets windows-amd64
 ## Things to know
 
 - **Windows SmartScreen.** Programs downloaded from the internet that are not code-signed show "Windows protected your PC" until they have built up reputation; users choose **More info → Run anyway**. A code-signing certificate removes the warning (open-source projects can apply for free signing, for example through SignPath Foundation).
-- **Checksums.** Users can compare a download with `SHA256SUMS.txt`: on Windows `Get-FileHash .\BombeCam-1.1.0-windows-amd64.zip`, on Linux `sha256sum -c SHA256SUMS.txt`.
-- **Native downloads do not include MediaMTX or FFmpeg.** BombeCam downloads MediaMTX 1.9.3 on first start and verifies its checksum; FFmpeg is optional and installed by the user. The gateway Docker image includes FFmpeg, and Compose runs MediaMTX in a separate container. When the pinned MediaMTX version changes, update its checksums in `internal/mediamtx/config.go` and the download step in `.github/workflows/ci.yml`.
+- **Checksums.** Users can compare a download with `SHA256SUMS.txt`: on Windows `Get-FileHash .\OsaioLocal-1.1.0-windows-amd64.zip`, on Linux `sha256sum -c SHA256SUMS.txt`.
+- **Native downloads do not include MediaMTX or FFmpeg.** Osaio Local downloads MediaMTX 1.9.3 on first start and verifies its checksum; FFmpeg is optional and installed by the user. The gateway Docker image includes FFmpeg, and Compose runs MediaMTX in a separate container. When the pinned MediaMTX version changes, update its checksums in `internal/mediamtx/config.go` and the download step in `.github/workflows/ci.yml`.
 - **The router script has its own version** (`VERSION` in `bombecam-router.sh` and `policy.Version`). Change it only when the script changes; BombeCam then offers **Update router** to users.
 - **Deleting a release** does not delete its tag or its Docker image. To redo a release, delete the release and the tag (`git push --delete origin v1.1.0`), fix, and tag again; the new run replaces the image's `1.1.0` tag.

@@ -519,14 +519,14 @@ func missingFromAccount(prof *profile.Profile, email string, live []bridge.Devic
 			name = uuid
 		}
 		out = append(out, fmt.Sprintf("%s is not on the Osaio account %s right now, so it can't stream. "+
-			"If the camera was reset and paired again, pair it to this account (or share it to this account) in the Osaio app, then restart BombeCam.",
+			"If the camera was reset and paired again, pair it to this account (or share it to this account) in the Osaio app, then restart Osaio Local.",
 			name, email))
 	}
 	sort.Strings(out)
 	return out
 }
 
-// runGatewayStartupSafely runs the startup sequence and keeps BombeCam open
+// runGatewayStartupSafely runs the startup sequence and keeps Osaio Local open
 // if it fails unexpectedly: the reason and stack go to gateway.log and the
 // web page shows the problem instead of the window closing.
 func runGatewayStartupSafely(sm *SessionManager, stm *StreamManager, email, password, country, enrolledF, deviceSel, httpAddr string) {
@@ -539,7 +539,7 @@ func guardStartup(sm *SessionManager, run func()) {
 	defer func() {
 		if r := recover(); r != nil {
 			fmt.Printf("[startup] unexpected error while restoring the saved session: %v\n%s", r, debug.Stack())
-			sm.SetStatus(SessionStatusUnavailable, fmt.Sprintf("BombeCam hit an unexpected error while starting (%v). Details are in gateway.log; sign in again to continue.", r))
+			sm.SetStatus(SessionStatusUnavailable, fmt.Sprintf("Osaio Local hit an unexpected error while starting (%v). Details are in gateway.log; sign in again to continue.", r))
 		}
 	}()
 	run()

@@ -384,7 +384,7 @@ func main() {
 
 // testConfig is DefaultConfig with the HLS, WebRTC and API ports moved to free
 // ports, so the supervisor tests also pass on a machine already running
-// BombeCam or MediaMTX.
+// Osaio Local or MediaMTX.
 func testConfig(t *testing.T) Config {
 	t.Helper()
 	cfg := DefaultConfig()

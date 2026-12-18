@@ -1,14 +1,14 @@
-// Package policy is the single source of truth for BombeCam's camera firewall.
+// Package policy is the single source of truth for Osaio Local's camera firewall.
 //
 // The user-facing choice is "Block cloud video", made per camera (the policy
 // document lists the cameras that are blocked):
 //
-//   - Not blocked: BombeCam installs no rules for it. The camera works normally.
+//   - Not blocked: Osaio Local installs no rules for it. The camera works normally.
 //   - Blocked: the router the camera connects to applies a plain outbound
 //     allowlist. The camera may still reach the Osaio control server (so the
 //     Osaio app can move it, switch the LED, change night vision) and the small
 //     basics it needs (DNS, time sync, and the short stream-setup handshake
-//     BombeCam's own local streams rely on). Every one of those shares a
+//     Osaio Local's own local streams rely on). Every one of those shares a
 //     per-camera rate cap. Allowed encrypted traffic can still carry image
 //     data; this is not content inspection. Everything else from
 //     the camera to the internet — cloud clip/snapshot uploads, relay servers,
@@ -111,7 +111,7 @@ type Document struct {
 	// Allow is the ordered allowlist. Empty when BlockCloudVideo is false.
 	Allow []AllowRule `json:"allow"`
 	// LocalCIDRs are destinations inside the home network. Traffic to them is
-	// left alone so the camera can still reach BombeCam and other local
+	// left alone so the camera can still reach Osaio Local and other local
 	// devices even if they sit on a different subnet of the same router.
 	LocalCIDRs []string `json:"local_cidrs"`
 	// CapBytesPerSecond and CapBurstBytes bound everything a camera may send

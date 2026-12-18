@@ -25,9 +25,9 @@ import (
 
 type Viewer struct {
 	foreignSeen map[string]bool // other viewers' sessions already logged (under mu)
-	// sameLoginAt is when a viewer signed in with BombeCam's own Osaio login
+	// sameLoginAt is when a viewer signed in with Osaio Local's own Osaio login
 	// (the Osaio app, usually) last showed activity on this camera (under mu).
-	// The camera then gives BombeCam no video until that view closes.
+	// The camera then gives Osaio Local no video until that view closes.
 	sameLoginAt time.Time
 
 	sig            *Signaling
@@ -898,7 +898,7 @@ func foreignDetail(method string, data map[string]any) string {
 }
 
 // noteForeignSession logs the first message of each other viewer's session
-// and remembers when a viewer using BombeCam's own login was last active.
+// and remembers when a viewer using Osaio Local's own login was last active.
 func (v *Viewer) noteForeignSession(sid, method string, data map[string]any) {
 	sameLogin := v.vc != nil && sessionLogin(sid) != "" && sessionLogin(sid) == sessionLogin(v.vc.SessionID)
 	v.mu.Lock()
@@ -920,13 +920,13 @@ func (v *Viewer) noteForeignSession(sid, method string, data map[string]any) {
 	switch {
 	case seen:
 	case sameLogin:
-		fmt.Printf("[%s] the Osaio app is watching this camera with the same Osaio login BombeCam uses; the camera may send BombeCam no video until that view closes. Give BombeCam its own Osaio login to avoid this.\n", v.model)
+		fmt.Printf("[%s] the Osaio app is watching this camera with the same Osaio login Osaio Local uses; the camera may send Osaio Local no video until that view closes. Give Osaio Local its own Osaio login to avoid this.\n", v.model)
 	default:
 		fmt.Printf("[%s] another viewer (such as the Osaio app) is connecting to the camera; its messages (%s...) are ignored here\n", v.model, method)
 	}
 }
 
-// SameLoginViewerActive reports whether a viewer using BombeCam's own Osaio
+// SameLoginViewerActive reports whether a viewer using Osaio Local's own Osaio
 // login showed activity on this camera within the last d.
 func (v *Viewer) SameLoginViewerActive(d time.Duration) bool {
 	v.mu.Lock()
@@ -953,8 +953,8 @@ func (v *Viewer) OnMessage(method string, data any) {
 	}
 	// The vendor socket also carries the camera's replies to other viewers,
 	// such as the Osaio app (another SessionId). Acting on them would add the
-	// camera's candidates for the app's connection to BombeCam's own, and
-	// take the app's talk replies as BombeCam's.
+	// camera's candidates for the app's connection to Osaio Local's own, and
+	// take the app's talk replies as Osaio Local's.
 	if sid, _ := dataMap["SessionId"].(string); sid != "" && v.vc != nil && sid != v.vc.SessionID {
 		v.noteForeignSession(sid, method, dataMap)
 		return

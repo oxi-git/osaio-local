@@ -1,4 +1,4 @@
-"""Constants for the BombeCam integration."""
+"""Constants for the Osaio Local integration."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ from typing import Final
 
 from homeassistant.const import Platform
 
-DOMAIN: Final = "bombecam"
+DOMAIN: Final = "osaio_local"
 
 CONF_URL: Final = "url"
 CONF_TOKEN: Final = "token"
@@ -23,7 +23,7 @@ MAX_SCAN_INTERVAL: Final = 600
 
 REQUEST_TIMEOUT: Final = 10
 
-MANUFACTURER: Final = "BombeCam"
+MANUFACTURER: Final = "Osaio Local"
 
 PLATFORMS: Final = [
     Platform.BINARY_SENSOR,

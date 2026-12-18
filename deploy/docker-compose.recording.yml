@@ -1,5 +1,5 @@
 # ==============================================================================
-# BombeCam - local recording override.
+# Osaio Local - local recording override.
 #
 # Enables LOCAL RECORDING (Registrazione locale) in the Docker/Linux deploy.
 # It re-mounts MediaMTX with the recording config, shares a /recordings

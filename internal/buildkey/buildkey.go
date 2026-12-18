@@ -1,4 +1,4 @@
-// Package buildkey finds the Osaio values that BombeCam builds include (the
+// Package buildkey finds the Osaio values that Osaio Local builds include (the
 // server key and the app ID) and turns them into linker flags. Neither value
 // is in the source code: they come from osaio-setup.txt at the top of the
 // source tree (go run ./tools/setup writes it, git ignores it) or from the
@@ -187,7 +187,7 @@ func ReadFile(path string) (map[string]string, error) {
 // Write saves values (by name) to path, readable only by the current user.
 func Write(path string, values map[string]string) error {
 	var b strings.Builder
-	b.WriteString("# Osaio values that BombeCam builds include (build.cmd, build.ps1, make,\n" +
+	b.WriteString("# Osaio values that Osaio Local builds include (build.cmd, build.ps1, make,\n" +
 		"# Docker and tools/release). They are obscured here and in the binary.\n" +
 		"# Change them with go run ./tools/setup. Git ignores this file; keep it\n" +
 		"# out of commits. Delete it to build without them.\n")

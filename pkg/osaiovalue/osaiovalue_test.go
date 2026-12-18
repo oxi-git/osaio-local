@@ -228,7 +228,7 @@ func TestBothKindsNothingConfigured(t *testing.T) {
 	})
 }
 
-// A source that is set but broken is reported. BombeCam does not fall back
+// A source that is set but broken is reported. Osaio Local does not fall back
 // to a later source or the built-in value, which could hide the mistake.
 func TestBothKindsBrokenSourceIsReportedNotSkipped(t *testing.T) {
 	forEachKind(t, func(t *testing.T, kc kindCase) {
@@ -373,7 +373,7 @@ func TestBothKindsSave(t *testing.T) {
 	})
 }
 
-// Saving the built-in value removes the saved file, so a newer BombeCam's
+// Saving the built-in value removes the saved file, so a newer Osaio Local's
 // built-in value is not hidden by an old saved one.
 func TestBothKindsSaveBuiltInRemovesFile(t *testing.T) {
 	forEachKind(t, func(t *testing.T, kc kindCase) {

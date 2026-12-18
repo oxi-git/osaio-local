@@ -1,5 +1,5 @@
-// Package serverkey supplies the Osaio server key that BombeCam signs its
-// cloud requests with. BombeCam ships the latest known key (LatestKnown);
+// Package serverkey supplies the Osaio server key that Osaio Local signs its
+// cloud requests with. Osaio Local ships the latest known key (LatestKnown);
 // users can replace it on the command line, in the environment, in a key
 // file, or on the web page, where a change applies at once. The app ID works
 // the same way (pkg/osaiovalue holds what both share). See
@@ -45,7 +45,7 @@ var Kind = osaiovalue.Kind{
 	EnvValue: EnvKey,
 	EnvFile:  EnvKeyFile,
 	FileName: FileName,
-	FileHeader: "# BombeCam server key. Keep this file private.\n" +
+	FileHeader: "# Osaio Local server key. Keep this file private.\n" +
 		"# If Osaio changes its key, replace the line below (or use Settings > Server key on the web page).\n",
 	ErrNone:        ErrNoKey,
 	ErrNotEditable: ErrNotEditable,

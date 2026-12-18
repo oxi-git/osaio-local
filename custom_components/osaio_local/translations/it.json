@@ -2,8 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Collega BombeCam",
-        "description": "Inserisci l'indirizzo del gateway BombeCam (per esempio http://192.0.2.10:8654) e le credenziali amministratore. Nessun token manuale: il gateway lo genera per te.",
+        "title": "Collega Osaio Local",
+        "description": "Inserisci l'indirizzo del gateway Osaio Local (per esempio http://192.0.2.10:8654) e le credenziali amministratore. Nessun token manuale: il gateway lo genera per te.",
         "data": {
           "url": "Indirizzo",
           "username": "Nome amministratore",
@@ -12,7 +12,7 @@
         }
       },
       "reauth_confirm": {
-        "title": "Accesso BombeCam richiesto",
+        "title": "Accesso Osaio Local richiesto",
         "description": "Il gateway su {url} ha rifiutato l'accesso salvato. Inserisci nome e password amministratore.",
         "data": {
           "username": "Nome amministratore",
@@ -34,7 +34,7 @@
   "options": {
     "step": {
       "init": {
-        "title": "Opzioni BombeCam",
+        "title": "Opzioni Osaio Local",
         "data": {
           "scan_interval": "Intervallo di interrogazione",
           "ptz_duration": "Durata impulso PTZ"
@@ -52,7 +52,7 @@
   "issues": {
     "shadow_readback_failed": {
       "title": "I controlli della videocamera non risponderanno",
-      "description": "Le impostazioni della videocamera non tornano indietro. Lo stream può continuare a funzionare, ma gli stati di interruttori e selettori resteranno sconosciuti. Controlla i log di BombeCam."
+      "description": "Le impostazioni della videocamera non tornano indietro. Lo stream può continuare a funzionare, ma gli stati di interruttori e selettori resteranno sconosciuti. Controlla i log di Osaio Local."
     }
   }
 }

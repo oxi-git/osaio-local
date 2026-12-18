@@ -363,7 +363,7 @@ func handleOnboardingProfile(w http.ResponseWriter, r *http.Request, streamMgr *
 	writeJSON(w, http.StatusOK, view)
 }
 
-// clearAllButAdmin empties the profile except BombeCam's administrator
+// clearAllButAdmin empties the profile except Osaio Local's administrator
 // (sign-in, two-step, hint, the sign-in-on-this-PC choice). It reports false
 // when there is no administrator to keep or the profile can't be read; the
 // caller then deletes the file.
@@ -402,7 +402,7 @@ func handleOnboardingReset(w http.ResponseWriter, r *http.Request, sessionMgr *S
 	writeJSON(w, http.StatusOK, resetStoredInformation(r.Context(), sessionMgr, streamMgr, pm, true))
 }
 
-// resetStoredInformation stops every stream, takes BombeCam's rules and key
+// resetStoredInformation stops every stream, takes Osaio Local's rules and key
 // off the router, and empties the saved data. With keepAdmin the
 // administrator's sign-in stays (Delete all stored information); without it
 // the saved data is deleted entirely (starting over after a forgotten
@@ -410,8 +410,8 @@ func handleOnboardingReset(w http.ResponseWriter, r *http.Request, sessionMgr *S
 func resetStoredInformation(ctx context.Context, sessionMgr *SessionManager, streamMgr *StreamManager, pm profile.ProfileManager, keepAdmin bool) map[string]any {
 	streamMgr.CloseAll()
 
-	// Every camera is being removed, so BombeCam's rules and key come off the
-	// router first (while BombeCam still has the key to do it).
+	// Every camera is being removed, so Osaio Local's rules and key come off the
+	// router first (while Osaio Local still has the key to do it).
 	routerMsg := "No router was set up, so nothing on a router changed."
 	routerUpdated := true
 	if pm != nil && pm.GetProfile() != nil {
@@ -420,10 +420,10 @@ func resetStoredInformation(ctx context.Context, sessionMgr *SessionManager, str
 		cancel()
 		switch {
 		case o.OK && o.Changed:
-			routerMsg = "BombeCam's rules and key were removed from your router."
+			routerMsg = "Osaio Local's rules and key were removed from your router."
 		case !o.OK:
 			routerUpdated = false
-			routerMsg = "Your router still has BombeCam's rules: " + o.Message
+			routerMsg = "Your router still has Osaio Local's rules: " + o.Message
 		}
 	}
 	var oldInteg profile.IntegrationSettings
@@ -879,7 +879,7 @@ func describeStreamState(uuid string, streaming bool, session *CameraSession) (s
 		locked := session.State == SessionStateLockout
 		session.mu.Unlock()
 		if locked {
-			return "locked_out", "The camera failed to connect 3 times in a row. BombeCam will try again automatically, or press Retry now.", false, tracks
+			return "locked_out", "The camera failed to connect 3 times in a row. Osaio Local will try again automatically, or press Retry now.", false, tracks
 		}
 	}
 	if sameLoginViewerRecently(uuid) {

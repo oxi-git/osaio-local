@@ -238,7 +238,7 @@ func TestOperatorToken_BootstrapCredentials_JSON_Success(t *testing.T) {
 	}
 	seedAdmin(t, pm, "operator", "CorrectBootstrapPass123!", false)
 
-	// An Osaio login's password never signs anyone in to BombeCam.
+	// An Osaio login's password never signs anyone in to Osaio Local.
 	osaioReq := httptest.NewRequest(http.MethodPost, "/api/v1/operator/token", strings.NewReader(`{"account_email": "operator@local.lan", "password": "OsaioPassword-not-BombeCam"}`))
 	osaioReq.Host = "127.0.0.1:8654"
 	osaioRR := httptest.NewRecorder()

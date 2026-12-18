@@ -4,7 +4,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Ccircle cx=%228%22 cy=%228%22 r=%227%22 fill=%22%232563eb%22/%3E%3Ccircle cx=%228%22 cy=%228%22 r=%223%22 fill=%22white%22/%3E%3C/svg%3E">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BombeCam</title>
+  <title>Osaio Local</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -13,7 +13,7 @@
     <div class="header-left">
       <div class="brand">
         <span class="brand-icon">📹</span>
-        <span class="brand-name">BombeCam Gateway</span>
+        <span class="brand-name">Osaio Local Gateway</span>
         <span class="brand-ver" id="brand-ver"></span>
       </div>
       <button id="privacy-badge" class="badge badge-secondary badge-button" title="Firewall: click to choose which cameras are blocked">Firewall: checking...</button>
@@ -48,10 +48,10 @@
           <div class="onboarding-header">
             <span class="onboarding-icon">🔐</span>
             <h2 class="onboarding-title">Create the administrator</h2>
-            <p class="onboarding-subtitle">This is BombeCam's own sign-in. Phones, tablets and other computers on your network always need it to open BombeCam. It has nothing to do with your Osaio logins.</p>
+            <p class="onboarding-subtitle">This is Osaio Local's own sign-in. Phones, tablets and other computers on your network always need it to open Osaio Local. It has nothing to do with your Osaio logins.</p>
           </div>
           <div id="admin-unreadable" class="alert alert-warning" hidden>
-            <p><strong>BombeCam's saved information can't be opened</strong> (its key is missing or the file is damaged). Delete it to start again.</p>
+            <p><strong>Osaio Local's saved information can't be opened</strong> (its key is missing or the file is damaged). Delete it to start again.</p>
             <button type="button" id="btn-admin-unreadable-delete" class="btn btn-danger btn-block">🗑 Delete all stored information</button>
             <div id="admin-unreadable-status" class="list-status" role="status"></div>
           </div>
@@ -89,8 +89,8 @@
         <div class="onboarding-card">
           <div class="onboarding-header">
             <span class="onboarding-icon">🔐</span>
-            <h2 class="onboarding-title">Sign in to BombeCam</h2>
-            <p class="onboarding-subtitle">Use BombeCam's administrator sign-in (not an Osaio login).</p>
+            <h2 class="onboarding-title">Sign in to Osaio Local</h2>
+            <p class="onboarding-subtitle">Use Osaio Local's administrator sign-in (not an Osaio login).</p>
           </div>
           <form id="form-admin-signin" method="post" action="#" class="admin-form">
             <div class="form-group">
@@ -118,7 +118,7 @@
             <p class="control-hint">Try these first:</p>
             <ul class="admin-forgot-tips">
               <li id="admin-forgot-hint" hidden>Your hint: <strong id="admin-forgot-hint-text"></strong></li>
-              <li>Your browser or password manager may have it saved: click the password box, or search it for "BombeCam" or this page's address.</li>
+              <li>Your browser or password manager may have it saved: click the password box, or search it for "Osaio Local" or this page's address.</li>
               <li>Check the name too (it is <code>admin</code> unless you changed it) and that Caps Lock is off.</li>
               <li>Lost your phone with the authenticator app? Enter one of your recovery codes where the code is asked for.</li>
               <li>Signed in on another device or browser? Change the password there under <strong>Settings → Sign-in settings</strong>.</li>
@@ -126,11 +126,11 @@
             <button type="button" id="btn-admin-forgot-still" class="btn btn-secondary btn-sm">I still can't sign in</button>
             <div id="admin-forgot-reset" hidden>
               <div id="admin-forgot-thispc">
-                <p class="control-hint">BombeCam has no password reset: the password only changes under <strong>Settings → Sign-in settings</strong>. Without it, the way back in is to start BombeCam over: this deletes all of its saved data on this PC (the administrator, Osaio logins, cameras and settings), first removing its rules and key from your router if one is connected, and shuts BombeCam down. Start it again to create a new administrator.</p>
+                <p class="control-hint">Osaio Local has no password reset: the password only changes under <strong>Settings → Sign-in settings</strong>. Without it, the way back in is to start Osaio Local over: this deletes all of its saved data on this PC (the administrator, Osaio logins, cameras and settings), first removing its rules and key from your router if one is connected, and shuts Osaio Local down. Start it again to create a new administrator.</p>
                 <button type="button" id="btn-admin-start-over" class="btn btn-danger btn-block">⏻ Shut down and delete saved data</button>
                 <div id="admin-start-over-status" class="list-status" role="status"></div>
               </div>
-              <p class="control-hint" id="admin-forgot-elsewhere">BombeCam has no password reset. Only the PC running BombeCam can start it over; it can't be done from this device.</p>
+              <p class="control-hint" id="admin-forgot-elsewhere">Osaio Local has no password reset. Only the PC running Osaio Local can start it over; it can't be done from this device.</p>
             </div>
           </details>
         </div>
@@ -142,7 +142,7 @@
           <div class="onboarding-header">
             <span class="onboarding-icon">🖥️</span>
             <h2 class="onboarding-title">Finish setting up on the PC</h2>
-            <p class="onboarding-subtitle">BombeCam has no administrator yet. Open BombeCam on the PC it runs on and create one; then you can sign in here.</p>
+            <p class="onboarding-subtitle">Osaio Local has no administrator yet. Open Osaio Local on the PC it runs on and create one; then you can sign in here.</p>
           </div>
         </div>
       </div>
@@ -153,22 +153,22 @@
           <div class="onboarding-header">
             <span class="onboarding-icon">📹</span>
             <h2 class="onboarding-title">Add your cameras</h2>
-            <p class="onboarding-subtitle">BombeCam makes your Osaio cameras (the ones you set up in the Osaio app, sold by Yoton, GNCC, Wolfang, Surfola and others) available on your own network (Home Assistant, NVRs, VLC). Your Osaio login is stored encrypted on this computer and used only to find and reach your cameras.</p>
+            <p class="onboarding-subtitle">Osaio Local makes your Osaio cameras (the ones you set up in the Osaio app, sold by Yoton, GNCC, Wolfang, Surfola and others) available on your own network (Home Assistant, NVRs, VLC). Your Osaio login is stored encrypted on this computer and used only to find and reach your cameras.</p>
           </div>
 
           <div class="connector-guide connector-guide-required" id="own-login-notice">
-            <div class="connector-guide-title">BombeCam needs its own Osaio login</div>
+            <div class="connector-guide-title">Osaio Local needs its own Osaio login</div>
             <ol class="connector-steps">
               <li>In the Osaio app, create a second login (for example <code>yourname+cams@example.com</code>).</li>
-              <li>From your usual login, <strong>share</strong> the cameras you want BombeCam to use with it (open the camera &rarr; Settings &rarr; Share).</li>
+              <li>From your usual login, <strong>share</strong> the cameras you want Osaio Local to use with it (open the camera &rarr; Settings &rarr; Share).</li>
               <li>Enter the second login below, and keep using your usual login in the Osaio app.</li>
             </ol>
-            <p class="connector-why">A camera streams live video to only one viewer per Osaio login at a time. If BombeCam and the Osaio app use the same login, opening live view in the app stops BombeCam's video until the app's view closes. With separate logins both work at once. Your main password also stays on your phone, and un-sharing a camera cuts BombeCam off.</p>
+            <p class="connector-why">A camera streams live video to only one viewer per Osaio login at a time. If Osaio Local and the Osaio app use the same login, opening live view in the app stops Osaio Local's video until the app's view closes. With separate logins both work at once. Your main password also stays on your phone, and un-sharing a camera cuts Osaio Local off.</p>
           </div>
 
           <div class="connector-guide connector-guide-required" id="server-key-panel" style="display: none;">
-            <div class="connector-guide-title">BombeCam needs a working Osaio server key</div>
-            <p class="connector-why">Osaio's cloud only answers requests signed with this key, and BombeCam has none it can use (see below). Paste a working key; it is saved on this computer. If you saved cameras before, BombeCam reconnects to them once the key is saved.</p>
+            <div class="connector-guide-title">Osaio Local needs a working Osaio server key</div>
+            <p class="connector-why">Osaio's cloud only answers requests signed with this key, and Osaio Local has none it can use (see below). Paste a working key; it is saved on this computer. If you saved cameras before, Osaio Local reconnects to them once the key is saved.</p>
             <div class="form-group">
               <label for="input-server-key">Osaio server key</label>
               <input type="password" id="input-server-key" class="form-control" spellcheck="false" autocomplete="new-password" data-bwignore="true" data-1p-ignore="true" data-lpignore="true">
@@ -178,8 +178,8 @@
           </div>
 
           <div class="connector-guide connector-guide-required" id="app-id-panel" style="display: none;">
-            <div class="connector-guide-title">BombeCam needs a working Osaio app ID</div>
-            <p class="connector-why">Osaio's cloud only answers requests that carry this app ID, and BombeCam has none it can use (see below). Paste a working app ID; it is saved on this computer. If you saved cameras before, BombeCam reconnects to them once the app ID is saved.</p>
+            <div class="connector-guide-title">Osaio Local needs a working Osaio app ID</div>
+            <p class="connector-why">Osaio's cloud only answers requests that carry this app ID, and Osaio Local has none it can use (see below). Paste a working app ID; it is saved on this computer. If you saved cameras before, Osaio Local reconnects to them once the app ID is saved.</p>
             <div class="form-group">
               <label for="input-app-id">Osaio app ID</label>
               <input type="password" id="input-app-id" class="form-control" spellcheck="false" autocomplete="new-password" data-bwignore="true" data-1p-ignore="true" data-lpignore="true">
@@ -223,7 +223,7 @@
           <div class="onboarding-header">
             <span class="onboarding-icon">🔍</span>
             <h2 class="onboarding-title">Discovered Cameras</h2>
-            <p class="onboarding-subtitle">Select the cameras you wish to stream and control locally through BombeCam:</p>
+            <p class="onboarding-subtitle">Select the cameras you wish to stream and control locally through Osaio Local:</p>
           </div>
           <div class="discovery-toolbar">
             <label class="checkbox-label">
@@ -237,7 +237,7 @@
           </div>
           <div class="onboarding-actions">
             <button id="btn-add-to-bombecam" class="btn btn-success btn-block btn-lg" disabled>
-              Add to BombeCam
+              Add to Osaio Local
             </button>
           </div>
         </div>
@@ -393,7 +393,7 @@
           <div class="card-header">
             <div>
               <h2 class="card-title">Cameras</h2>
-              <p class="card-subtitle">Cameras added to BombeCam on this computer. Their names come from the Osaio app.</p>
+              <p class="card-subtitle">Cameras added to Osaio Local on this computer. Their names come from the Osaio app.</p>
             </div>
             <button type="button" id="btn-cameras-add" class="btn btn-primary btn-sm">＋ Add cameras</button>
           </div>
@@ -407,7 +407,7 @@
             <div id="cameras-list" class="item-list">
               <div class="text-muted">Loading...</div>
             </div>
-            <p class="control-hint list-footnote"><strong>Stream name</strong> is the readable part of the camera's address (<code>rtsp://&lt;this PC&gt;:8554/<em>name</em></code>). Changing it means updating Frigate or Home Assistant; the camera-ID address keeps working. <strong>Remove</strong> stops the camera's local stream and forgets it; if your router limits it, BombeCam removes it from the router too.</p>
+            <p class="control-hint list-footnote"><strong>Stream name</strong> is the readable part of the camera's address (<code>rtsp://&lt;this PC&gt;:8554/<em>name</em></code>). Changing it means updating Frigate or Home Assistant; the camera-ID address keeps working. <strong>Remove</strong> stops the camera's local stream and forgets it; if your router limits it, Osaio Local removes it from the router too.</p>
           </div>
         </div>
       </section>
@@ -418,7 +418,7 @@
           <div class="card-header">
             <div>
               <h2 class="card-title">Osaio logins</h2>
-              <p class="card-subtitle">BombeCam keeps these Osaio logins, encrypted on this computer, and uses them only to find and connect to your cameras. Add another login to bring in the cameras it can see.</p>
+              <p class="card-subtitle">Osaio Local keeps these Osaio logins, encrypted on this computer, and uses them only to find and connect to your cameras. Add another login to bring in the cameras it can see.</p>
             </div>
             <button type="button" id="btn-logins-add" class="btn btn-primary btn-sm">＋ Add a login</button>
           </div>
@@ -428,13 +428,13 @@
               <div class="text-muted">Loading...</div>
             </div>
             <details class="how-it-works">
-              <summary>Which login should BombeCam use?</summary>
+              <summary>Which login should Osaio Local use?</summary>
               <div class="how-body">
                 <ul>
-                  <li>Use a login only BombeCam uses: in the Osaio app, create a second login (for example <code>yourname+cams@example.com</code>) and <strong>share</strong> your cameras with it from your usual login (open the camera &rarr; Settings &rarr; Share).</li>
-                  <li>A camera streams live video to one viewer per Osaio login at a time. If BombeCam and the Osaio app use the same login, opening live view in the app stops BombeCam's video until the app's view closes.</li>
+                  <li>Use a login only Osaio Local uses: in the Osaio app, create a second login (for example <code>yourname+cams@example.com</code>) and <strong>share</strong> your cameras with it from your usual login (open the camera &rarr; Settings &rarr; Share).</li>
+                  <li>A camera streams live video to one viewer per Osaio login at a time. If Osaio Local and the Osaio app use the same login, opening live view in the app stops Osaio Local's video until the app's view closes.</li>
                   <li>If you change a login's password in the Osaio app, press <strong>Update password</strong> here. The new password is checked with Osaio before it is saved, and nothing else changes.</li>
-                  <li><strong>Remove</strong> forgets the login and the cameras added through it. Other logins and their cameras are not affected. Un-sharing a camera in the Osaio app also cuts BombeCam off from it.</li>
+                  <li><strong>Remove</strong> forgets the login and the cameras added through it. Other logins and their cameras are not affected. Un-sharing a camera in the Osaio app also cuts Osaio Local off from it.</li>
                 </ul>
               </div>
             </details>
@@ -599,7 +599,7 @@
                 <option value="us">US (mqtts02-us.osaio.net)</option>
                 <option value="eu">EU (mqtts-eu.osaio.net)</option>
               </select>
-              <div class="control-hint">The region your Osaio account belongs to. The firewall allowlist trusts only that region's servers, so the camera keeps its control channel and BombeCam can still start local streams.</div>
+              <div class="control-hint">The region your Osaio account belongs to. The firewall allowlist trusts only that region's servers, so the camera keeps its control channel and Osaio Local can still start local streams.</div>
             </div>
           </div>
 
@@ -650,7 +650,7 @@
                 <li>A blocked camera can still reach only:
                   <ul>
                     <li>Osaio's control server for your region (US: <code>mqtts02-us.osaio.net</code>, EU: <code>mqtts-eu.osaio.net</code>, port 8883, encrypted), so the Osaio app can still switch the light, pan/tilt and change night vision;</li>
-                    <li id="how-stream-setup">Osaio's stream-setup server for your region (US: <code>wss-us.osaio.net</code>, EU: <code>wss-eu.osaio.net</code>) for the few kilobytes of connection details BombeCam needs to start a local stream;</li>
+                    <li id="how-stream-setup">Osaio's stream-setup server for your region (US: <code>wss-us.osaio.net</code>, EU: <code>wss-eu.osaio.net</code>) for the few kilobytes of connection details Osaio Local needs to start a local stream;</li>
                     <li>DNS and time sync.</li>
                   </ul>
                 </li>
@@ -659,16 +659,16 @@
                 <li>Traffic to devices on your own network, like this PC, is left alone, so local streaming keeps working. That includes the Osaio app on a phone connected to the same network: it may keep showing the live view, because that video goes directly over your network. Away from your network, the app's live view has to come through Osaio's relay servers, which a blocked camera can't reach. The router only allows, drops and bandwidth-limits traffic. Nothing is redirected or changed, and the camera itself isn't modified.</li>
                 <li>When blocking turns on, the router clears that camera's open connections, so a connection it opened before the block can't carry on past the rules. The camera reconnects through the firewall by itself. If a connection outside the allowed list comes back straight away, the router reports that the block isn't working instead of showing Blocked.</li>
                 <li><strong>What Osaio can still see:</strong> that the camera is online, your internet (IP) address, and which commands are sent to it. The control channel is encrypted between the camera and Osaio, so the router can't read it; the router cannot determine whether its payload contains image data.</li>
-                <li><strong>Connecting the router:</strong> you enter the router's admin password once. BombeCam uses it for that one connection and never saves it. It installs its own key on the router, which can only turn camera blocking on and off (it can't open a login on the router). That is what lets the switches, and removing a camera, take effect right away.</li>
+                <li><strong>Connecting the router:</strong> you enter the router's admin password once. Osaio Local uses it for that one connection and never saves it. It installs its own key on the router, which can only turn camera blocking on and off (it can't open a login on the router). That is what lets the switches, and removing a camera, take effect right away.</li>
               </ul>
 
               <h3>What it requires</h3>
               <ul>
-                <li>A router that runs OpenWrt: a GL.iNet router on firmware 4.x, or OpenWrt 21.02 or newer. Older (fw3) and newer (fw4) OpenWrt firewalls both work; BombeCam detects which one the router uses.</li>
+                <li>A router that runs OpenWrt: a GL.iNet router on firmware 4.x, or OpenWrt 21.02 or newer. Older (fw3) and newer (fw4) OpenWrt firewalls both work; Osaio Local detects which one the router uses.</li>
                 <li>The router in <strong>Router mode</strong>, with the cameras on its Wi-Fi or LAN ports. In access point, extender or WDS mode it passes traffic through without routing it, and the rules can't see it.</li>
                 <li>SSH turned on (it is by default on GL.iNet) and the router's admin password for connecting once.</li>
-                <li>This PC on the same router, and each camera streamed to BombeCam at least once, so BombeCam knows its MAC address.</li>
-                <li>Vendor hardware or network acceleration turned off on the router (GL.iNet calls it "Network Acceleration"). BombeCam handles OpenWrt's own offloading setting by itself and warns you if another accelerator is active, because accelerated connections can skip the bandwidth cap.</li>
+                <li>This PC on the same router, and each camera streamed to Osaio Local at least once, so Osaio Local knows its MAC address.</li>
+                <li>Vendor hardware or network acceleration turned off on the router (GL.iNet calls it "Network Acceleration"). Osaio Local handles OpenWrt's own offloading setting by itself and warns you if another accelerator is active, because accelerated connections can skip the bandwidth cap.</li>
                 <li>Most internet-provider routers (for example Xfinity) can't run this. A small GL.iNet travel router plugged into your main router, with the cameras on its Wi-Fi, can. <a href="/blocking-options.html" target="_blank" rel="noopener">Other ways to block camera traffic</a> compares the options.</li>
               </ul>
 
@@ -680,7 +680,7 @@
                 <li>Turn on <strong>Block all cameras</strong>, or the switch for each camera you want blocked.</li>
                 <li>Check it: in the Osaio app, switch the camera's status light. It should still respond. New cloud clips should stop appearing.</li>
               </ol>
-              <p class="how-note"><strong>Disconnect</strong> removes everything BombeCam added to the router, including its key. Removing a camera from BombeCam also removes it from the router, and so does deleting all stored information.</p>
+              <p class="how-note"><strong>Disconnect</strong> removes everything Osaio Local added to the router, including its key. Removing a camera from Osaio Local also removes it from the router, and so does deleting all stored information.</p>
               <p class="how-note">Prefer to do it by hand? <a href="/api/v1/privacy/router-script" download>Download the router script</a>, copy it to the router's <code>/tmp</code> folder, and run it over SSH:</p>
               <pre class="code-block"><code id="privacy-manual-command">sh /tmp/bombecam-router.sh apply yes --camera "Name=AA:BB:CC:DD:EE:FF"</code></pre>
             </div>
@@ -692,13 +692,13 @@
               <ul>
                 <li>The rules live on the Linux machine your cameras route through (for example Home Assistant OS), in an nftables table, and recognise each camera by its network (MAC) address. The <code>bombecam-net</code> daemon applies them in one transaction and reads them back from the kernel.</li>
                 <li>A blocked camera can still reach only Osaio's control server and stream-setup server for your region, DNS and time sync, all under a shared <strong>4&nbsp;KB/s per camera</strong> cap. Everything else, including IPv6, is dropped. Allowed traffic is not inspected, so images in it cannot be ruled out.</li>
-                <li>Traffic to devices on your own network is left alone, so the camera keeps streaming to BombeCam and Home Assistant. <strong>What Osaio can still see</strong> and what the encrypted control channel carries are unchanged.</li>
+                <li>Traffic to devices on your own network is left alone, so the camera keeps streaming to Osaio Local and Home Assistant. <strong>What Osaio can still see</strong> and what the encrypted control channel carries are unchanged.</li>
                 <li>The camera choices and the region are sent to <code>bombecam-net</code> over its local API on <code>127.0.0.1:8653</code>. If the service is down, the choices stay saved and are applied when it comes back.</li>
               </ul>
               <h3>What it requires</h3>
               <ul>
-                <li>A Linux machine on the path the cameras use to reach the internet, running the <code>bombecam-net</code> daemon with nftables (on Home Assistant OS, the <code>firewall</code> service of the BombeCam compose file).</li>
-                <li>The cameras routed through it, and each camera streamed to BombeCam at least once, so BombeCam knows its MAC address.</li>
+                <li>A Linux machine on the path the cameras use to reach the internet, running the <code>bombecam-net</code> daemon with nftables (on Home Assistant OS, the <code>firewall</code> service of the Osaio Local compose file).</li>
+                <li>The cameras routed through it, and each camera streamed to Osaio Local at least once, so Osaio Local knows its MAC address.</li>
                 <li>The gateway and the daemon on the same loopback address (the default), or <code>BOMBECAM_LOCAL_FIREWALL_URL</code> pointing at it.</li>
               </ul>
               <h3>Setup</h3>
@@ -726,7 +726,7 @@
       </div>
       <form id="form-login-password" autocomplete="off">
         <div class="modal-body">
-          <p class="text-muted">Enter the password this Osaio login uses now, for example after changing it in the Osaio app. BombeCam checks it with Osaio before saving it; your cameras and settings stay as they are.</p>
+          <p class="text-muted">Enter the password this Osaio login uses now, for example after changing it in the Osaio app. Osaio Local checks it with Osaio before saving it; your cameras and settings stay as they are.</p>
           <div class="form-group">
             <label for="login-password-email">Osaio email</label>
             <input type="text" id="login-password-email" readonly class="form-control" autocomplete="off" data-bwignore="true" data-1p-ignore="true" data-lpignore="true">
@@ -777,7 +777,7 @@
               <input type="password" id="admin-pw-confirm" name="confirm-password" class="form-control" autocomplete="new-password" required minlength="8">
             </div>
             <button type="submit" class="btn btn-secondary btn-sm">Change password</button>
-            <p class="control-hint">Every other browser signed in to BombeCam is signed out.</p>
+            <p class="control-hint">Every other browser signed in to Osaio Local is signed out.</p>
           </form>
         </section>
 
@@ -802,7 +802,7 @@
           <form id="form-admin-local" method="post" action="#" class="admin-form">
             <label class="checkbox-label admin-check">
               <input type="checkbox" id="admin-local-require">
-              <span>Ask for the sign-in on the PC running BombeCam too. Other devices always have to sign in.</span>
+              <span>Ask for the sign-in on the PC running Osaio Local too. Other devices always have to sign in.</span>
             </label>
             <div class="form-group">
               <label for="admin-local-password">Password, to confirm</label>
@@ -816,7 +816,7 @@
           <h4>Two-step sign-in</h4>
           <p class="control-hint" id="admin-2fa-state"></p>
           <form id="form-admin-2fa-start" method="post" action="#" class="admin-form" hidden>
-            <p class="control-hint">After the password, BombeCam also asks for a 6-digit code from an authenticator app on your phone (Google Authenticator, Microsoft Authenticator, 1Password, Bitwarden and others).</p>
+            <p class="control-hint">After the password, Osaio Local also asks for a 6-digit code from an authenticator app on your phone (Google Authenticator, Microsoft Authenticator, 1Password, Bitwarden and others).</p>
             <div class="form-group">
               <label for="admin-2fa-start-password">Password, to confirm</label>
               <input type="password" id="admin-2fa-start-password" class="form-control" autocomplete="current-password" required>
@@ -867,7 +867,7 @@
         <button class="modal-close" data-close="modal-server-key">&times;</button>
       </div>
       <div class="modal-body">
-        <p class="text-muted">Osaio's cloud only answers requests signed with this key. BombeCam's downloads come with the latest key known when they were released; a build from source may have none. BombeCam doesn't show the key. If Osaio changes its key, sign-in and live video stop working until you paste the new one here. It takes effect at once.</p>
+        <p class="text-muted">Osaio's cloud only answers requests signed with this key. Osaio Local's downloads come with the latest key known when they were released; a build from source may have none. Osaio Local doesn't show the key. If Osaio changes its key, sign-in and live video stop working until you paste the new one here. It takes effect at once.</p>
         <div class="form-group">
           <label for="modal-server-key-input">New server key</label>
           <input type="text" id="modal-server-key-input" class="form-control code-input" placeholder="Paste the new key" spellcheck="false" autocomplete="off" data-bwignore="true" data-1p-ignore="true" data-lpignore="true">
@@ -890,7 +890,7 @@
         <button class="modal-close" data-close="modal-app-id">&times;</button>
       </div>
       <div class="modal-body">
-        <p class="text-muted">Osaio's cloud only answers requests that carry this app ID. BombeCam's downloads come with the latest app ID known when they were released; a build from source may have none. BombeCam doesn't show the app ID. If Osaio changes its app ID, sign-in and live video stop working until you paste the new one here. It takes effect at once.</p>
+        <p class="text-muted">Osaio's cloud only answers requests that carry this app ID. Osaio Local's downloads come with the latest app ID known when they were released; a build from source may have none. Osaio Local doesn't show the app ID. If Osaio changes its app ID, sign-in and live video stop working until you paste the new one here. It takes effect at once.</p>
         <div class="form-group">
           <label for="modal-app-id-input">New app ID</label>
           <input type="text" id="modal-app-id-input" class="form-control code-input" placeholder="Paste the new app ID" spellcheck="false" autocomplete="off" data-bwignore="true" data-1p-ignore="true" data-lpignore="true">
@@ -914,7 +914,7 @@
       </div>
       <form id="form-privacy-apply" autocomplete="off">
         <div class="modal-body">
-          <p class="text-muted" id="privacy-modal-desc">BombeCam connects to your router over SSH once, installs its router script and a key that can only turn camera blocking on and off, then applies your choices. The password is used for this one connection and isn't saved.</p>
+          <p class="text-muted" id="privacy-modal-desc">Osaio Local connects to your router over SSH once, installs its router script and a key that can only turn camera blocking on and off, then applies your choices. The password is used for this one connection and isn't saved.</p>
           <div class="form-group">
             <label for="privacy-router-address">Router address</label>
             <input type="text" id="privacy-router-address" class="form-control" placeholder="192.168.8.1" spellcheck="false" autocomplete="off" data-bwignore="true" data-1p-ignore="true" data-lpignore="true">
@@ -960,8 +960,8 @@
           <select id="add-cam-login" class="form-control"></select>
         </div>
         <div id="add-cam-new-login">
-          <p class="text-muted">BombeCam uses this login only to find its cameras and connect to them. It is stored encrypted on this computer and listed under <strong>Osaio logins</strong>.</p>
-          <p class="modal-callout"><strong>Use a login only BombeCam uses.</strong> Share your cameras to it from your usual login. Live view in the Osaio app with the same login stops BombeCam's video until the app's view closes.</p>
+          <p class="text-muted">Osaio Local uses this login only to find its cameras and connect to them. It is stored encrypted on this computer and listed under <strong>Osaio logins</strong>.</p>
+          <p class="modal-callout"><strong>Use a login only Osaio Local uses.</strong> Share your cameras to it from your usual login. Live view in the Osaio app with the same login stops Osaio Local's video until the app's view closes.</p>
           <div class="form-group">
             <label for="add-cam-email">Osaio email</label>
             <input type="email" id="add-cam-email" class="form-control" placeholder="you@example.com" autocomplete="off" data-bwignore="true" data-1p-ignore="true" data-lpignore="true">
@@ -1001,7 +1001,7 @@
           <div class="manage-action" id="manage-admin">
             <div>
               <div class="manage-action-title">Administrator</div>
-              <div class="control-hint" id="manage-admin-hint">BombeCam's own sign-in.</div>
+              <div class="control-hint" id="manage-admin-hint">Osaio Local's own sign-in.</div>
             </div>
             <div class="manage-buttons">
               <button type="button" id="btn-open-admin" class="btn btn-secondary btn-sm">🔐 Sign-in settings</button>
@@ -1032,7 +1032,7 @@
           <div class="manage-action" id="manage-autostart" style="display: none;">
             <div>
               <div class="manage-action-title">Start with Windows</div>
-              <div class="control-hint" id="autostart-hint">Starts BombeCam in the background when you sign in, so streams and recordings keep going after a restart. It shows as an icon by the clock.</div>
+              <div class="control-hint" id="autostart-hint">Starts Osaio Local in the background when you sign in, so streams and recordings keep going after a restart. It shows as an icon by the clock.</div>
             </div>
             <div class="segmented" role="group" aria-label="Start with Windows">
               <button type="button" id="btn-autostart-on" class="segmented-btn" data-autostart="on">On</button>
@@ -1041,14 +1041,14 @@
           </div>
           <div class="manage-action" id="manage-shutdown">
             <div>
-              <div class="manage-action-title">Shut down BombeCam</div>
-              <div class="control-hint" id="shutdown-hint">Closes BombeCam and its video server, so streams stop until you open BombeCam again. Firewall rules stay on your router and keep working.</div>
+              <div class="manage-action-title">Shut down Osaio Local</div>
+              <div class="control-hint" id="shutdown-hint">Closes Osaio Local and its video server, so streams stop until you open Osaio Local again. Firewall rules stay on your router and keep working.</div>
             </div>
             <button id="btn-shutdown" class="btn btn-danger btn-sm">⏻ Shut down</button>
           </div>
         </div>
         <div class="alert alert-warning" style="margin-top:16px;">
-          <strong>Delete stored information.</strong> This removes every stored Osaio login, camera and setting from this computer. If a router is connected in the Firewall tab, BombeCam first removes its rules and key from the router. Your administrator sign-in stays; you stay signed in and can add Osaio logins again.
+          <strong>Delete stored information.</strong> This removes every stored Osaio login, camera and setting from this computer. If a router is connected in the Firewall tab, Osaio Local first removes its rules and key from the router. Your administrator sign-in stays; you stay signed in and can add Osaio logins again.
         </div>
         <button id="btn-delete-all" class="btn btn-danger btn-block">🗑 Delete all stored information</button>
       </div>

@@ -1,4 +1,4 @@
-"""Binary sensor platform for the BombeCam integration."""
+"""Binary sensor platform for the Osaio Local integration."""
 
 from __future__ import annotations
 

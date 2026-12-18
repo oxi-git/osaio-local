@@ -1,4 +1,4 @@
-// Command setup stores the Osaio values that BombeCam builds include (the
+// Command setup stores the Osaio values that Osaio Local builds include (the
 // server key and the app ID), so neither has to be in the source code. Run it
 // from the repository root with Go installed:
 //
@@ -46,7 +46,7 @@ func missingNote(buildkey.Value) string {
 
 func run(in io.Reader, out, msg io.Writer, given map[string]string, ifMissing, ldflags bool) error {
 	if _, err := os.Stat("go.mod"); err != nil {
-		return errors.New("run this from the top folder of the BombeCam source")
+		return errors.New("run this from the top folder of the Osaio Local source")
 	}
 	found, err := buildkey.Find(".", nil)
 	if ldflags {
@@ -85,7 +85,7 @@ func run(in io.Reader, out, msg io.Writer, given map[string]string, ifMissing, l
 		return nil
 	}
 
-	fmt.Fprint(out, `BombeCam signs its requests to Osaio's servers with two values from the Osaio
+	fmt.Fprint(out, `Osaio Local signs its requests to Osaio's servers with two values from the Osaio
 app: a server key and an app ID. Release downloads have both built in; a build
 from source takes them from `+buildkey.File+` (git ignores that file), obscured in the
 binary.

@@ -11,7 +11,7 @@ import (
 	"sync/atomic"
 )
 
-// gatewayHeadless is set when BombeCam runs without a desktop (Docker, or
+// gatewayHeadless is set when Osaio Local runs without a desktop (Docker, or
 // -headless): no browser, no tray, and in Docker "Shut down" would only make
 // the container restart (restart: unless-stopped).
 var gatewayHeadless atomic.Bool
@@ -34,7 +34,7 @@ func handleGatewayInfo(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// inContainer reports whether BombeCam runs in Docker, where the compose
+// inContainer reports whether Osaio Local runs in Docker, where the compose
 // file restarts it (restart: unless-stopped): Shut down would only restart it.
 func inContainer() bool {
 	if runtime.GOOS != "linux" {

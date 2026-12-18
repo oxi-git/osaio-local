@@ -98,7 +98,7 @@ func TestIntegrations_Frigate_JSON(t *testing.T) {
 	if !cam1.Detect.Enabled || cam1.Detect.FPS != 5 || cam1.Detect.Width != 0 || cam1.Detect.Height != 0 {
 		t.Errorf("detect: %+v (size must be left to Frigate)", cam1.Detect)
 	}
-	// FFmpeg on this PC: go2rtc gets G.711 for WebRTC from BombeCam directly
+	// FFmpeg on this PC: go2rtc gets G.711 for WebRTC from Osaio Local directly
 	if len(cam1.Go2RTCSources) != 1 || cam1.Go2RTCSources[0] != cam1.RTSPURL {
 		t.Errorf("go2rtc sources %v", cam1.Go2RTCSources)
 	}
@@ -128,7 +128,7 @@ func TestIntegrations_Frigate_JSON(t *testing.T) {
 	if strings.Contains(resp.ConfigYAML, "live:") || strings.Contains(resp.ConfigYAML, "stream_name") {
 		t.Errorf("the old live: stream_name key is gone in current Frigate:\n%s", resp.ConfigYAML)
 	}
-	if !strings.HasPrefix(resp.ConfigYAMLNew, "# Frigate configuration made by BombeCam") ||
+	if !strings.HasPrefix(resp.ConfigYAMLNew, "# Frigate configuration made by Osaio Local") ||
 		!strings.Contains(resp.ConfigYAMLNew, "\nmqtt:\n  enabled: false\n\nrecord:\n  enabled: true\n  motion:\n    days: 7 # keep footage with motion for a week\n\ngo2rtc:\n") {
 		t.Errorf("config_yaml_new:\n%s", resp.ConfigYAMLNew)
 	}
@@ -153,7 +153,7 @@ func TestIntegrations_Frigate_YAML(t *testing.T) {
 	if rr.Code != http.StatusOK || !strings.HasPrefix(rr.Header().Get("Content-Type"), "text/yaml") {
 		t.Fatalf("got %d %q", rr.Code, rr.Header().Get("Content-Type"))
 	}
-	want := `# BombeCam cameras for Frigate (checked against Frigate ` + FrigateDocsVersion + `).
+	want := `# Osaio Local cameras for Frigate (checked against Frigate ` + FrigateDocsVersion + `).
 # Add these to your Frigate config. If it already has a go2rtc: or cameras:
 # section, put these entries under the existing one: each key may appear once.
 go2rtc:
@@ -330,7 +330,7 @@ func TestIntegrations_HomeAssistant_JSON(t *testing.T) {
 
 // TestHomeAssistantContractPinsAPI parses the raw /api/v1/integrations/
 // homeassistant answer as plain JSON and pins the exact field names the
-// Home Assistant integration (custom_components/bombecam) reads in api.py. Renaming any of
+// Home Assistant integration (custom_components/osaio_local) reads in api.py. Renaming any of
 // these fields in a struct must fail this test, so the two projects stay in
 // step. This is a contract test, not a behaviour one: it does not care what
 // the values are, only that the field names survive.

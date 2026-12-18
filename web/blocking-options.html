@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ways to block camera traffic · BombeCam</title>
+  <title>Ways to block camera traffic · Osaio Local</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body class="info-page">
   <main class="info-main">
-    <p class="info-back"><a href="/">&larr; Back to BombeCam</a></p>
+    <p class="info-back"><a href="/">&larr; Back to Osaio Local</a></p>
     <h1>Ways to block camera traffic</h1>
     <p class="info-lead">
-      BombeCam's option keeps allowed controls working under destination and rate limits. Encrypted traffic may still contain image data.
+      Osaio Local's option keeps allowed controls working under destination and rate limits. Encrypted traffic may still contain image data.
       It needs a router you control. If you don't have one, or want something different, these are the other ways
       to limit what the cameras send to the cloud, with the pros and cons of each. This page is information only;
       nothing here changes your setup.
@@ -23,14 +23,14 @@
           <tr>
             <th>Method</th>
             <th>Osaio app controls</th>
-            <th>BombeCam local streaming</th>
+            <th>Osaio Local local streaming</th>
             <th>Video and images to the cloud</th>
             <th>What you need</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td><a href="#bombecam">BombeCam router block</a></td>
+            <td><a href="#bombecam">Osaio Local router block</a></td>
             <td class="yes">Keep working</td>
             <td class="yes">Keeps working</td>
             <td class="partly">Destination and rate limits</td>
@@ -90,12 +90,12 @@
     </div>
 
     <section class="info-method" id="bombecam">
-      <h2>BombeCam router block</h2>
-      <p>Rules on the router your cameras connect to let each blocked camera reach only Osaio's control server, the short stream-setup handshake, DNS and time sync, normally under a 4&nbsp;KB/s cap and 8&nbsp;KB burst per camera (some fw3 routers use a packet-rate fallback). Other internet destinations are dropped. These rules cannot inspect encrypted content or guarantee that no image data escapes. You connect the router once in BombeCam's Firewall tab, then switch each camera on or off.</p>
+      <h2>Osaio Local router block</h2>
+      <p>Rules on the router your cameras connect to let each blocked camera reach only Osaio's control server, the short stream-setup handshake, DNS and time sync, normally under a 4&nbsp;KB/s cap and 8&nbsp;KB burst per camera (some fw3 routers use a packet-rate fallback). Other internet destinations are dropped. These rules cannot inspect encrypted content or guarantee that no image data escapes. You connect the router once in Osaio Local's Firewall tab, then switch each camera on or off.</p>
       <div class="info-proscons">
         <div><h3>Pros</h3><ul>
           <li>The Osaio app can still switch the light, pan/tilt and change night vision.</li>
-          <li>BombeCam can start local streams at any time.</li>
+          <li>Osaio Local can start local streams at any time.</li>
           <li>Set per camera, and easy to undo.</li>
           <li>Only allows, drops and rate-limits. Nothing is redirected, and the camera isn't modified.</li>
         </ul></div>
@@ -109,10 +109,10 @@
 
     <section class="info-method" id="travel-router">
       <h2>Small travel router for the cameras</h2>
-      <p>If your main router comes from your internet provider, plug a small GL.iNet travel router into it and put the cameras (and ideally the PC running BombeCam) on the travel router's Wi-Fi. The travel router then runs BombeCam's router block.</p>
+      <p>If your main router comes from your internet provider, plug a small GL.iNet travel router into it and put the cameras (and ideally the PC running Osaio Local) on the travel router's Wi-Fi. The travel router then runs Osaio Local's router block.</p>
       <div class="info-proscons">
         <div><h3>Pros</h3><ul>
-          <li>Brings BombeCam's router block to any internet provider's router.</li>
+          <li>Brings Osaio Local's router block to any internet provider's router.</li>
           <li>Keeps the cameras on their own network, apart from your other devices.</li>
         </ul></div>
         <div><h3>Cons</h3><ul>
@@ -133,7 +133,7 @@
         </ul></div>
         <div><h3>Cons</h3><ul>
           <li>The Osaio app can't control the camera.</li>
-          <li>Every stream starts with Osaio's handshake, so BombeCam can't start a new one while the block is on (after the camera or the PC restarts, for example). A stream that is already running may keep going.</li>
+          <li>Every stream starts with Osaio's handshake, so Osaio Local can't start a new one while the block is on (after the camera or the PC restarts, for example). A stream that is already running may keep going.</li>
         </ul></div>
       </div>
     </section>
@@ -148,23 +148,23 @@
         </ul></div>
         <div><h3>Cons</h3><ul>
           <li>Same limits as a full block.</li>
-          <li>Guest networks often keep devices from reaching each other or your main network, so BombeCam on your PC may not reach the cameras at all.</li>
+          <li>Guest networks often keep devices from reaching each other or your main network, so Osaio Local on your PC may not reach the cameras at all.</li>
         </ul></div>
       </div>
     </section>
 
     <section class="info-method" id="own-firewall">
       <h2>Your own firewall rules</h2>
-      <p>On a firewall you run yourself (pfSense, OPNsense, UniFi, MikroTik and similar) you can write the same rules BombeCam uses: for the camera, allow the Osaio control server (US: <code>mqtts02-us.osaio.net</code>, EU: <code>mqtts-eu.osaio.net</code> or <code>mqtts01-eu.osaio.net</code>) TCP 8883 and the stream-setup server (US: <code>wss-us.osaio.net</code>, EU: <code>wss-eu.osaio.net</code>) TCP 443, DNS (port 53) and time sync (UDP 123), then block everything else, IPv4 and IPv6.</p>
+      <p>On a firewall you run yourself (pfSense, OPNsense, UniFi, MikroTik and similar) you can write the same rules Osaio Local uses: for the camera, allow the Osaio control server (US: <code>mqtts02-us.osaio.net</code>, EU: <code>mqtts-eu.osaio.net</code> or <code>mqtts01-eu.osaio.net</code>) TCP 8883 and the stream-setup server (US: <code>wss-us.osaio.net</code>, EU: <code>wss-eu.osaio.net</code>) TCP 443, DNS (port 53) and time sync (UDP 123), then block everything else, IPv4 and IPv6.</p>
       <div class="info-proscons">
         <div><h3>Pros</h3><ul>
           <li>Works with gear you already trust and manage.</li>
-          <li>App controls and local streaming keep working, as with BombeCam's block.</li>
+          <li>App controls and local streaming keep working, as with Osaio Local's block.</li>
         </ul></div>
         <div><h3>Cons</h3><ul>
-          <li>Set up and maintained by hand; BombeCam can't apply or check it.</li>
+          <li>Set up and maintained by hand; Osaio Local can't apply or check it.</li>
           <li>Rules based on host names depend on the firewall resolving the same addresses the camera gets, and those addresses change.</li>
-          <li>Not every firewall can cap one device's bandwidth, and without the cap the allowed connections are wider than BombeCam's.</li>
+          <li>Not every firewall can cap one device's bandwidth, and without the cap the allowed connections are wider than Osaio Local's.</li>
         </ul></div>
       </div>
     </section>
@@ -174,7 +174,7 @@
       <p>A Linux computer or Raspberry Pi that routes the cameras' network can run <code>bombecam-net block-cloud-video yes</code>, which applies the same rules as the router block.</p>
       <div class="info-proscons">
         <div><h3>Pros</h3><ul>
-          <li>The same protection as BombeCam's router block, on hardware you choose.</li>
+          <li>The same protection as Osaio Local's router block, on hardware you choose.</li>
         </ul></div>
         <div><h3>Cons</h3><ul>
           <li>The box has to be the cameras' router (for example a Wi-Fi access point that routes), which takes technical setup.</li>
@@ -211,7 +211,7 @@
       </div>
     </section>
 
-    <p class="info-back"><a href="/">&larr; Back to BombeCam</a></p>
+    <p class="info-back"><a href="/">&larr; Back to Osaio Local</a></p>
   </main>
 </body>
 </html>

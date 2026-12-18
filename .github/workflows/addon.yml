@@ -115,7 +115,7 @@ jobs:
           PLATFORM: ${{ matrix.platform }}
         run: |
           set -euo pipefail
-          image="ghcr.io/${OWNER,,}/bombecam-addon"
+          image="ghcr.io/${OWNER,,}/osaio-local-addon"
 
           tag="dev"
           if [ "${GITHUB_EVENT_NAME}" = "release" ]; then
@@ -174,7 +174,7 @@ jobs:
           RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: |
           set -euo pipefail
-          image="ghcr.io/${OWNER,,}/bombecam-addon"
+          image="ghcr.io/${OWNER,,}/osaio-local-addon"
 
           tag="dev"
           if [ "${EVENT}" = "release" ]; then

@@ -30,8 +30,8 @@ jobs:
         id: keys
         run: |
           set -e
-          docker pull ghcr.io/fever-r/bombecam-gateway:latest
-          cid="$(docker create ghcr.io/fever-r/bombecam-gateway:latest)"
+          docker pull ghcr.io/fever-r/osaio-local-gateway:latest
+          cid="$(docker create ghcr.io/fever-r/osaio-local-gateway:latest)"
           docker cp "$cid:/usr/local/bin/bombecam-gateway" ./bombecam-gateway-upstream
           docker rm "$cid" >/dev/null
           digest="$(go run ./tools/osaiokeys -digest ./bombecam-gateway-upstream)"

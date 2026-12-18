@@ -74,7 +74,7 @@ func TestE2E_Group4_FullProductionSimulation_SetupToRecovery(t *testing.T) {
 	}
 
 	// Step 6-7: Block all is saved at once, but the router can only match
-	// cameras by MAC, which BombeCam learns from a LAN stream; until then
+	// cameras by MAC, which Osaio Local learns from a LAN stream; until then
 	// the cameras wait and the status explains why.
 	if code, resp := h.BlockAll(true); code != http.StatusOK {
 		t.Fatalf("block all: %d %+v", code, resp)

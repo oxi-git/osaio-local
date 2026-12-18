@@ -15,7 +15,7 @@ import (
 )
 
 // After a camera is reset and paired again, the Osaio account can list no
-// cameras ("data": null). BombeCam must start, keep the saved camera and say
+// cameras ("data": null). Osaio Local must start, keep the saved camera and say
 // why it can't stream.
 func TestGateway_StartsWhenAccountListsNoCameras(t *testing.T) {
 	ctx := context.Background()
@@ -103,7 +103,7 @@ func TestMissingFromAccount(t *testing.T) {
 	}
 }
 
-// A panic during startup must not close BombeCam: it is logged and shown.
+// A panic during startup must not close Osaio Local: it is logged and shown.
 func TestGuardStartup_RecoversFromPanic(t *testing.T) {
 	sm := NewSessionManager("1", "phone", testServerKey)
 	guardStartup(sm, func() {

@@ -3,7 +3,7 @@
 //
 // The output is one self-contained table, "inet bombecam", loaded in a single
 // atomic transaction. It is idempotent: loading it replaces any previous
-// BombeCam table and never touches other tables (fw4 flushes only its own
+// Osaio Local table and never touches other tables (fw4 flushes only its own
 // table, so the two coexist).
 //
 // Shape of the ruleset when cloud video is blocked:
@@ -164,11 +164,11 @@ func (r *Renderer) Compile(doc *policy.Document, resolved map[string][]net.IP) (
 	p := func(f string, a ...any) { fmt.Fprintf(&b, f+"\n", a...) }
 
 	p("#!/usr/sbin/nft -f")
-	p("# BombeCam camera firewall. Generated from policy %s; do not hand-edit.", doc.Version)
+	p("# Osaio Local camera firewall. Generated from policy %s; do not hand-edit.", doc.Version)
 	if doc.BlockCloudVideo {
 		p("# Block cloud video: YES. %s", policy.Headline)
 	} else {
-		p("# Block cloud video: NO. BombeCam's rules are removed; the camera works normally.")
+		p("# Block cloud video: NO. Osaio Local's rules are removed; the camera works normally.")
 	}
 	p("")
 	// Declare-then-delete makes the file a replacement inside one transaction.
@@ -246,7 +246,7 @@ func (r *Renderer) writeTable(b *strings.Builder, doc *policy.Document, resolved
 		p("\t\ttype ipv4_addr")
 		if rule.Bootstrap {
 			// The kernel closes the window itself: an element added with a
-			// timeout vanishes even if BombeCam never comes back to delete it.
+			// timeout vanishes even if Osaio Local never comes back to delete it.
 			// The set is declared even when the window is closed, so opening
 			// it is adding elements to a set that already exists.
 			p("\t\tflags timeout")

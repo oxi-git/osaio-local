@@ -1,4 +1,4 @@
-// Package openwrt ships BombeCam's router script for OpenWrt and GL.iNet
+// Package openwrt ships Osaio Local's router script for OpenWrt and GL.iNet
 // routers and builds the exact command that applies a policy with it.
 //
 // The rules themselves are generated on the router by the script, because the
@@ -95,7 +95,7 @@ func ApplyArgs(doc *policy.Document, opts policy.Options) ([]string, error) {
 	return args, nil
 }
 
-// Gate verbs: the only commands BombeCam's router key can run (the key's
+// Gate verbs: the only commands Osaio Local's router key can run (the key's
 // forced command is "bombecam-router gate", which reads the verb from
 // SSH_ORIGINAL_COMMAND).
 const (
@@ -146,7 +146,7 @@ func ApplySpec(cams []Camera, opts policy.Options, region policy.Region) ([]byte
 	return []byte(b.String()), nil
 }
 
-// ConnectArgs are the script arguments that install BombeCam's key(s).
+// ConnectArgs are the script arguments that install Osaio Local's key(s).
 func ConnectArgs(authorizedKeys []string) []string {
 	args := []string{"connect"}
 	for _, k := range authorizedKeys {

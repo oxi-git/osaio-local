@@ -1,8 +1,8 @@
-"""Entity behaviour tests for the BombeCam platform modules."""
+"""Entity behaviour tests for the Osaio Local platform modules."""
 
 from __future__ import annotations
 
-from custom_components.bombecam.const import CONF_PTZ_DURATION
+from custom_components.osaio_local.const import CONF_PTZ_DURATION
 
 CAMERA_ENTITY = "camera.ingresso"
 RTSP_URL = "rtsp://192.0.2.10:8554/ingresso"

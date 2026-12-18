@@ -173,10 +173,10 @@ func setupGatewayLog() string {
 	// when the console window closes.
 	_ = debug.SetCrashOutput(f, debug.CrashOptions{})
 	disableConsoleQuickEdit()
-	// The file comes first and the console never holds BombeCam up: a
+	// The file comes first and the console never holds Osaio Local up: a
 	// console window can pause its output (for example while text is
 	// selected in it), and a blocked write here would, once the pipe is
-	// full, stop every part of BombeCam that prints. Console lines that
+	// full, stop every part of Osaio Local that prints. Console lines that
 	// cannot be shown at once are dropped; the file keeps them all.
 	toConsole := make(chan string, 256)
 	go func() {

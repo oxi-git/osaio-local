@@ -1,6 +1,6 @@
 # Watching the Osaio key pair
 
-BombeCam signs its requests to Osaio with two values that are not in this
+Osaio Local signs its requests to Osaio with two values that are not in this
 repository: a server key and an app ID. Release builds get them from the
 `OSAIO_SERVER_KEY` and `OSAIO_APP_ID` repository secrets (see
 [releasing.md](../releasing.md) or `.github/workflows/release.yml`); a
@@ -15,7 +15,7 @@ the rotation happened.
 
 Actions → **Osaio key watch** → Run workflow.
 
-The job pulls `ghcr.io/fever-r/bombecam-gateway:latest`, finds the two
+The job pulls `ghcr.io/fever-r/osaio-local-gateway:latest`, finds the two
 values obscured inside the binary, hashes them and compares the hash with
 the `OSAIO_KEYS_DIGEST` repository variable.
 
@@ -33,8 +33,8 @@ checklist anyway.
 
 From a clean checkout:
 
-    docker pull ghcr.io/fever-r/bombecam-gateway:latest
-    cid=$(docker create ghcr.io/fever-r/bombecam-gateway:latest)
+    docker pull ghcr.io/fever-r/osaio-local-gateway:latest
+    cid=$(docker create ghcr.io/fever-r/osaio-local-gateway:latest)
     docker cp "$cid:/usr/local/bin/bombecam-gateway" ./bombecam-gateway
     docker rm "$cid"
     go run ./tools/osaiokeys -set ./bombecam-gateway

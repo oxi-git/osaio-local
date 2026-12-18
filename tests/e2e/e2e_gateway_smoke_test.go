@@ -106,7 +106,7 @@ func TestE2E_GatewaySubprocess_SmokeCheck(t *testing.T) {
 			t.Fatalf("expected HTTP 401 for visitor session on /api/v1/operator/token, got %d", respVisitor.StatusCode)
 		}
 
-		// 2C. An Osaio login's password never grants access to BombeCam.
+		// 2C. An Osaio login's password never grants access to Osaio Local.
 		osaioPayload, _ := json.Marshal(map[string]any{"account_email": "smokeuser@example.com", "password": "SecretPassword123!"})
 		reqOsaio, _ := http.NewRequest(http.MethodPost, tokenURL, bytes.NewReader(osaioPayload))
 		reqOsaio.Header.Set("Content-Type", "application/json")

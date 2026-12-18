@@ -1,1 +1,1 @@
-"""Tests for the BombeCam integration."""
+"""Tests for the Osaio Local integration."""

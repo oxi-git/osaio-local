@@ -90,7 +90,7 @@ func TestBlockYesRuleset(t *testing.T) {
 func TestBlockNoRemovesTable(t *testing.T) {
 	out := compile(t, false, policy.Options{})
 	if !strings.Contains(out, "delete table inet bombecam") {
-		t.Fatal("No must delete BombeCam's table")
+		t.Fatal("No must delete Osaio Local's table")
 	}
 	if strings.Contains(out, "chain") {
 		t.Fatalf("No must not install any chain:\n%s", out)

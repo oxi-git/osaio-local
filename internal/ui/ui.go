@@ -10,7 +10,7 @@ import (
 // Handler returns an http.Handler that serves the embedded web UI static assets.
 // It maps /index.html directly to / so http.FileServer does not issue a 301 redirect.
 // Assets are sent with no-cache so a browser tab never keeps running the page
-// of an older build after BombeCam is updated.
+// of an older build after Osaio Local is updated.
 func Handler() http.Handler {
 	fileServer := http.FileServer(http.FS(web.Assets))
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

@@ -17,7 +17,7 @@ import (
 // A missing or corrupt setting restores as Block = Yes (fail closed): the
 // router exists to protect the cameras, and Yes still lets controls work.
 
-// DefaultStateDir is the standard persistent directory for BombeCam state.
+// DefaultStateDir is the standard persistent directory for Osaio Local state.
 const DefaultStateDir = "/var/lib/bombecam"
 
 // State status constants.

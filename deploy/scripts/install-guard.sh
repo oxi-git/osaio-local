@@ -1,6 +1,6 @@
 #!/bin/sh
 # ==============================================================================
-# BombeCam - Persistent Boot Guard Installer
+# Osaio Local - Persistent Boot Guard Installer
 # Installs bombecam-guard.sh to /usr/local/bin/bombecam-guard.sh,
 # sets up systemd bombecam-guard.service for network-pre.target,
 # and creates the /etc/network/if-pre-up.d/bombecam-guard interface hook.
@@ -63,4 +63,4 @@ fi
 HOOK
 chmod +x /etc/network/if-pre-up.d/bombecam-guard
 echo "[+] Installed /etc/network/if-pre-up.d/bombecam-guard hook successfully"
-echo "[+] BombeCam persistent boot guard installation complete."
+echo "[+] Osaio Local persistent boot guard installation complete."

@@ -5,18 +5,18 @@ import (
 	"strings"
 )
 
-// Reusing an open BombeCam tab. The tray icon (and starting bombecam.exe
-// again) brings a browser window showing a BombeCam page to the front
+// Reusing an open Osaio Local tab. The tray icon (and starting bombecam.exe
+// again) brings a browser window showing an Osaio Local page to the front
 // instead of opening another tab; only when there is none does it open one.
-// Windows only sees each browser window's current tab, so a BombeCam tab
+// Windows only sees each browser window's current tab, so an Osaio Local tab
 // hidden behind other tabs still gets a new tab.
 
-// pageTitles are the <title>s of BombeCam's pages. The page shown after
+// pageTitles are the <title>s of Osaio Local's pages. The page shown after
 // Shut down is titled differently, so a tab left on it is not reused.
 var pageTitles = []string{
-	"BombeCam",
-	"Use with Frigate and Home Assistant · BombeCam",
-	"Ways to block camera traffic · BombeCam",
+	"Osaio Local",
+	"Use with Frigate and Home Assistant · Osaio Local",
+	"Ways to block camera traffic · Osaio Local",
 }
 
 // browserWindowClasses are the window classes of the common browsers:
@@ -27,7 +27,7 @@ var browserWindowClasses = map[string]bool{
 }
 
 // isBombeCamPageWindow reports whether a top-level window is a browser
-// window whose current tab is a BombeCam page. Browsers title their windows
+// window whose current tab is an Osaio Local page. Browsers title their windows
 // "<page title> - Google Chrome", "<page title> — Mozilla Firefox",
 // "<page title> and 2 more pages - Profile 1 - Microsoft Edge", and so on.
 func isBombeCamPageWindow(title, class string) bool {
@@ -46,10 +46,10 @@ func isBombeCamPageWindow(title, class string) bool {
 	return false
 }
 
-// showPage brings an open BombeCam tab to the front, or opens the page.
+// showPage brings an open Osaio Local tab to the front, or opens the page.
 func showPage(targetURL string) {
 	if focusOpenPage() {
-		fmt.Println("[ui] brought the open BombeCam page to the front")
+		fmt.Println("[ui] brought the open Osaio Local page to the front")
 		return
 	}
 	openBrowser(targetURL)

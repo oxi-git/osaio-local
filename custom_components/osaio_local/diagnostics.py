@@ -1,4 +1,4 @@
-"""Diagnostics for the BombeCam integration."""
+"""Diagnostics for the Osaio Local integration."""
 
 from __future__ import annotations
 

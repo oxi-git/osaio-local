@@ -646,7 +646,7 @@ func (sm *StreamManager) ConsumerHLSURL(uuid string, r *http.Request) string {
 	return fmt.Sprintf("%s/%s/index.m3u8", sm.ConsumerHLSBaseURL(r), sm.streamPath(uuid))
 }
 
-// ViewerHLSURL is the HLS URL for BombeCam's own viewer in the browser: the
+// ViewerHLSURL is the HLS URL for Osaio Local's own viewer in the browser: the
 // gateway relays it, so it is same-origin and MediaMTX's HLS server can stay
 // closed to other web pages.
 func (sm *StreamManager) ViewerHLSURL(uuid string) string {
@@ -1573,13 +1573,13 @@ func (sm *StreamManager) streamOnce(ctx context.Context, mc *ManagedCamera, c *b
 		session.RecordSuccess()
 		sm.UpdateTransport(dev.UUID, "Direct (LAN)")
 
-		// The local-control hardware test closes BombeCam's own signaling
+		// The local-control hardware test closes Osaio Local's own signaling
 		// connection once LAN media flows. Normally it stays open: it carries
 		// the cloud-relayed controls. (The camera firewall is separate and
 		// lives on the router.)
 		if sm.LocalControlTest() {
 			if !severed.Swap(true) {
-				fmt.Printf("[%s] [LOCAL TEST] local media confirmed; closing BombeCam's signaling connection\n", dev.Name)
+				fmt.Printf("[%s] [LOCAL TEST] local media confirmed; closing Osaio Local's signaling connection\n", dev.Name)
 				_ = sig.Close()
 			}
 		} else {
@@ -1634,7 +1634,7 @@ func (sm *StreamManager) streamOnce(ctx context.Context, mc *ManagedCamera, c *b
 			}
 			if v.HasStalled() {
 				if busy {
-					return fmt.Errorf("no video: the Osaio app is watching this camera with BombeCam's own Osaio login")
+					return fmt.Errorf("no video: the Osaio app is watching this camera with Osaio Local's own Osaio login")
 				}
 				return fmt.Errorf("video stream stalled (no packets)")
 			}

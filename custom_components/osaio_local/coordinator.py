@@ -1,4 +1,4 @@
-"""Coordinator that polls the BombeCam gateway."""
+"""Coordinator that polls the Osaio Local gateway."""
 
 from __future__ import annotations
 
@@ -52,7 +52,7 @@ class BombeCamCoordinator(DataUpdateCoordinator[GatewayData]):
         except BombeCamAuthError as err:
             raise ConfigEntryAuthFailed(str(err)) from err
         except BombeCamConnectionError as err:
-            raise UpdateFailed(f"cannot reach BombeCam: {err}") from err
+            raise UpdateFailed(f"cannot reach Osaio Local: {err}") from err
         except BombeCamError as err:
             raise UpdateFailed(str(err)) from err
 

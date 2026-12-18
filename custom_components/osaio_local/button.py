@@ -1,4 +1,4 @@
-"""Button platform for the BombeCam integration."""
+"""Button platform for the Osaio Local integration."""
 
 from __future__ import annotations
 

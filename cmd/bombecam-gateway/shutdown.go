@@ -7,10 +7,10 @@ import (
 	"time"
 )
 
-// The Shut down button in Settings ends BombeCam the same way Ctrl+C or closing
+// The Shut down button in Settings ends Osaio Local the same way Ctrl+C or closing
 // the window does: main stops every stream and the video server (MediaMTX),
 // then exits. The router's Firewall rules are not touched; they live on the
-// router and keep working without BombeCam.
+// router and keep working without Osaio Local.
 var (
 	shutdownOnce      sync.Once
 	shutdownRequested = make(chan struct{})
@@ -56,7 +56,7 @@ func handleGatewayShutdown(w http.ResponseWriter, r *http.Request, streamMgr *St
 		"ok":               true,
 		"status":           "shutting_down",
 		"router_unchanged": true,
-		"message":          "BombeCam is shutting down. Streams stop; Firewall rules stay on the router.",
+		"message":          "Osaio Local is shutting down. Streams stop; Firewall rules stay on the router.",
 	})
 	go func() {
 		time.Sleep(shutdownDelay)

@@ -1,6 +1,6 @@
 package router
 
-// A real-SSH-server test of BombeCam's router key: dropbear (the SSH server
+// A real-SSH-server test of Osaio Local's router key: dropbear (the SSH server
 // OpenWrt and GL.iNet ship) honouring the forced command and restrictions the
 // router script writes into authorized_keys. Run it with
 // tests/router/dropbear_gate_test.sh, which starts dropbear and sets the
@@ -72,7 +72,7 @@ func TestDropbearGate(t *testing.T) {
 		t.Fatalf("the user's own key was removed:\n%s", ak)
 	}
 	if n := strings.Count(string(ak), "bombecam-router gate"); n != 2 {
-		t.Fatalf("expected 2 restricted BombeCam keys, found %d:\n%s", n, ak)
+		t.Fatalf("expected 2 restricted Osaio Local keys, found %d:\n%s", n, ak)
 	}
 
 	keyTarget := routerpush.Target{Address: e.addr, User: e.user, Signers: ks.Signers(), PinnedHostKey: hostKey, PinnedHostKeyType: hostKeyType}
@@ -135,14 +135,14 @@ func TestDropbearGate(t *testing.T) {
 	defer client.Close()
 	if c, err := client.Dial("tcp", "127.0.0.1:22"); err == nil {
 		c.Close()
-		t.Error("port forwarding allowed over BombeCam's key")
+		t.Error("port forwarding allowed over Osaio Local's key")
 	}
 	sess, err := client.NewSession()
 	if err != nil {
 		t.Fatal(err)
 	}
 	if err := sess.RequestPty("xterm", 24, 80, ssh.TerminalModes{}); err == nil {
-		t.Error("pty allowed over BombeCam's key")
+		t.Error("pty allowed over Osaio Local's key")
 	}
 	sess.Close()
 	shell, err := client.NewSession()

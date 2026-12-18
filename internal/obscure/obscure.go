@@ -1,5 +1,5 @@
 // Package obscure keeps the Osaio values that builds include (the server key
-// and the app ID) from appearing as plain text in BombeCam binaries.
+// and the app ID) from appearing as plain text in Osaio Local binaries.
 //
 // It is obfuscation, not protection: the code that reads the values back is
 // open source and the app ID travels to Osaio with every request. It only
@@ -40,7 +40,7 @@ func Reveal(name, hidden string) string {
 // xor masks b with a SHA-256 chain seeded by name.
 func xor(name string, b []byte) []byte {
 	out := make([]byte, len(b))
-	block := sha256.Sum256([]byte("BombeCam/" + name))
+	block := sha256.Sum256([]byte("Osaio Local/" + name))
 	for i := range b {
 		if i > 0 && i%len(block) == 0 {
 			block = sha256.Sum256(block[:])

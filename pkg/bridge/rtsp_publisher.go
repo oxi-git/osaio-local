@@ -140,7 +140,7 @@ func dialRTSPPublisher(ctx context.Context, rtspURL string, sps, pps []byte, aud
 	request := func(method, target string, headers map[string]string, body []byte) (map[string]string, error) {
 		cseq++
 		var sb strings.Builder
-		fmt.Fprintf(&sb, "%s %s RTSP/1.0\r\nCSeq: %d\r\nUser-Agent: BombeCam\r\n", method, target, cseq)
+		fmt.Fprintf(&sb, "%s %s RTSP/1.0\r\nCSeq: %d\r\nUser-Agent: Osaio Local\r\n", method, target, cseq)
 		for k, v := range headers {
 			fmt.Fprintf(&sb, "%s: %s\r\n", k, v)
 		}
@@ -204,7 +204,7 @@ func dialRTSPPublisher(ctx context.Context, rtspURL string, sps, pps []byte, aud
 
 func buildPublishSDP(sps, pps []byte, audio *aacConfig, g711 bool) string {
 	var sb strings.Builder
-	sb.WriteString("v=0\r\no=- 0 0 IN IP4 127.0.0.1\r\ns=BombeCam\r\nc=IN IP4 0.0.0.0\r\nt=0 0\r\n")
+	sb.WriteString("v=0\r\no=- 0 0 IN IP4 127.0.0.1\r\ns=Osaio Local\r\nc=IN IP4 0.0.0.0\r\nt=0 0\r\n")
 	sb.WriteString("m=video 0 RTP/AVP 96\r\na=rtpmap:96 H264/90000\r\n")
 	fmtp := "packetization-mode=1"
 	if len(sps) >= 4 && len(pps) > 0 {

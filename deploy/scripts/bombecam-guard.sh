@@ -1,6 +1,6 @@
 #!/bin/sh
 # ==============================================================================
-# BombeCam - Early Boot Firewall Guard (Linux router with bombecam-net)
+# Osaio Local - Early Boot Firewall Guard (Linux router with bombecam-net)
 # Order: Runs before camera network interface is brought up (e.g. systemd
 # network-pre.target or /etc/network/if-pre-up.d/bombecam-guard).
 # Purpose: Installs an immediate fail-closed forward drop for the camera interface

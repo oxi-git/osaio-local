@@ -29,10 +29,10 @@ const (
 )
 
 // appIDMissingMessage is shown when sign-in cannot start for lack of an app ID.
-const appIDMissingMessage = "BombeCam needs the Osaio app ID before it can sign in. Enter it on the sign-in page or set it as described in docs/technical/CONFIGURATION.md."
+const appIDMissingMessage = "Osaio Local needs the Osaio app ID before it can sign in. Enter it on the sign-in page or set it as described in docs/technical/CONFIGURATION.md."
 
 // serverKeyMissingMessage is shown when sign-in cannot start for lack of a key.
-const serverKeyMissingMessage = "BombeCam needs the Osaio server key before it can sign in. Enter it on the sign-in page or set it as described in docs/technical/CONFIGURATION.md."
+const serverKeyMissingMessage = "Osaio Local needs the Osaio server key before it can sign in. Enter it on the sign-in page or set it as described in docs/technical/CONFIGURATION.md."
 
 // rejectedSignInMessage covers a sign-in Osaio refused. A wrong password and
 // an outdated server key or app ID can look the same from here, so all are

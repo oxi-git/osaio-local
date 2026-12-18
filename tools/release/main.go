@@ -1,4 +1,4 @@
-// Command release builds BombeCam's downloads for one version: a Windows ZIP
+// Command release builds Osaio Local's downloads for one version: a Windows ZIP
 // and Linux tarballs, each with the license files, plus SHA256SUMS.txt.
 //
 // Run it from the repository root with Go installed:
@@ -49,7 +49,7 @@ type target struct {
 	name, goos, goarch, goarm string
 }
 
-// targets are the platforms BombeCam publishes downloads for.
+// targets are the platforms Osaio Local publishes downloads for.
 var targets = []target{
 	{"windows-amd64", "windows", "amd64", ""},
 	{"linux-amd64", "linux", "amd64", ""},
@@ -140,7 +140,7 @@ func run(ver, out, only, notes string, allowNoKey bool) error {
 		return err
 	}
 	stamp := buildTime()
-	fmt.Printf("BombeCam %s, files dated %s\n", ver, stamp.UTC().Format(time.RFC3339))
+	fmt.Printf("Osaio Local %s, files dated %s\n", ver, stamp.UTC().Format(time.RFC3339))
 	for _, v := range buildkey.Values {
 		if from := found.From[v.Name]; from != "" {
 			fmt.Printf("%s built in (obscured) from %s\n", v.Label, from)
@@ -223,7 +223,7 @@ func buildTarget(t target, ver, out string, stamp time.Time, osaioFlags string) 
 	}
 	defer os.RemoveAll(tmp)
 
-	base := fmt.Sprintf("BombeCam-%s-%s", ver, t.name)
+	base := fmt.Sprintf("OsaioLocal-%s-%s", ver, t.name)
 	var files []entry
 	for _, p := range programs(t.goos) {
 		ldflags := "-s -w -buildid="
@@ -349,12 +349,12 @@ func releaseNotes(ver string) (string, error) {
 	return section + fmt.Sprintf(`
 ## Downloads
 
-- **Windows (64-bit):** BombeCam-%[1]s-windows-amd64.zip. Extract it and run bombecam.exe. Windows may show "Windows protected your PC" for a new download: choose **More info → Run anyway**.
-- **Linux:** BombeCam-%[1]s-linux-amd64.tar.gz, -linux-arm64 (64-bit Raspberry Pi and other ARM) or -linux-armv6 (32-bit Raspberry Pi). Extract with tar -xzf and run ./bombecam-gateway -headless.
-- **Docker:** ghcr.io/fever-r/bombecam-gateway:%[1]s (amd64, arm64, 32-bit ARM), the Linux program with MediaMTX alongside; deploy/docker-compose.yml in the source runs it. See the README.
-- **SHA256SUMS.txt** lists the checksum of each download. On Windows: Get-FileHash .\BombeCam-%[1]s-windows-amd64.zip
+- **Windows (64-bit):** OsaioLocal-%[1]s-windows-amd64.zip. Extract it and run bombecam.exe. Windows may show "Windows protected your PC" for a new download: choose **More info → Run anyway**.
+- **Linux:** OsaioLocal-%[1]s-linux-amd64.tar.gz, -linux-arm64 (64-bit Raspberry Pi and other ARM) or -linux-armv6 (32-bit Raspberry Pi). Extract with tar -xzf and run ./bombecam-gateway -headless.
+- **Docker:** ghcr.io/fever-r/osaio-local-gateway:%[1]s (amd64, arm64, 32-bit ARM), the Linux program with MediaMTX alongside; deploy/docker-compose.yml in the source runs it. See the README.
+- **SHA256SUMS.txt** lists the checksum of each download. On Windows: Get-FileHash .\OsaioLocal-%[1]s-windows-amd64.zip
 
-If Osaio changes its server key or app ID before the next BombeCam release, paste the new one under Settings → Server key or Settings → App ID (see docs/technical/CONFIGURATION.md in the download). MediaMTX 1.9.3 is downloaded and checksum-verified on first start unless it is already installed. FFmpeg is optional (talk, browser audio and snapshots). See the README for setup.
+If Osaio changes its server key or app ID before the next Osaio Local release, paste the new one under Settings → Server key or Settings → App ID (see docs/technical/CONFIGURATION.md in the download). MediaMTX 1.9.3 is downloaded and checksum-verified on first start unless it is already installed. FFmpeg is optional (talk, browser audio and snapshots). See the README for setup.
 `, ver), nil
 }
 

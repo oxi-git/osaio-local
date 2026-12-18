@@ -213,7 +213,7 @@ func (v *Viewer) startTalkAudio(ffmpegPath string, requireActive bool) error {
 	}
 	f, _ := TalkFormatByID(id)
 	if f.NeedsFFmpeg() && ffmpegPath == "" {
-		return fmt.Errorf("talkback in this format needs FFmpeg to encode your voice for the camera; install it (winget install Gyan.FFmpeg) and restart BombeCam")
+		return fmt.Errorf("talkback in this format needs FFmpeg to encode your voice for the camera; install it (winget install Gyan.FFmpeg) and restart Osaio Local")
 	}
 	rate, step, dur, relabel := v.talkPlan(f)
 	s := &talkSession{format: f, frames: make(chan talkPacket, 256), stop: make(chan struct{})}

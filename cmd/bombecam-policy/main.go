@@ -57,7 +57,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 	fs.Var(&cameras, "camera", `camera as "Name=MAC" (repeatable); CAMERA_MAC may list several, comma-separated`)
 	block := fs.String("block", "yes", "Block cloud video? yes or no")
 	target := fs.String("target", "json", "json | nftables | openwrt-script | openwrt-command")
-	blockSetup := fs.Bool("block-stream-setup", false, "also block Osaio's stream-setup server (may stop BombeCam starting local streams)")
+	blockSetup := fs.Bool("block-stream-setup", false, "also block Osaio's stream-setup server (may stop Osaio Local starting local streams)")
 	regionFlag := fs.String("region", getEnvOrDefault("BOMBECAM_REGION", string(policy.DefaultRegion)), `Osaio region: "us" or "eu"`)
 	resolve := fs.Bool("resolve", false, "nftables: resolve the allowlisted host names now (otherwise their sets are empty)")
 	outputFile := fs.String("o", "", "write to this file instead of stdout")

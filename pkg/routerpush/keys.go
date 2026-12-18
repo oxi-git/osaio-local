@@ -12,10 +12,10 @@ import (
 	"golang.org/x/crypto/ssh"
 )
 
-// KeyComment marks BombeCam's lines in the router's authorized_keys.
+// KeyComment marks Osaio Local's lines in the router's authorized_keys.
 const KeyComment = "bombecam-gateway"
 
-// KeySet is BombeCam's own SSH identity for the router: an Ed25519 key, plus
+// KeySet is Osaio Local's own SSH identity for the router: an Ed25519 key, plus
 // an RSA key for routers whose SSH server predates Ed25519. The router script
 // installs the public halves restricted to its "gate" command, so the keys can
 // only turn camera blocking on and off, never open a shell.

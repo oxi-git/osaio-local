@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# BombeCam - build the gateway image from this source and run it with local
+# Osaio Local - build the gateway image from this source and run it with local
 # recording enabled. Run from the repository root (../docker-compose.yml paths
 # are relative to deploy/).
 #

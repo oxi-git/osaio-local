@@ -185,7 +185,7 @@ func TestSecurity_SetupSavedCredentialsAndPreservation(t *testing.T) {
 	}
 	visitor := securityVisitor(t, client, base)
 	// From another device, knowing an Osaio login's email or password never
-	// grants access to BombeCam: only the administrator's sign-in does.
+	// grants access to Osaio Local: only the administrator's sign-in does.
 	for _, body := range []string{`{"account_email":"security@example.test","force":true}`, `{"account_email":"stranger@example.test","password":"other-secret","force":true}`, `{"account_email":"security@example.test","password":"synthetic-cloud-secret","force":true}`} {
 		for _, headers := range []map[string]string{nil, visitor} {
 			resp, data := securityRequest(t, client, "POST", base+"/api/v1/onboarding/setup", body, headers)

@@ -1,4 +1,4 @@
-"""Shared fixtures for the BombeCam tests."""
+"""Shared fixtures for the Osaio Local tests."""
 
 from __future__ import annotations
 
@@ -20,13 +20,13 @@ from unittest.mock import AsyncMock, patch
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.bombecam.api import (
+from custom_components.osaio_local.api import (
     BombeCamClient,
     CameraInfo,
     GatewayData,
     GatewayInfo,
 )
-from custom_components.bombecam.const import CONF_TOKEN, CONF_URL, DOMAIN
+from custom_components.osaio_local.const import CONF_TOKEN, CONF_URL, DOMAIN
 
 pytest_plugins = "pytest_homeassistant_custom_component"
 
@@ -86,7 +86,7 @@ def mock_client(gateway_data: GatewayData) -> Iterator[dict[str, AsyncMock]]:
             if name == "async_generate_token":
                 stack.enter_context(
                     patch(
-                        "custom_components.bombecam.config_flow.async_generate_token",
+                        "custom_components.osaio_local.config_flow.async_generate_token",
                         mock,
                     )
                 )
@@ -99,12 +99,12 @@ def mock_client(gateway_data: GatewayData) -> Iterator[dict[str, AsyncMock]]:
 
 @pytest.fixture
 def entry_factory(hass):
-    """Return a factory that creates a configured BombeCam entry."""
+    """Return a factory that creates a configured Osaio Local entry."""
 
     def _create(**kwargs) -> MockConfigEntry:
         entry = MockConfigEntry(
             domain=DOMAIN,
-            title="BombeCam (192.0.2.10:8654)",
+            title="Osaio Local (192.0.2.10:8654)",
             data={CONF_URL: BASE_URL, CONF_TOKEN: TOKEN},
             unique_id=BASE_URL,
             **kwargs,
@@ -117,5 +117,5 @@ def entry_factory(hass):
 
 @pytest.fixture
 def bombecam_entry(entry_factory) -> MockConfigEntry:
-    """Return a configured BombeCam entry added to the test hass."""
+    """Return a configured Osaio Local entry added to the test hass."""
     return entry_factory()

@@ -11,7 +11,7 @@ import (
 	"sync"
 )
 
-// BombeCam's icon (tray and browser tab): a camera lens on a blue rounded
+// Osaio Local's icon (tray and browser tab): a camera lens on a blue rounded
 // square, drawn here so no image files need to ship.
 
 var (

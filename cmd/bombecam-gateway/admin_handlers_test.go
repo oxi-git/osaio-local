@@ -165,7 +165,7 @@ func TestAdminTwoStep(t *testing.T) {
 
 	rr, start := local.do("POST", "/api/v1/admin/two-step/start", `{"password":"long enough pw"}`)
 	secret, _ := start["secret"].(string)
-	if rr.Code != 200 || secret == "" || !strings.HasPrefix(start["qr"].(string), "data:image/png;base64,") || !strings.HasPrefix(start["uri"].(string), "otpauth://totp/BombeCam:admin?") {
+	if rr.Code != 200 || secret == "" || !strings.HasPrefix(start["qr"].(string), "data:image/png;base64,") || !strings.HasPrefix(start["uri"].(string), "otpauth://totp/Osaio%20Local:admin?") {
 		t.Fatalf("start: %d %v", rr.Code, start)
 	}
 	if a, _ := pm.GetProfile().Admin(); a.TwoStep() {
@@ -332,7 +332,7 @@ func TestAdminStatusReportsUnreadableProfile(t *testing.T) {
 	}
 }
 
-// The password hint is shown only on the PC running BombeCam, may not give
+// The password hint is shown only on the PC running Osaio Local, may not give
 // the password away, and can be changed with the password.
 func TestAdminPasswordHint(t *testing.T) {
 	h, pm := adminEnv(t)
@@ -366,7 +366,7 @@ func TestAdminPasswordHint(t *testing.T) {
 	}
 }
 
-// After a forgotten password, the PC running BombeCam (and only that PC)
+// After a forgotten password, the PC running Osaio Local (and only that PC)
 // can delete all saved data, administrator included, and shut down.
 func TestStartOverOnThisPCOnly(t *testing.T) {
 	h, pm := adminEnv(t)
@@ -394,10 +394,10 @@ func TestStartOverOnThisPCOnly(t *testing.T) {
 	select {
 	case <-shutdowns:
 	case <-time.After(2 * time.Second):
-		t.Fatal("BombeCam should shut down")
+		t.Fatal("Osaio Local should shut down")
 	}
 	time.Sleep(20 * time.Millisecond)
 	if n := len(shutdowns); n != 0 {
-		t.Fatalf("BombeCam shut down %d more time(s)", n)
+		t.Fatalf("Osaio Local shut down %d more time(s)", n)
 	}
 }

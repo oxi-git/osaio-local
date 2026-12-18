@@ -572,7 +572,7 @@ func TestE2E_Group2_BlockCloudVideo_NotReadyUntilMACsKnown(t *testing.T) {
 	if len(h.MockRouter.Commands) != 0 {
 		t.Fatal("the router must not be contacted before it is connected")
 	}
-	// Connecting installs BombeCam's key but blocks nothing yet (no MAC).
+	// Connecting installs Osaio Local's key but blocks nothing yet (no MAC).
 	code, resp = h.ConnectRouter()
 	if code != http.StatusOK || resp["ok"] != true {
 		t.Fatalf("connect: %d %+v\n%s", code, resp, h.MockRouter.LastOutput())

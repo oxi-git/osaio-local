@@ -18,7 +18,7 @@ import (
 // per stream path holds that stream's segments. This file serves the list of
 // recorded segments and lets the web page download them.
 //
-// There is no cloud or SD-card access here: recording captures what BombeCam
+// There is no cloud or SD-card access here: recording captures what Osaio Local
 // already streams, which is what the rest of this project can do with the
 // vendor cameras. /api/v1/recordings lists the raw segments;
 // /api/v1/recordings/summary groups them by stream and hour for the UI.
@@ -219,7 +219,7 @@ func handleRecordingsSummary(w http.ResponseWriter, r *http.Request, streamMgr *
 		writeJSON(w, http.StatusOK, map[string]any{
 			"enabled":     false,
 			"groups":      []recordingGroup{},
-			"instruction": "Recording is off. Start BombeCam with -recordings-dir <folder> (or BOMBECAM_RECORDINGS_DIR) to record streams to that folder.",
+			"instruction": "Recording is off. Start Osaio Local with -recordings-dir <folder> (or BOMBECAM_RECORDINGS_DIR) to record streams to that folder.",
 		})
 		return
 	}
@@ -279,7 +279,7 @@ func handleRecordings(w http.ResponseWriter, r *http.Request, streamMgr *StreamM
 		writeJSON(w, http.StatusOK, map[string]any{
 			"enabled":     false,
 			"recordings":  []recordingFile{},
-			"instruction": "Recording is off. Start BombeCam with -recordings-dir <folder> (or BOMBECAM_RECORDINGS_DIR) to record streams to that folder.",
+			"instruction": "Recording is off. Start Osaio Local with -recordings-dir <folder> (or BOMBECAM_RECORDINGS_DIR) to record streams to that folder.",
 		})
 		return
 	}
@@ -292,7 +292,7 @@ func handleRecordings(w http.ResponseWriter, r *http.Request, streamMgr *StreamM
 
 // handleRecordingDownload serves GET /api/v1/recordings/download?path=... for
 // one recorded segment. The path is validated to stay inside the recording
-// directory, so the page can only read files BombeCam actually recorded.
+// directory, so the page can only read files Osaio Local actually recorded.
 func handleRecordingDownload(w http.ResponseWriter, r *http.Request, streamMgr *StreamManager) {
 	if r.Method != http.MethodGet {
 		http.Error(w, "GET required", http.StatusMethodNotAllowed)

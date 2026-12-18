@@ -76,11 +76,11 @@ def main():
     parser.add_argument("--platform", choices=ARCHIVES, default="linux/amd64")
     parser.add_argument("--source", action="store_true")
     args = parser.parse_args()
-    archives = list(args.downloads.glob(f"BombeCam-*-linux-{ARCHIVES[args.platform]}.tar.gz"))
+    archives = list(args.downloads.glob(f"OsaioLocal-*-linux-{ARCHIVES[args.platform]}.tar.gz"))
     if len(archives) != 1:
         raise ValueError("need exactly one download for the requested platform")
     archive = archives[0]
-    version = archive.name.removeprefix("BombeCam-").removesuffix(f"-linux-{ARCHIVES[args.platform]}.tar.gz")
+    version = archive.name.removeprefix("OsaioLocal-").removesuffix(f"-linux-{ARCHIVES[args.platform]}.tar.gz")
     with tarfile.open(archive, "r:gz") as tar:
         expected = hashlib.sha256(tar.extractfile(f"{archive.name[:-7]}/bombecam-gateway").read()).hexdigest()
     for source in ([False, True] if args.source else [False]):

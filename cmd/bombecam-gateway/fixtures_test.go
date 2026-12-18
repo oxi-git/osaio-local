@@ -91,7 +91,7 @@ func (r *SessionRegistry) holds(sm *SessionManager) bool {
 	return false
 }
 
-// seedAdmin saves a BombeCam administrator into pm's profile.
+// seedAdmin saves an Osaio Local administrator into pm's profile.
 func seedAdmin(t interface {
 	Helper()
 	Fatal(...any)

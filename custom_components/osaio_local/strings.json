@@ -2,8 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Connect to BombeCam",
-        "description": "Enter the address of the BombeCam gateway (for example http://192.0.2.10:8654) and the administrator credentials. No manual token: the gateway mints one for you.",
+        "title": "Connect to Osaio Local",
+        "description": "Enter the address of the Osaio Local gateway (for example http://192.0.2.10:8654) and the administrator credentials. No manual token: the gateway mints one for you.",
         "data": {
           "url": "Address",
           "username": "Administrator name",
@@ -12,7 +12,7 @@
         }
       },
       "reauth_confirm": {
-        "title": "BombeCam sign-in required",
+        "title": "Osaio Local sign-in required",
         "description": "The gateway at {url} rejected the stored sign-in. Enter the administrator name and password.",
         "data": {
           "username": "Administrator name",
@@ -34,7 +34,7 @@
   "options": {
     "step": {
       "init": {
-        "title": "BombeCam options",
+        "title": "Osaio Local options",
         "data": {
           "scan_interval": "Polling interval",
           "ptz_duration": "PTZ pulse duration"
@@ -52,7 +52,7 @@
   "issues": {
     "shadow_readback_failed": {
       "title": "Camera controls will not respond",
-      "description": "Camera settings are not reporting back. The camera stream may still work, but switch and select states will stay unknown. Check the BombeCam logs."
+      "description": "Camera settings are not reporting back. The camera stream may still work, but switch and select states will stay unknown. Check the Osaio Local logs."
     }
   }
 }

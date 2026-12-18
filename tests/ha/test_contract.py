@@ -1,6 +1,6 @@
-"""Contract tests: parse the exact JSON responses BombeCam produces.
+"""Contract tests: parse the exact JSON responses Osaio Local produces.
 
-These hand the BombeCamClient the payloads from BombeCam's own handler tests
+These hand the BombeCamClient the payloads from the Osaio Local gateway's own handler tests
 through the response mock, so a field rename on the gateway side breaks the
 parsing here. The client logic itself is exercised (no AsyncMock on the
 client); only the transport is mocked.
@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
-from custom_components.bombecam.api import BombeCamClient
+from custom_components.osaio_local.api import BombeCamClient
 
 CAMERA_UUID = "cam-uuid-1"
 BASE_URL = "http://192.0.2.10:8654"

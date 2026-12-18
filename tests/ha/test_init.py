@@ -1,10 +1,10 @@
-"""Setup and unload tests for the BombeCam integration."""
+"""Setup and unload tests for the Osaio Local integration."""
 
 from __future__ import annotations
 
 from homeassistant.config_entries import ConfigEntryState
 
-from custom_components.bombecam.coordinator import BombeCamCoordinator
+from custom_components.osaio_local.coordinator import BombeCamCoordinator
 
 EXPECTED_ENTITIES = [
     "button.ingresso_pan_left",

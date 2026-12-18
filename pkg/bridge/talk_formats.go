@@ -31,7 +31,7 @@ type TalkFormat struct {
 }
 
 // NeedsFFmpeg reports whether the format is encoded with FFmpeg (G.711 is
-// encoded by BombeCam itself).
+// encoded by Osaio Local itself).
 func (f TalkFormat) NeedsFFmpeg() bool { return f.codec == "aac" || f.codec == "opus" }
 
 // DefaultTalkFormatID is the established format 1 used by Talk.

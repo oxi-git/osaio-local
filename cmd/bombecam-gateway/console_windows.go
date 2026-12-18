@@ -8,8 +8,8 @@ import (
 )
 
 // disableConsoleQuickEdit turns off the console's QuickEdit mode. With it on,
-// a single click in the BombeCam window starts a text selection, and Windows
-// pauses the program's console output until the selection ends. BombeCam's
+// a single click in the Osaio Local window starts a text selection, and Windows
+// pauses the program's console output until the selection ends. Osaio Local's
 // log file is the place to copy text from (Right-click > Mark still works).
 func disableConsoleQuickEdit() {
 	const (

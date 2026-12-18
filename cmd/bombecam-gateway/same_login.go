@@ -6,7 +6,7 @@ import (
 )
 
 // In testing, a camera gave one Osaio login a single live view at a time. When someone
-// watches a camera in the Osaio app with the login BombeCam uses, BombeCam's
+// watches a camera in the Osaio app with the login Osaio Local uses, Osaio Local's
 // connection succeeds but no video arrives until the app's view closes. The
 // stream loop records that here so the viewer can say why, instead of
 // "Waiting for the first video frames".
@@ -27,6 +27,6 @@ func sameLoginViewerRecently(uuid string) bool {
 	return time.Since(t) < sameLoginWindow
 }
 
-const sameLoginDetail = "No video yet: the Osaio app is watching this camera with the same Osaio login BombeCam uses, " +
-	"so the camera won't send BombeCam video until that view closes. Give BombeCam its own Osaio login to watch in both at once " +
+const sameLoginDetail = "No video yet: the Osaio app is watching this camera with the same Osaio login Osaio Local uses, " +
+	"so the camera won't send Osaio Local video until that view closes. Give Osaio Local its own Osaio login to watch in both at once " +
 	"(Add cameras explains how)."

@@ -1,4 +1,4 @@
-"""Shared entity for BombeCam cameras."""
+"""Shared entity for Osaio Local cameras."""
 
 from __future__ import annotations
 

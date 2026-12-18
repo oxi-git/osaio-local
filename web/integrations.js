@@ -1,4 +1,4 @@
-// BombeCam: "Use with Frigate / Home Assistant" page.
+// Osaio Local: "Use with Frigate / Home Assistant" page.
 // Reads /api/v1/integrations/settings, /frigate and /homeassistant, and saves
 // changes with the same session + CSRF token as the main page.
 (function () {
@@ -102,7 +102,7 @@
     const s = page.settings;
     const box = $('integ-warnings');
     const items = [];
-    if (s && !s.has_profile) items.push('Add your cameras first (Back to BombeCam, then Add cameras).');
+    if (s && !s.has_profile) items.push('Add your cameras first (Back to Osaio Local, then Add cameras).');
     if (s && !s.media_server_ok && s.media_server_detail) items.push('Video server: ' + s.media_server_detail);
     if (s && s.stream_names_error) items.push('Stream names: ' + s.stream_names_error);
     (s && s.warnings || []).forEach(w => items.push(w));
@@ -116,7 +116,7 @@
     const box = $('integ-addresses');
     const note = $('integ-address-note');
     if (s.override) {
-      box.innerHTML = `<p class="integ-note">Set when BombeCam was started: <code>${esc(s.override)}</code> (BOMBECAM_RTSP_CONSUMER_BASE).</p>`;
+      box.innerHTML = `<p class="integ-note">Set when Osaio Local was started: <code>${esc(s.override)}</code> (BOMBECAM_RTSP_CONSUMER_BASE).</p>`;
       note.textContent = '';
       return;
     }
@@ -210,7 +210,7 @@
     st.textContent = mqttStatusText(m);
     st.className = 'integ-status integ-status-' + (m.status || 'off');
     $('opt-snapshot-status').textContent = s.snapshots
-      ? (s.ffmpeg ? 'Snapshots: ' + (s.snapshot_status || '') : 'Snapshots need FFmpeg on this PC (winget install Gyan.FFmpeg), then restart BombeCam.')
+      ? (s.ffmpeg ? 'Snapshots: ' + (s.snapshot_status || '') : 'Snapshots need FFmpeg on this PC (winget install Gyan.FFmpeg), then restart Osaio Local.')
       : '';
   }
 

@@ -25,7 +25,7 @@ import (
 //
 // Lab use (a stand-in camera for Frigate / Home Assistant tests): with
 // BOMBECAM_SOAK_URL=rtsp://127.0.0.1:8554/<camera ID> it publishes into an
-// already running MediaMTX (BombeCam's) instead of starting its own, and
+// already running MediaMTX (Osaio Local's) instead of starting its own, and
 // BOMBECAM_SOAK_NETWORK=clean|mild|harsh picks the impairments (harsh).
 func TestNativeSink_Soak_MonotonicTimestamps(t *testing.T) {
 	mtx := os.Getenv("BOMBECAM_TEST_MEDIAMTX")
@@ -51,7 +51,7 @@ func runSoak(t *testing.T, mtx, ffmpeg, ffprobe string, dur time.Duration, withG
 	dir := t.TempDir()
 	h264 := filepath.Join(dir, "v.h264")
 	aac := filepath.Join(dir, "a.aac")
-	// 10 s of 12 fps video with a keyframe every 2.5 s, like the WS03 with BombeCam's PLIs
+	// 10 s of 12 fps video with a keyframe every 2.5 s, like the WS03 with Osaio Local's PLIs
 	if out, err := exec.Command(ffmpeg, "-hide_banner", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc2=size=1280x720:rate=12", "-t", "10",
 		"-c:v", "libx264", "-bf", "0", "-g", "30", "-b:v", "1500k", "-pix_fmt", "yuv420p", "-f", "h264", h264).CombinedOutput(); err != nil {
 		t.Skipf("cannot generate test video: %v %s", err, out)
@@ -231,7 +231,7 @@ func runSoak(t *testing.T, mtx, ffmpeg, ffprobe string, dur time.Duration, withG
 	// with more than one stream FFmpeg re-anchors each stream on MediaMTX's
 	// RTCP sender reports, which MediaMTX 1.9.3 builds from packet arrival
 	// times. The video-only view has a single stream, so its DTS are exactly
-	// the RTP timestamps BombeCam published.
+	// the RTP timestamps Osaio Local published.
 	probeDur := dur
 	runProbe := func(extra ...string) (*bytes.Buffer, *lockedBuf, *exec.Cmd) {
 		args := append([]string{"-v", "error", "-rtsp_transport", "tcp"}, extra...)
@@ -301,7 +301,7 @@ func runSoak(t *testing.T, mtx, ffmpeg, ffprobe string, dur time.Duration, withG
 		}
 		return count, bad
 	}
-	// What BombeCam publishes must never go back.
+	// What Osaio Local publishes must never go back.
 	videoCount, videoBad := checkDTS(videoOut, "video-only reader", true)
 	if videoCount["0"] == 0 {
 		t.Error("the video-only reader got no packets")

@@ -377,11 +377,11 @@ func (m *RulesetManager) applyRendered(ctx context.Context, ruleset string, bloc
 	out, lerr := exec.CommandContext(ctx, "nft", "list", "table", "inet", "bombecam").CombinedOutput()
 	present := lerr == nil && strings.Contains(string(out), "chain camera_out")
 	if block && !present {
-		return fmt.Errorf("readback did not find the BombeCam table after applying: the kernel does not hold the compiled rules (%s)",
+		return fmt.Errorf("readback did not find the Osaio Local table after applying: the kernel does not hold the compiled rules (%s)",
 			strings.TrimSpace(string(out)))
 	}
 	if !block && lerr == nil {
-		return fmt.Errorf("BombeCam table still present after removing it")
+		return fmt.Errorf("Osaio Local table still present after removing it")
 	}
 	m.active = block
 	m.applied = true

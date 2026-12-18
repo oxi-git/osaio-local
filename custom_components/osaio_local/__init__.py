@@ -1,4 +1,4 @@
-"""Set up the BombeCam integration."""
+"""Set up the Osaio Local integration."""
 
 from __future__ import annotations
 

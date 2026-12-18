@@ -1,4 +1,4 @@
-"""Async client for the BombeCam gateway REST API."""
+"""Async client for the Osaio Local gateway REST API."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from .const import PTZ_DIRECTIONS, REQUEST_TIMEOUT
 
 
 class BombeCamError(Exception):
-    """Base class for BombeCam errors."""
+    """Base class for Osaio Local errors."""
 
 
 class BombeCamAuthError(BombeCamError):

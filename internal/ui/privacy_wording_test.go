@@ -115,7 +115,7 @@ func TestBlockingOptionsPage(t *testing.T) {
 	page := readAsset(t, "blocking-options.html")
 	for _, must := range []string{
 		"<title>Ways to block camera traffic", `href="style.css"`, `href="/"`,
-		"BombeCam router block", "Small travel router", "Full internet block", "Guest or IoT network",
+		"Osaio Local router block", "Small travel router", "Full internet block", "Guest or IoT network",
 		"Your own firewall rules", "Linux box", "DNS blocking", "Cloud features off in the Osaio app",
 		"New streams can't start", "8.8.8.8", "Router mode", "information only",
 		"Osaio still sees that the camera is online, your IP address, and which commands are sent",
@@ -141,7 +141,7 @@ func TestBlockingOptionsPage(t *testing.T) {
 
 // Tabs for the viewer, cameras, Osaio logins, streams & ports and the
 // firewall; ports and stream addresses live on their own tab, not in the
-// viewer; Settings has Shut down; sign-in says BombeCam needs its own Osaio
+// viewer; Settings has Shut down; sign-in says Osaio Local needs its own Osaio
 // login.
 func TestLayout(t *testing.T) {
 	html := readAsset(t, "index.html")
@@ -152,7 +152,7 @@ func TestLayout(t *testing.T) {
 		`data-tab="tab-logins" id="nav-tab-logins">🔑 Osaio logins`,
 		`data-tab="tab-streams" id="nav-tab-streams">🔗 Streams &amp; ports</button>`,
 		`data-tab="tab-safety" id="nav-tab-privacy">🛡️ Firewall</button>`,
-		`id="btn-shutdown"`, "BombeCam needs its own Osaio login", "Use a login only BombeCam uses",
+		`id="btn-shutdown"`, "Osaio Local needs its own Osaio login", "Use a login only Osaio Local uses",
 		"Firewall rules stay on your router",
 	} {
 		if !strings.Contains(html, must) {
@@ -214,7 +214,7 @@ func TestPrivacyUIWordingIsAccurate(t *testing.T) {
 
 // The Frigate / Home Assistant page: linked from the viewer, every setup
 // step, copy buttons, and nothing that sends data anywhere but
-// BombeCam's own API.
+// Osaio Local's own API.
 func TestIntegrationsPage(t *testing.T) {
 	page := readAsset(t, "integrations.html")
 	js := readAsset(t, "integrations.js")

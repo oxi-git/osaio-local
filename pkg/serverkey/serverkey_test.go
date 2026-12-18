@@ -198,7 +198,7 @@ func TestBuiltInKeyIsUsedAndCanBeReplaced(t *testing.T) {
 }
 
 // Reset, or saving the built-in value, removes the saved key so a newer
-// BombeCam's built-in key is not hidden by an old saved one.
+// Osaio Local's built-in key is not hidden by an old saved one.
 func TestResetReturnsToBuiltInKey(t *testing.T) {
 	for _, how := range []string{"reset", "save built-in"} {
 		t.Run(how, func(t *testing.T) {

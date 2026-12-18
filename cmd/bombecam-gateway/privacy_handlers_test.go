@@ -285,7 +285,7 @@ func TestPrivacy_ConnectThenPerCameraToggles(t *testing.T) {
 		t.Errorf("GET camera: %d", code)
 	}
 
-	// Unblock all: an empty list goes to the router; BombeCam stays connected.
+	// Unblock all: an empty list goes to the router; Osaio Local stays connected.
 	code, resp = doJSON(t, mux, http.MethodPost, "/api/v1/privacy/block-all", map[string]any{"blocked": false})
 	if code != 200 || len(*calls) != 4 || len((*calls)[3].specMACs()) != 0 {
 		t.Fatalf("unblock all: %d %+v", code, resp)
@@ -360,7 +360,7 @@ func TestPrivacy_ConnectFallsBackToPasswordWhenKeyRefused(t *testing.T) {
 	code, resp := doJSON(t, mux, http.MethodPost, "/api/v1/privacy/apply", map[string]any{
 		"block_cloud_video": true, "router_address": "192.168.8.1", "router_password": "pw",
 	})
-	if code != 200 || resp["ok"] != true || !strings.Contains(fmt.Sprint(resp["warnings"]), "doesn't accept BombeCam's key") {
+	if code != 200 || resp["ok"] != true || !strings.Contains(fmt.Sprint(resp["warnings"]), "doesn't accept Osaio Local's key") {
 		t.Fatalf("fallback: %d %+v", code, resp)
 	}
 	last := (*calls)[len(*calls)-1]
@@ -634,7 +634,7 @@ func TestPrivacy_EndToEndOverSSH(t *testing.T) {
 		t.Fatalf("router camera list = %q", camList())
 	}
 	if srv.keyLogins() != 1 {
-		t.Fatalf("the apply after connecting should use BombeCam's key (key logins: %d)", srv.keyLogins())
+		t.Fatalf("the apply after connecting should use Osaio Local's key (key logins: %d)", srv.keyLogins())
 	}
 
 	// Per-camera toggle over the key (the server refuses the password now).
@@ -654,7 +654,7 @@ func TestPrivacy_EndToEndOverSSH(t *testing.T) {
 		t.Fatalf("router still lists cameras after removal: %q", camList())
 	}
 	if _, err := os.Stat(filepath.Join(root, "usr/sbin/bombecam-router")); err != nil {
-		t.Fatal("with no cameras blocked, BombeCam stays connected (program kept)")
+		t.Fatal("with no cameras blocked, Osaio Local stays connected (program kept)")
 	}
 
 	// Disconnect removes the key from the router.
@@ -791,8 +791,8 @@ func startScriptSSHServer(t *testing.T, password, root string) *scriptSSHServer 
 	return srv
 }
 
-// After an apply, the router's own report decides what BombeCam shows: a
-// firewall that still holds BombeCam rules is an error the UI shows.
+// After an apply, the router's own report decides what Osaio Local shows: a
+// firewall that still holds Osaio Local rules is an error the UI shows.
 func TestPrivacy_RouterReportIsChecked(t *testing.T) {
 	_, _, pm, _, mux, _ := setupFullTestEnvironment(t)
 	seedPrivacyProfile(t, pm, twoCams())

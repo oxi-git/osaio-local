@@ -1,4 +1,4 @@
-# BombeCam
+# Osaio Local add-on
 
 Local streaming and recording for Osaio cameras, with the Home Assistant integration included.
 
@@ -10,12 +10,12 @@ Supports armv7 Architecture
 
 ## About
 
-BombeCam brings cameras set up with the **Osaio** app — Yoton, GNCC, Wolfang, Surfola and similar brands — onto your own network. It signs in to your Osaio account, streams each camera to **RTSP, HLS and WebRTC**, and serves a local web page for live view and camera controls (pan/tilt, night vision, status light, spotlight, motion and sound detection, push-to-talk). Home Assistant, Frigate and VLC can all consume the streams directly. Nothing is re-encoded and no video is sent anywhere you did not put it.
+Osaio Local brings cameras set up with the **Osaio** app — Yoton, GNCC, Wolfang, Surfola and similar brands — onto your own network. It signs in to your Osaio account, streams each camera to **RTSP, HLS and WebRTC**, and serves a local web page for live view and camera controls (pan/tilt, night vision, status light, spotlight, motion and sound detection, push-to-talk). Home Assistant, Frigate and VLC can all consume the streams directly. Nothing is re-encoded and no video is sent anywhere you did not put it.
 
 The add-on also:
 
 - **Records** each stream as fragmented MP4 on the add-on's `recordings` storage, with automatic retention.
-- **Installs the Home Assistant integration** (`custom_components/bombecam`) on every start, so after a restart Home Assistant finds it — no terminal, no HACS required.
+- **Installs the Home Assistant integration** (`custom_components/osaio_local`) on every start, so after a restart Home Assistant finds it — no terminal, no HACS required.
 - Optionally **blocks cloud video**: an in-add-on firewall (`bombecam-net`) can stop the cameras from sending video to Osaio while keeping the app's controls working.
 
 Video and audio are served straight from the camera onto your network; they never transit a third party.
@@ -28,11 +28,11 @@ Video and audio are served straight from the camera onto your network; they neve
 
 ## Installation
 
-1. Go to **Settings → Add-ons → Add-on store → ⋮ → Repositories** and add `https://github.com/oxi-git/BombeCam`.
-2. Install **BombeCam**.
+1. Go to **Settings → Add-ons → Add-on store → ⋮ → Repositories** and add `https://github.com/oxi-git/osaio-local`.
+2. Install **Osaio Local**.
 3. Set **Admin name** and **Admin password** (used by the Home Assistant integration and the web page), then set **Email** / **Password** for your Osaio account.
 4. Start the add-on.
-5. Restart Home Assistant, then go to **Settings → Devices & services → Add integration → BombeCam** and follow the form (the API token is provisioned automatically).
+5. Restart Home Assistant, then go to **Settings → Devices & services → Add integration → Osaio Local** and follow the form (the API token is provisioned automatically).
 
 ## Configuration
 
@@ -40,7 +40,7 @@ All options can be changed after installation; the add-on re-reads them on start
 
 | Option | Description |
 |---|---|
-| Admin name / Admin password | Administrator for the BombeCam web UI and the integration. |
+| Admin name / Admin password | Administrator for the Osaio Local web UI and the integration. |
 | Email / Password | Osaio account used to find and control the cameras. |
 | Country calling code | The dialing code of the Osaio account's country (e.g. `39`, `44`, `1`) — **not** a region (`eu` is rejected). Leave empty to infer it from the host timezone. |
 | Cameras to stream | Comma-separated camera IDs from the authenticated discovery. Leave empty to start no streams. |
@@ -54,7 +54,7 @@ All options can be changed after installation; the add-on re-reads them on start
 | Also block stream setup | Blocks Osaio's stream-setup server too; most cameras then cannot start even local streams. Leave off. |
 | Route the camera network to the LAN | For a Home Assistant OS box that is the router for a separate camera Wi-Fi: the camera network reaches the LAN and its own internet connections stay masqueraded, while everything else to the internet stays blocked. Needs **Camera subnet** set; the interface facing the camera network is detected from it. |
 | Address for other devices | LAN address of this host (e.g. `192.168.1.12`) used in stream URLs handed to other devices. Empty = `127.0.0.1`. |
-| Extra hostnames | Comma-separated extra names the gateway answers to (e.g. `bombecam.home.arpa`). |
+| Extra hostnames | Comma-separated extra names the gateway answers to (e.g. `osaio-local.home.arpa`). |
 | Install the Home Assistant integration | Copy the integration into `custom_components` on every start. Leave on unless you manage it via HACS. |
 
 ## Blocking cloud video
@@ -82,19 +82,19 @@ Everything not allowlisted stays dropped: the camera network is not given a rout
 
 ## Naming the add-on's web page
 
-The gateway rejects requests whose `Host` it does not recognise (DNS-rebinding defence). It knows only `localhost`, `127.0.0.1` and IP literals by default: opening `http://bombecam.home.arpa/` without telling it answers
+The gateway rejects requests whose `Host` it does not recognise (DNS-rebinding defence). It knows only `localhost`, `127.0.0.1` and IP literals by default: opening `http://osaio-local.home.arpa/` without telling it answers
 
 ```json
 {"error":"forbidden_host","message":"Host header rejected by local security boundary"}
 ```
 
-Add the name under **Extra hostnames** (e.g. `bombecam.home.arpa`). IP addresses keep working either way.
+Add the name under **Extra hostnames** (e.g. `osaio-local.home.arpa`). IP addresses keep working either way.
 
 ## Ports used (host network)
 
 | Port | Service |
 |---|---|
-| 8654 | BombeCam web page and API |
+| 8654 | Osaio Local web page and API |
 | 8653 | Local firewall API (loopback only) |
 | 8554 | RTSP |
 | 8888 | HLS |
@@ -104,13 +104,24 @@ Add the name under **Extra hostnames** (e.g. `bombecam.home.arpa`). IP addresses
 
 ## Updating
 
-Updates come from the Supervisor: **Settings → Add-ons → BombeCam → Update**. If a manual BombeCam stack is still running on the same machine (`bombecam-gateway`, `bombecam-mediamtx`…), stop it first: both use ports 8654/8554/8888/8889 and with host networking the second one cannot start.
+Updates come from the Supervisor: **Settings → Add-ons → Osaio Local → Update**. If a manual Osaio Local stack is still running on the same machine (`bombecam-gateway`, `bombecam-mediamtx`…), stop it first: both use ports 8654/8554/8888/8889 and with host networking the second one cannot start.
+
+### Upgrading from the BombeCam add-on
+
+This add-on was previously published as **BombeCam**, under the add-on name `bombecam`. It is a different add-on now (slug `osaio_local`), so the Supervisor treats it as a new install:
+
+1. Remove the old **BombeCam** add-on from the store (keep `/data`: the Supervisor keeps it under `addons_data`, so the administrator password, the saved Osaio login and the firewall setting come back).
+2. Install **Osaio Local** from the same repository and set its options again.
+3. Restart Home Assistant. On start the add-on removes the `bombecam` integration folder only if the old add-on created it, then installs `osaio_local`.
+4. Under **Settings → Devices & services**, delete the old **BombeCam** entry and add **Osaio Local**.
+
+If you installed the integration by hand or from HACS, delete `config/custom_components/bombecam` and its entry yourself.
 
 ## Troubleshooting
 
 | Problem | What to check |
 |---|---|
-| Add-on won't start | Add-on log; make sure no other BombeCam instance is running (ports busy). |
+| Add-on won't start | Add-on log; make sure no other Osaio Local instance is running (ports busy). |
 | No camera found | Osaio email/password correct? Re-run discovery from the web page. |
 | `invalid_auth` in Home Assistant | Admin name/password wrong; the integration re-authenticates with a new token. |
 | Camera listed but no stream | Start the stream from the web page first, then refresh Home Assistant. |
@@ -118,7 +129,7 @@ Updates come from the Supervisor: **Settings → Add-ons → BombeCam → Update
 
 ## Support
 
-- Issues: <https://github.com/oxi-git/BombeCam/issues>
-- Source and documentation: <https://github.com/oxi-git/BombeCam>
+- Issues: <https://github.com/oxi-git/osaio-local/issues>
+- Source and documentation: <https://github.com/oxi-git/osaio-local>
 
-BombeCam is an independent project and is not affiliated with Osaio, Yoton, GNCC, Wolfang or Surfola. Use it with the cameras you own on your own network.
+Osaio Local is an independent project and is not affiliated with Osaio, Yoton, GNCC, Wolfang or Surfola. Use it with the cameras you own on your own network.

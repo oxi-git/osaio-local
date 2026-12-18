@@ -41,7 +41,7 @@ const MockRouterPassword = "router-admin-pass"
 
 // MockRouter is an in-process SSH server standing in for an OpenWrt/GL.iNet
 // router. Each command the gateway sends is executed for real with sh, with
-// the uploaded BombeCam router script running in dry-run mode against a
+// the uploaded Osaio Local router script running in dry-run mode against a
 // private fake root (Root), so tests can inspect exactly what the router
 // would have been configured with.
 type MockRouter struct {
@@ -52,7 +52,7 @@ type MockRouter struct {
 	mu       sync.Mutex
 	Commands []string
 	Outputs  []string
-	// KeyLogins counts sessions authenticated with BombeCam's router key.
+	// KeyLogins counts sessions authenticated with Osaio Local's router key.
 	KeyLogins int
 }
 
@@ -75,7 +75,7 @@ func requireRouterShell(t *testing.T) {
 	}
 }
 
-// AuthorizedKeysPath is where the router script installs BombeCam's key.
+// AuthorizedKeysPath is where the router script installs Osaio Local's key.
 func (m *MockRouter) AuthorizedKeysPath() string {
 	return filepath.Join(m.Root, "etc/dropbear/authorized_keys")
 }
@@ -218,19 +218,19 @@ func (m *MockRouter) CameraList() string {
 	return string(b)
 }
 
-// Installed reports whether BombeCam's rules are configured on the router.
+// Installed reports whether Osaio Local's rules are configured on the router.
 func (m *MockRouter) Installed() bool {
 	_, err := os.Stat(filepath.Join(m.Root, "etc/bombecam/cameras"))
 	return err == nil
 }
 
-// Connected reports whether BombeCam's key is installed on the router.
+// Connected reports whether Osaio Local's key is installed on the router.
 func (m *MockRouter) Connected() bool {
 	b, _ := os.ReadFile(m.AuthorizedKeysPath())
 	return strings.Contains(string(b), "bombecam-router gate")
 }
 
-// KeyLoginCount returns how many sessions used BombeCam's router key.
+// KeyLoginCount returns how many sessions used Osaio Local's router key.
 func (m *MockRouter) KeyLoginCount() int {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -952,7 +952,7 @@ func WithInitialProfile(p *profile.Profile) HarnessOption {
 }
 
 // WithSeededCameras pre-seeds a signed-in profile with two cameras whose MAC
-// addresses are already known (as BombeCam learns them from a LAN stream):
+// addresses are already known (as Osaio Local learns them from a LAN stream):
 // cam-001 "Test Camera" aa:bb:cc:dd:ee:01 and cam-002 "Porch" aa:bb:cc:dd:ee:02.
 func WithSeededCameras() HarnessOption {
 	return func(h *GatewayHarness) {
@@ -1407,7 +1407,7 @@ func (h *GatewayHarness) postPrivacySlow(path string, body map[string]any) (*htt
 }
 
 // ConnectRouter connects the mock router with its password (installs
-// BombeCam's key and applies the current choices).
+// Osaio Local's key and applies the current choices).
 func (h *GatewayHarness) ConnectRouter() (int, map[string]any) {
 	h.T.Helper()
 	return h.postPrivacy("/api/v1/privacy/router/connect", map[string]any{
@@ -1427,7 +1427,7 @@ func (h *GatewayHarness) BlockAll(blocked bool) (int, map[string]any) {
 	return h.postPrivacy("/api/v1/privacy/block-all", map[string]any{"blocked": blocked})
 }
 
-// DisconnectRouter removes BombeCam's rules and key from the router.
+// DisconnectRouter removes Osaio Local's rules and key from the router.
 func (h *GatewayHarness) DisconnectRouter() (int, map[string]any) {
 	h.T.Helper()
 	return h.postPrivacy("/api/v1/privacy/router/disconnect", map[string]any{})

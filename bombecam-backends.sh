@@ -213,7 +213,7 @@ rm -rf "$SRC"
 tarball="$BUILD_BASE/bombecam-backends.tar.gz"
 rm -f "$tarball"
 
-ARCHIVE_URL="https://github.com/oxi-git/BombeCam/archive/refs/heads/$BRANCH.tar.gz"
+ARCHIVE_URL="https://github.com/oxi-git/osaio-local/archive/refs/heads/$BRANCH.tar.gz"
 if command -v curl >/dev/null 2>&1; then
 	curl -fL --retry 3 --connect-timeout 15 -o "$tarball" "$ARCHIVE_URL"
 else

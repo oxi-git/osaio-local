@@ -193,10 +193,10 @@ func (s *Supervisor) start(ctx context.Context) error {
 		s.isManaged = false
 		s.running = true
 		if apiReachable(fmt.Sprintf("http://127.0.0.1:%d", s.cfg.APIPort)) {
-			fmt.Printf("[mediamtx] found a running MediaMTX on port %d; using it (not managed by BombeCam)\n", s.cfg.RTSPPort)
+			fmt.Printf("[mediamtx] found a running MediaMTX on port %d; using it (not managed by Osaio Local)\n", s.cfg.RTSPPort)
 			s.lastErr = ""
 		} else {
-			s.lastErr = fmt.Sprintf("RTSP port %d is already used by another program (Frigate's go2rtc uses it too). Stop that program, or choose other ports on BombeCam's Frigate / Home Assistant page", s.cfg.RTSPPort)
+			s.lastErr = fmt.Sprintf("RTSP port %d is already used by another program (Frigate's go2rtc uses it too). Stop that program, or choose other ports on Osaio Local's Frigate / Home Assistant page", s.cfg.RTSPPort)
 			fmt.Printf("[mediamtx] WARNING: %s\n", s.lastErr)
 		}
 		return nil
@@ -209,7 +209,7 @@ func (s *Supervisor) start(ctx context.Context) error {
 		check.RTPPort = s.cfg.RTPPort
 	}
 	if busy := PortConflicts(check); len(busy) > 0 {
-		s.lastErr = fmt.Sprintf("%s already used by another program. Stop that program, or choose other ports on BombeCam's Frigate / Home Assistant page", strings.Join(busy, ", "))
+		s.lastErr = fmt.Sprintf("%s already used by another program. Stop that program, or choose other ports on Osaio Local's Frigate / Home Assistant page", strings.Join(busy, ", "))
 		fmt.Printf("[mediamtx] ERROR: %s\n", s.lastErr)
 		return fmt.Errorf("%s", s.lastErr)
 	}
@@ -254,7 +254,7 @@ func friendlyBindError(reason string) string {
 	if m == nil {
 		return reason
 	}
-	return fmt.Sprintf("port %s (%s) is already used by another program; stop it or change BombeCam's ports. %s", m[2], strings.ToUpper(m[1]), reason)
+	return fmt.Sprintf("port %s (%s) is already used by another program; stop it or change Osaio Local's ports. %s", m[2], strings.ToUpper(m[1]), reason)
 }
 
 // customConfigLocked reports whether a user-supplied mediamtx.yml is in use.
@@ -398,7 +398,7 @@ func (s *Supervisor) canReconfigureLocked() error {
 		return fmt.Errorf("MediaMTX uses a custom configuration; change ports and passwords in that file")
 	}
 	if s.running && !s.isManaged {
-		return fmt.Errorf("MediaMTX was not started by BombeCam; change its own configuration")
+		return fmt.Errorf("MediaMTX was not started by Osaio Local; change its own configuration")
 	}
 	return nil
 }
@@ -424,7 +424,7 @@ func (s *Supervisor) Reconfigure(ctx context.Context, update func(*Config)) erro
 	err := s.start(ctx)
 	if err == nil {
 		if !s.IsManaged() {
-			err = fmt.Errorf("the replacement listener is not owned by BombeCam")
+			err = fmt.Errorf("the replacement listener is not owned by Osaio Local")
 		} else {
 			err = s.VerifyReadPolicy(ctx)
 		}
@@ -446,7 +446,7 @@ func (s *Supervisor) Reconfigure(ctx context.Context, update func(*Config)) erro
 	restoreErr := s.start(cleanup)
 	if restoreErr == nil {
 		if !s.IsManaged() {
-			restoreErr = fmt.Errorf("restored listener is not owned by BombeCam")
+			restoreErr = fmt.Errorf("restored listener is not owned by Osaio Local")
 		} else {
 			restoreErr = s.VerifyReadPolicy(cleanup)
 		}
@@ -721,7 +721,7 @@ func apiReachable(base string) bool {
 	return resp.StatusCode == http.StatusOK
 }
 
-// PathInfo is the subset of MediaMTX's /v3/paths/get response BombeCam uses.
+// PathInfo is the subset of MediaMTX's /v3/paths/get response Osaio Local uses.
 type PathInfo struct {
 	Name   string   `json:"name"`
 	Ready  bool     `json:"ready"`

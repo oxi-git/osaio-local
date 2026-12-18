@@ -12,7 +12,7 @@ import (
 	"github.com/Fever-r/BombeCam/pkg/osaiovalue"
 )
 
-// An osaioValue is a value from the Osaio app that BombeCam needs before it
+// An osaioValue is a value from the Osaio app that Osaio Local needs before it
 // can reach Osaio: the server key (server_key.go) and the app ID (app_id.go).
 // Both work the same way. Each is read, in order, from its command-line file,
 // its environment variable, the file named in the environment, its file in
@@ -212,7 +212,7 @@ func (v *osaioValue) handle(w http.ResponseWriter, r *http.Request, sm *SessionM
 		return
 	}
 	if store == nil {
-		writeJSON(w, http.StatusServiceUnavailable, map[string]any{"error": v.code + "_unavailable", "message": "BombeCam is still starting; try again in a moment."})
+		writeJSON(w, http.StatusServiceUnavailable, map[string]any{"error": v.code + "_unavailable", "message": "Osaio Local is still starting; try again in a moment."})
 		return
 	}
 	if r.Method == http.MethodDelete {

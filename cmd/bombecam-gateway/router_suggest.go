@@ -19,7 +19,7 @@ import (
 // reaches the internet through that one instead. It is only a suggestion.
 
 // routerSuggestion is the prefilled address and where it came from:
-// "last" (the router BombeCam last connected to), "cameras" (the router on
+// "last" (the router Osaio Local last connected to), "cameras" (the router on
 // the cameras' network), "default_gateway" (this PC's default gateway) or
 // "guess".
 type routerSuggestion struct {

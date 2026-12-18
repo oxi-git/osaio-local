@@ -1,6 +1,6 @@
-// Package osaiovalue supplies a value from the Osaio app that BombeCam needs
+// Package osaiovalue supplies a value from the Osaio app that Osaio Local needs
 // for its cloud requests: the server key that signs them (pkg/serverkey) and
-// the app ID they carry (pkg/bridge). Both work the same way. BombeCam ships
+// the app ID they carry (pkg/bridge). Both work the same way. Osaio Local ships
 // the latest known value; users can replace it on the command line, in the
 // environment, in a file, or on the web page, where a change applies at
 // once. See docs/technical/CONFIGURATION.md.

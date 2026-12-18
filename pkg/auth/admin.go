@@ -18,7 +18,7 @@ import (
 	"golang.org/x/crypto/argon2"
 )
 
-// BombeCam's own sign-in: the administrator's password, an optional
+// Osaio Local's own sign-in: the administrator's password, an optional
 // authenticator-app code (TOTP, RFC 6238) and one-time recovery codes.
 // Nothing here is related to Osaio logins.
 

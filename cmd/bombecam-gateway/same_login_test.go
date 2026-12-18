@@ -23,7 +23,7 @@ func withHealthyMediaServer(t *testing.T) {
 }
 
 // The viewer explains a missing picture when the Osaio app holds the camera's
-// live view with BombeCam's own login.
+// live view with Osaio Local's own login.
 func TestDescribeStreamState_SameLoginViewer(t *testing.T) {
 	const id = "cam-same-login"
 	defer clearSameLoginViewer(id)

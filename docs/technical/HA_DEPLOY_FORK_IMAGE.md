@@ -1,13 +1,13 @@
-# Aggiornare BombeCam sulla VM di HA con un'immagine dal tuo fork
+# Aggiornare Osaio Local sulla VM di HA con un'immagine dal tuo fork
 
 Questa guida spiega come far girare sulla VM di Home Assistant un'immagine
-del gateway **costruita dal tuo fork** (`oxi-git/BombeCam`), così da avere le
+del gateway **costruita dal tuo fork** (`oxi-git/osaio-local`), così da avere le
 funzionalità che non sono ancora nell'immagine pubblica, **inclusa la
 registrazione locale** (Registrazione locale) e la sua esposizione
-all'integrazione `ha-bombecam`.
+all'integrazione `osaio_local`.
 
 > Perché serve: il download pubblicato è
-> `ghcr.io/fever-r/bombecam-gateway:1`, che **non** contiene la registrazione.
+> `ghcr.io/fever-r/osaio-local-gateway:1`, che **non** contiene la registrazione.
 > Per usare la registrazione (e i campi `recording_available` /
 > `latest_recording_url` nell'endpoint Home Assistant) devi costruire
 > l'immagine dal tuo fork e farla usare al `docker compose`.
@@ -17,7 +17,7 @@ all'integrazione `ha-bombecam`.
 ## 1. Requisiti
 
 - Docker `buildx` disponibile (Docker Desktop / plugin installato).
-- Un clone aggiornato del fork `oxi-git/BombeCam`.
+- Un clone aggiornato del fork `oxi-git/osaio-local`.
 - Sulla VM dove gira Home Assistant: il deploy `deploy/docker-compose.yml`
   (di solito in una sottocartella tipo `bombecam/`). Puoi costruire l'immagine
   sia sulla VM che su un altro computer con accesa copia del codice; nel

@@ -1,11 +1,11 @@
 repository:
   bombe_cam_addon:
-    name: Add-on BombeCam
-    url: https://github.com/oxi-git/BombeCam
+    name: Add-on Osaio Local
+    url: https://github.com/oxi-git/osaio-local
 configuration:
   admin_name:
     name: Nome amministratore
-    description: L'amministratore di BombeCam, non un account Osaio. Viene creato all'avvio se non esiste ancora.
+    description: L'amministratore di Osaio Local, non un account Osaio. Viene creato all'avvio se non esiste ancora.
   admin_password:
     name: Password amministratore
     description: Almeno 8 caratteri. Lascia vuoto per creare l'amministratore dopo, dalla pagina del gateway.
@@ -74,7 +74,7 @@ configuration:
     description: L'indirizzo LAN di questa macchina, per esempio 192.168.1.12. I link agli stream dati a Home Assistant e agli NVR lo usano. Vuoto li lascia su 127.0.0.1, raggiungibile solo da questa macchina.
   allowed_hosts:
     name: Nomi aggiuntivi
-    description: Nomi separati da virgola a cui il gateway risponde, per esempio bombecam.home.arpa. Il gateway conosce solo localhost e gli indirizzi IP, quindi qualsiasi altro nome va elencato qui o la pagina risponde "forbidden_host".
+    description: Nomi separati da virgola a cui il gateway risponde, per esempio osaio-local.home.arpa. Il gateway conosce solo localhost e gli indirizzi IP, quindi qualsiasi altro nome va elencato qui o la pagina risponde "forbidden_host".
   install_integration:
     name: Installa l'integrazione Home Assistant
-    description: Copia l'integrazione BombeCam dentro /config/custom_components all'avvio dell'add-on. Una copia installata da te (per esempio tramite HACS) non viene toccata. Riavvia Home Assistant dopo la prima installazione o dopo un aggiornamento.
+    description: Copia l'integrazione Osaio Local dentro /config/custom_components all'avvio dell'add-on. Una copia installata da te (per esempio tramite HACS) non viene toccata. Riavvia Home Assistant dopo la prima installazione o dopo un aggiornamento.

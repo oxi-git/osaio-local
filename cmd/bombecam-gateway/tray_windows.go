@@ -13,9 +13,9 @@ import (
 	"fyne.io/systray"
 )
 
-// BombeCam runs without a console window on Windows (the bombecam.exe
+// Osaio Local runs without a console window on Windows (the bombecam.exe
 // build is a GUI program). The tray icon by the clock is how to reach it:
-// click it to show the web page (an open BombeCam tab is brought to the
+// click it to show the web page (an open Osaio Local tab is brought to the
 // front instead of opening another); right-click for Start with Windows, the
 // log folder and Shut down.
 
@@ -41,16 +41,16 @@ func runMainLoop(t trayConfig, wait func()) {
 
 func trayReady(t trayConfig) {
 	systray.SetIcon(appIcon())
-	systray.SetTitle("BombeCam")
-	systray.SetTooltip("BombeCam")
+	systray.SetTitle("Osaio Local")
+	systray.SetTooltip("Osaio Local")
 	systray.SetOnTapped(func() { showPage(t.uiURL) })
 
-	mOpen := systray.AddMenuItem("Open BombeCam", "Open BombeCam's page in your browser")
+	mOpen := systray.AddMenuItem("Open Osaio Local", "Open Osaio Local's page in your browser")
 	enabled, thisCopy, _ := autostartStatus()
-	mStart := systray.AddMenuItemCheckbox("Start with Windows", "Start BombeCam when you sign in to Windows", enabled && thisCopy)
+	mStart := systray.AddMenuItemCheckbox("Start with Windows", "Start Osaio Local when you sign in to Windows", enabled && thisCopy)
 	mLog := systray.AddMenuItem("Open log folder", "The folder with gateway.log")
 	systray.AddSeparator()
-	mQuit := systray.AddMenuItem("Shut down BombeCam", "Stop all streams and close BombeCam. Firewall rules stay on your router.")
+	mQuit := systray.AddMenuItem("Shut down Osaio Local", "Stop all streams and close Osaio Local. Firewall rules stay on your router.")
 
 	go func() {
 		tick := time.NewTicker(10 * time.Second)
@@ -60,7 +60,7 @@ func trayReady(t trayConfig) {
 				return
 			}
 			active, total := t.streaming()
-			systray.SetTooltip(fmt.Sprintf("BombeCam: %d of %d cameras streaming", active, total))
+			systray.SetTooltip(fmt.Sprintf("Osaio Local: %d of %d cameras streaming", active, total))
 			on, mine, _ := autostartStatus()
 			if on && mine {
 				mStart.Check()
@@ -94,7 +94,7 @@ func trayReady(t trayConfig) {
 	}()
 }
 
-// attachParentConsole shows BombeCam's output in the terminal it was
+// attachParentConsole shows Osaio Local's output in the terminal it was
 // started from, if any (the GUI build has no console of its own).
 func attachParentConsole() {
 	const attachParentProcess = ^uint32(0) // ATTACH_PARENT_PROCESS
@@ -112,7 +112,7 @@ func attachParentConsole() {
 func fatalNotice(msg string) {
 	user32 := syscall.NewLazyDLL("user32.dll")
 	text, _ := syscall.UTF16PtrFromString(msg)
-	title, _ := syscall.UTF16PtrFromString("BombeCam")
+	title, _ := syscall.UTF16PtrFromString("Osaio Local")
 	const mbIconWarning = 0x30
 	_, _, _ = user32.NewProc("MessageBoxW").Call(0, uintptr(unsafe.Pointer(text)), uintptr(unsafe.Pointer(title)), mbIconWarning)
 }

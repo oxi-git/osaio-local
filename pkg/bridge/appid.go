@@ -25,7 +25,7 @@ const (
 var builtInAppID string
 
 // LatestKnownAppID is the built-in app ID in plain form: the last source
-// BombeCam tries, so a release download works without setup. It is empty in a
+// Osaio Local tries, so a release download works without setup. It is empty in a
 // build without one, and the web page then asks for it.
 var LatestKnownAppID = obscure.Reveal("app_id", builtInAppID)
 
@@ -45,7 +45,7 @@ var AppIDKind = osaiovalue.Kind{
 	EnvValue: EnvAppID,
 	EnvFile:  EnvAppIDFile,
 	FileName: AppIDFileName,
-	FileHeader: "# BombeCam: the Osaio app ID. Keep this file private.\n" +
+	FileHeader: "# Osaio Local: the Osaio app ID. Keep this file private.\n" +
 		"# If Osaio changes its app ID, replace the line below (or use Settings > App ID on the web page).\n",
 	ErrNone:        ErrNoAppID,
 	ErrNotEditable: ErrAppIDNotEditable,

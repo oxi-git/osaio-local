@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased
+## 1.3.9 — 2026-12-18
+
+**Rename: BombeCam is now Osaio Local**
+- The project is called **Osaio Local** on every surface you see: README, the Home Assistant add-on (**Osaio Local**, slug `osaio_local`), the Home Assistant integration (folder and domain `custom_components/osaio_local`) and the published images (`ghcr.io/oxi-git/osaio-local-addon`, `ghcr.io/<owner>/osaio-local-gateway`). The integration is the product now: the README opens with the two buttons that add this repository to the add-on store and start the integration's sign-in, the same way other Home Assistant integrations are installed.
+- **Upgrading from BombeCam.** The add-on has a new slug, so the Supervisor sees a new add-on: remove the old **BombeCam** add-on (its `/data` survives), install **Osaio Local**, restart Home Assistant, then delete the old **BombeCam** entry under Settings → Devices & services and add **Osaio Local**. The add-on removes the old `custom_components/bombecam` folder itself when it was the one that installed it; a manual or HACS copy is yours to delete. Cameras, profile and recordings are unchanged.
+- What did not change: the executables (`bombecam-gateway`, `bombecam-net`, `bombecam.exe`), the `BOMBECAM_*` environment variables, the state directories, the `bombecam` nftables tables and the local build tag `bombecam-gateway:local`. A router set up with an older script keeps working with the new gateway and vice versa.
+- Integration version `0.5.0`.
 
 **Gateway**
 - Video now plays from cameras that mark keyframes differently from the WS03: the P5 (`GP5_T6S8A3`) is recognised directly, and for other unfamiliar cameras keyframes are recognised from the video itself instead of being treated as P-slices. If no keyframe arrives within 10 seconds, the log names what the camera sent.
@@ -167,7 +173,7 @@
 - Linux router support with nftables (`bombecam-net`), a boot guard and a traffic-based verifier (`bombecam-verify`).
 
 **Linux and Docker**
-- Linux downloads for amd64, arm64 and 32-bit ARM (Raspberry Pi), and a published Docker image, `ghcr.io/fever-r/bombecam-gateway`, for the same platforms. The image holds the program from the Linux download with the server key and app ID built in; `deploy/docker-compose.yml` runs it with MediaMTX. Each image is built and started on all four platforms before it is published. To run an image you built yourself, set `BOMBECAM_GATEWAY_IMAGE`.
+- Linux downloads for amd64, arm64 and 32-bit ARM (Raspberry Pi), and a published Docker image, `ghcr.io/fever-r/osaio-local-gateway`, for the same platforms. The image holds the program from the Linux download with the server key and app ID built in; `deploy/docker-compose.yml` runs it with MediaMTX. Each image is built and started on all four platforms before it is published. To run an image you built yourself, set `BOMBECAM_GATEWAY_IMAGE`.
 
 **Windows**
 - Single `bombecam.exe` with a tray icon, optional Start with Windows, logs in `%LOCALAPPDATA%\bombecam\logs`.

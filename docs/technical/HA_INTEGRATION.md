@@ -1,9 +1,9 @@
 # Home Assistant integration — gateway contract
 
-How the `custom_components/bombecam` Home Assistant integration in this
-repository talks to the BombeCam gateway. Read this before changing either side.
+How the `custom_components/osaio_local` Home Assistant integration in this
+repository talks to the Osaio Local gateway. Read this before changing either side.
 
-## Gateway endpoints (verified in the BombeCam source)
+## Gateway endpoints (verified in the Osaio Local source)
 
 | method | path | meaning |
 |---|---|---|

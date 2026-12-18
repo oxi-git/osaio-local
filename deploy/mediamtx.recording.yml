@@ -1,5 +1,5 @@
 # ==============================================================================
-# BombeCam - MediaMTX configuration that RECORDS every published stream.
+# Osaio Local - MediaMTX configuration that RECORDS every published stream.
 #
 # Enable-point for LOCAL RECORDING in the Docker/Linux deployment. It is a copy
 # of deploy/mediamtx.yml with a single difference: the all_others path now
@@ -49,7 +49,7 @@ authInternalUsers:
 api: yes
 apiAddress: 127.0.0.1:9997
 # MediaMTX answers cross-origin requests from any web page unless told
-# otherwise. BombeCam's viewer reaches the API, HLS and WebRTC through the
+# otherwise. Osaio Local's viewer reaches the API, HLS and WebRTC through the
 # gateway, so only the gateway's own origin is allowed.
 apiAllowOrigin: 'http://127.0.0.1:8654'
 

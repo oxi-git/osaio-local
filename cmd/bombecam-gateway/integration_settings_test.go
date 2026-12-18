@@ -212,7 +212,7 @@ func TestSyncMediaAliases(t *testing.T) {
 		t.Error("user's path changed")
 	}
 
-	// A relay left over from an older BombeCam still has MediaMTX's 10 s
+	// A relay left over from an older Osaio Local still has MediaMTX's 10 s
 	// defaults. It is patched once, and a second sync leaves it alone: a path
 	// that never looks current would be rewritten on every 20 s poll.
 	api.paths["stale_relay"] = mediamtx.ConfigPath{
@@ -298,7 +298,7 @@ func TestIntegrationSettings_StreamPasswordAndValidation(t *testing.T) {
 			t.Errorf("%v: %d %v", bad, code, resp)
 		}
 	}
-	// ports are locked (MediaMTX not managed by BombeCam): changes refused with the reason
+	// ports are locked (MediaMTX not managed by Osaio Local): changes refused with the reason
 	if code, resp := doJSON(t, mux, http.MethodPost, "/api/v1/integrations/settings", map[string]any{"ports": map[string]any{"rtsp": 9554}}); code != http.StatusBadRequest || !strings.Contains(fmt.Sprint(resp["message"]), "MediaMTX not managed") {
 		t.Errorf("locked ports: %d %v", code, resp)
 	}
@@ -587,7 +587,7 @@ func TestMQTTDiscoveryPayload(t *testing.T) {
 	if err := json.Unmarshal(b, &d); err != nil {
 		t.Fatal(err)
 	}
-	if d.Dev["name"] != "Test Camera" || fmt.Sprint(d.Dev["ids"]) != "[bombecam_"+camA+"]" || d.O["name"] != "BombeCam" {
+	if d.Dev["name"] != "Test Camera" || fmt.Sprint(d.Dev["ids"]) != "[bombecam_"+camA+"]" || d.O["name"] != "Osaio Local" {
 		t.Errorf("device: %v %v", d.Dev, d.O)
 	}
 	want := map[string]string{

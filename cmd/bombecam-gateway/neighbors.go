@@ -14,7 +14,7 @@ import (
 )
 
 // Camera MAC addresses come from this host's ARP/neighbour table: while a
-// camera streams to BombeCam over the LAN, its entry is always present. The
+// camera streams to Osaio Local over the LAN, its entry is always present. The
 // MAC is what router "block internet" rules and the firewall appliance need.
 
 var (

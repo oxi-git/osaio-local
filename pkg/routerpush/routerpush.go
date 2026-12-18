@@ -1,8 +1,8 @@
-// Package routerpush runs BombeCam's router script on the user's router over
-// SSH, so "Block cloud video" can be applied from BombeCam.
+// Package routerpush runs Osaio Local's router script on the user's router over
+// SSH, so "Block cloud video" can be applied from Osaio Local.
 //
 // The router's password is used for one connection and never stored. That
-// connection installs BombeCam's own key (see KeySet), restricted on the
+// connection installs Osaio Local's own key (see KeySet), restricted on the
 // router to the script's "gate" command; later updates use the key. The
 // router's host key is pinned the first time (trust on first use); a later
 // connection that presents a different key is refused, so another device on
@@ -25,7 +25,7 @@ import (
 
 // Errors the caller can show as specific advice.
 var (
-	ErrHostKeyChanged = errors.New("the router's identity (SSH host key) changed since BombeCam last connected")
+	ErrHostKeyChanged = errors.New("the router's identity (SSH host key) changed since Osaio Local last connected")
 	ErrAuth           = errors.New("the router rejected the username or password")
 	ErrUnreachable    = errors.New("could not reach the router over SSH")
 	ErrBadAddress     = errors.New("router address must be an IP address or host name, optionally with :port")
@@ -36,7 +36,7 @@ type Target struct {
 	Address       string       // "192.168.8.1" or "192.168.8.1:22"
 	User          string       // default "root"
 	Password      string       // used when set
-	Signers       []ssh.Signer // BombeCam's key(s), tried before the password
+	Signers       []ssh.Signer // Osaio Local's key(s), tried before the password
 	PinnedHostKey string       // "SHA256:..."; empty trusts the first key presented
 	// PinnedHostKeyType is the pinned key's type (e.g. "ssh-ed25519"). The
 	// router is asked for that key type first, so it presents the pinned key.

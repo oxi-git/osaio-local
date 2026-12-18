@@ -29,7 +29,7 @@ var (
 	integMu             sync.RWMutex
 	integSettings       profile.IntegrationSettings
 	// integPortsFromFlags: ports came from command-line flags (or MediaMTX
-	// is not managed by BombeCam), so the UI cannot change them.
+	// is not managed by Osaio Local), so the UI cannot change them.
 	integPortsLocked   bool
 	integPortsLockNote string
 )
@@ -130,12 +130,12 @@ func applyIntegrationRuntime(sm *StreamManager, s profile.IntegrationSettings) {
 	kickIntegrations()
 }
 
-// reconfigureMedia restarts BombeCam's MediaMTX with the ports and stream
+// reconfigureMedia restarts Osaio Local's MediaMTX with the ports and stream
 // password in s, and restarts the camera streams if the RTSP port moved.
 func reconfigureMedia(ctx context.Context, sm *StreamManager, s profile.IntegrationSettings) error {
 	sup, _ := currentMediaRuntime()
 	if sup == nil {
-		return fmt.Errorf("MediaMTX is not managed by BombeCam here (Docker or -no-mediamtx-supervisor); change its configuration (deploy/mediamtx.yml) instead")
+		return fmt.Errorf("MediaMTX is not managed by Osaio Local here (Docker or -no-mediamtx-supervisor); change its configuration (deploy/mediamtx.yml) instead")
 	}
 	oldRTSP := sm.RTSPPort()
 	if err := sup.Reconfigure(ctx, func(c *mediamtx.Config) { applyMediaSettings(c, s) }); err != nil {
@@ -421,7 +421,7 @@ func handleIntegrationSettingsUpdate(w http.ResponseWriter, r *http.Request, sm 
 		seen := map[int]bool{}
 		for _, v := range []int{rt, hl, wr, sn, 8654, mediamtx.DefaultAPIPort} {
 			if seen[v] {
-				bad(fmt.Sprintf("Each port must be different (8654 and %d are taken by BombeCam itself).", mediamtx.DefaultAPIPort))
+				bad(fmt.Sprintf("Each port must be different (8654 and %d are taken by Osaio Local itself).", mediamtx.DefaultAPIPort))
 				return
 			}
 			seen[v] = true

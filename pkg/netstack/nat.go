@@ -1,6 +1,6 @@
 // Package netstack provides low-level network foundation services, NAT masquerade,
 // safe host firewall rules, local DNS sinkholing, and local NTP time delivery
-// for BombeCam v4.
+// for Osaio Local v4.
 package netstack
 
 import (

@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Use with Frigate and Home Assistant · BombeCam</title>
+  <title>Use with Frigate and Home Assistant · Osaio Local</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Ccircle cx=%228%22 cy=%228%22 r=%227%22 fill=%22%232563eb%22/%3E%3Ccircle cx=%228%22 cy=%228%22 r=%223%22 fill=%22white%22/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
 </head>
 <body class="info-page integ-page">
   <main class="info-main">
-    <p class="info-back"><a href="/">&larr; Back to BombeCam</a></p>
+    <p class="info-back"><a href="/">&larr; Back to Osaio Local</a></p>
     <h1>Use your cameras with Frigate and Home Assistant</h1>
     <p class="info-lead">
-      BombeCam turns each camera into a stream on this PC that Frigate, Home Assistant, VLC or any NVR on your
+      Osaio Local turns each camera into a stream on this PC that Frigate, Home Assistant, VLC or any NVR on your
       network can open. Video and sound come straight from the camera over your network. Pick the address
       below, then follow the steps for Frigate or Home Assistant. Every value has a copy button.
     </p>
@@ -75,7 +75,7 @@
       </details>
       <ul class="integ-tips">
         <li>Frigate looks for objects 5 times a second, on the stream's own picture size. The snippet suggests a smaller size when the camera sends more than 1280 pixels across.</li>
-        <li>Frigate and BombeCam on the same Linux machine with host networking both want port 8554. Change BombeCam's ports under <a href="#options">Options</a>.</li>
+        <li>Frigate and Osaio Local on the same Linux machine with host networking both want port 8554. Change Osaio Local's ports under <a href="#options">Options</a>.</li>
         <li>For Home Assistant's Frigate integration, Frigate needs MQTT turned on (with your broker's address).</li>
       </ul>
     </section>
@@ -97,7 +97,7 @@
       <h2>5. Home Assistant: controls and status (MQTT)</h2>
       <p>With an MQTT broker (most people use Home Assistant's <strong>Mosquitto broker</strong> add-on), each camera appears in Home Assistant
         as a device, with no YAML: night vision, status light, motion and sound detection, spotlight (on models that have one),
-        pan and tilt buttons, and whether the stream and the controls are connected. Commands go to the camera the same way as BombeCam's own buttons
+        pan and tilt buttons, and whether the stream and the controls are connected. Commands go to the camera the same way as Osaio Local's own buttons
         (through Osaio's cloud, like the Osaio app).</p>
       <form id="integ-mqtt-form" class="integ-form" autocomplete="off">
         <label class="integ-switch"><input type="checkbox" id="mqtt-enabled"> <span>Send cameras to Home Assistant over MQTT</span></label>
@@ -114,7 +114,7 @@
           <button type="submit" class="btn btn-primary btn-sm" id="mqtt-save">Save</button>
           <span id="mqtt-status" class="integ-status"></span>
         </div>
-        <p class="integ-note">For the Mosquitto add-on, create a Home Assistant user for BombeCam (Settings &rarr; People &rarr; Users) and use it here.
+        <p class="integ-note">For the Mosquitto add-on, create a Home Assistant user for Osaio Local (Settings &rarr; People &rarr; Users) and use it here.
           The password is stored encrypted on this PC.</p>
       </form>
     </section>
@@ -125,7 +125,7 @@
       <div class="integ-option">
         <label class="integ-switch"><input type="checkbox" id="opt-stream-auth"> <span><strong>Stream password</strong></span></label>
         <p class="integ-note">Off: any device on your network can open the streams, like most cameras. On: other devices need a user name and
-          password, which BombeCam adds to the addresses on this page for you. It stays off until you turn it on, so Frigate or Home Assistant
+          password, which Osaio Local adds to the addresses on this page for you. It stays off until you turn it on, so Frigate or Home Assistant
           setups that already work keep working; after turning it on, copy the new addresses into them.</p>
         <p class="integ-note" id="opt-stream-status" role="status">Checking the running video server...</p>
         <p class="integ-creds" id="opt-stream-creds" hidden>User <code id="opt-stream-user"></code> &middot; Password <code id="opt-stream-pass"></code>
@@ -134,7 +134,7 @@
       <div class="integ-option">
         <label class="integ-switch"><input type="checkbox" id="opt-snapshots"> <span><strong>Snapshots for other devices</strong></span></label>
         <p class="integ-note">A still-picture address for each camera (Home Assistant's still image, notifications), served on port <span id="opt-snapshot-port">8655</span>.
-          It only serves pictures: nothing else of BombeCam is reachable from the network. Needs FFmpeg on this PC.
+          It only serves pictures: nothing else of Osaio Local is reachable from the network. Needs FFmpeg on this PC.
           Windows may ask whether <code>bombecam.exe</code> may use the network: allow it on Private networks.</p>
         <p class="integ-status" id="opt-snapshot-status"></p>
       </div>
@@ -161,7 +161,7 @@
       <ul class="integ-tips">
         <li><strong>VLC</strong>: Media &rarr; Open Network Stream, paste a camera's stream address, click Play.</li>
         <li><strong>FFmpeg</strong>: <code id="integ-ffprobe">ffprobe -rtsp_transport tcp rtsp://…</code> lists the video (H.264) and sound tracks.</li>
-        <li>BombeCam's own viewer must show the camera as <strong>LIVE</strong>: other devices get the same stream.</li>
+        <li>Osaio Local's own viewer must show the camera as <strong>LIVE</strong>: other devices get the same stream.</li>
       </ul>
     </section>
 
@@ -169,7 +169,7 @@
     <section class="info-method" id="firewall">
       <h2>If other devices can't connect</h2>
       <ul class="integ-tips">
-        <li><strong>Windows firewall.</strong> The first time BombeCam starts, Windows asks whether <code>mediamtx.exe</code> may use the network.
+        <li><strong>Windows firewall.</strong> The first time Osaio Local starts, Windows asks whether <code>mediamtx.exe</code> may use the network.
           Allow it on <strong>Private</strong> networks. Missed it? Open <em>Windows Security &rarr; Firewall &amp; network protection &rarr; Allow an app through firewall</em>,
           find <code>mediamtx</code> and tick <em>Private</em> (and <code>bombecam</code> too, for snapshots).</li>
         <li><strong>Public network.</strong> Windows blocks incoming connections on networks it treats as Public. Open <em>Settings &rarr; Network &amp; internet</em>,
@@ -180,7 +180,7 @@
       </ul>
     </section>
 
-    <p class="info-back"><a href="/">&larr; Back to BombeCam</a></p>
+    <p class="info-back"><a href="/">&larr; Back to Osaio Local</a></p>
   </main>
   <div id="toast-container" class="toast-container"></div>
   <script src="integrations.js"></script>

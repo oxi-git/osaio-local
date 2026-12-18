@@ -8,7 +8,7 @@ import (
 	"github.com/Fever-r/BombeCam/internal/winproc"
 )
 
-// hideWindow keeps helper processes from flashing (or, with BombeCam's
+// hideWindow keeps helper processes from flashing (or, with Osaio Local's
 // window-less build, opening) a console window.
 func hideWindow(cmd *exec.Cmd) {
 	winproc.Hide(cmd)

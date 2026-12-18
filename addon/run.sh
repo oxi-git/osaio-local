@@ -78,9 +78,18 @@ INSTALL_INTEGRATION="$(json_bool install_integration true)"
 # Assistant loads the component only at start-up, so a fresh install needs a
 # restart of Home Assistant itself before the entities appear.
 if [ "$INSTALL_INTEGRATION" = "1" ]; then
-    SRC=/opt/bombecam/custom_components/bombecam
-    DST=/config/custom_components/bombecam
+    SRC=/opt/bombecam/custom_components/osaio_local
+    DST=/config/custom_components/osaio_local
     MARKER=.bombecam-addon-managed
+    # Earlier add-ons shipped the integration under the name bombecam. Home
+    # Assistant keeps loading that folder, so an upgrade would leave two
+    # integrations pointing at the same gateway. Remove it only when this
+    # add-on installed it (same marker); a copy the user put there stays.
+    LEGACY=/config/custom_components/bombecam
+    if [ -f "$LEGACY/$MARKER" ]; then
+        rm -rf "$LEGACY"
+        echo "[addon] removed the old bombecam integration; Osaio Local replaces it"
+    fi
     if [ ! -d "$SRC" ]; then
         echo "[addon] integration files missing from the image; skipping install"
     elif [ -e "$DST" ] && [ ! -f "$DST/$MARKER" ]; then
@@ -90,7 +99,7 @@ if [ "$INSTALL_INTEGRATION" = "1" ]; then
         mkdir -p /config/custom_components
         cp -a "$SRC" "$DST"
         : > "$DST/$MARKER"
-        echo "[addon] BombeCam integration installed into Home Assistant's custom_components; restart Home Assistant to (re)load it"
+        echo "[addon] Osaio Local integration installed into Home Assistant's custom_components; restart Home Assistant to (re)load it"
     fi
 fi
 

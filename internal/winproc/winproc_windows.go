@@ -1,7 +1,7 @@
 //go:build windows
 
 // Package winproc starts helper programs (FFmpeg, MediaMTX, arp, route...)
-// without a console window of their own. BombeCam can run without a console
+// without a console window of their own. Osaio Local can run without a console
 // (tray mode); a console program it starts would otherwise open a new
 // console window each time.
 package winproc

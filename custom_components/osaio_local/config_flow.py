@@ -1,4 +1,4 @@
-"""Config and options flow for BombeCam."""
+"""Config and options flow for Osaio Local."""
 
 from __future__ import annotations
 
@@ -49,7 +49,7 @@ from .const import (
 
 def _title(url: str) -> str:
     """Name the entry after the gateway host."""
-    return f"BombeCam ({urlparse(url).netloc or url})"
+    return f"Osaio Local ({urlparse(url).netloc or url})"
 
 
 class BombeCamConfigFlow(ConfigFlow, domain=DOMAIN):

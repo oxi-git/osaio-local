@@ -20,7 +20,7 @@ var (
 
 const swRestore = 9
 
-// focusOpenPage brings the first browser window showing a BombeCam page to
+// focusOpenPage brings the first browser window showing an Osaio Local page to
 // the front (restoring it if minimized). It reports false when there is no
 // such window or Windows refused to switch to it.
 func focusOpenPage() bool {

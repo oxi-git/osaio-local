@@ -1,33 +1,53 @@
-# BombeCam
+<p align="center"><img src="addon/icon.png" width="96" alt=""></p>
 
-BombeCam is a local gateway for cameras that use the **Osaio app**, sold by Yoton, GNCC, Wolfang, Surfola and others (see [Supported cameras](#supported-cameras)). It connects to your cameras with an Osaio login and serves them on your own network as standard **RTSP, HLS and WebRTC** streams, with a web page for live view and camera controls. Frigate, Home Assistant, VLC and other NVRs can use the streams directly.
+# Osaio Local
 
-It can also turn on **Block cloud video** for each camera: rules on your router that limit what the camera may send to the internet, while the Osaio app keeps its controls.
+Osaio Local puts the cameras you set up in the **Osaio app** — sold as Yoton, GNCC, Wolfang, Surfola and others (see [Supported cameras](#supported-cameras)) — into Home Assistant, live, over your own network, with no Osaio account traffic carrying your video. It is a Home Assistant integration backed by a small local gateway: the gateway signs in to Osaio, streams each camera as RTSP, HLS and WebRTC, and the integration gives you the camera, pan/tilt, night vision, status light, spotlight, motion and sound detection, and push-to-talk.
 
-- Runs on Windows (a single `bombecam.exe` with a tray icon) and on Linux (native or Docker).
-- Video comes straight from the camera over your network; nothing is re-encoded.
-- Camera controls: pan/tilt, night vision, status light, spotlight, motion and sound detection, and push-to-talk.
-- Ready-to-paste settings for Frigate and Home Assistant, plus optional Home Assistant MQTT discovery for the controls.
-- Your Osaio login is stored encrypted on your computer. There is no BombeCam account or server.
+## Installation
 
-BombeCam is an independent project. It is not affiliated with, endorsed by or supported by OSAIO, Yoton, GNCC, Wolfang or Surfola.
+**Home Assistant add-on (recommended).** The add-on runs the gateway next to Home Assistant and installs the integration itself: add the repository, install the add-on, restart Home Assistant once, then **Add integration → Osaio Local**.
+
+[![Open your Home Assistant instance and add the Osaio Local add-on repository.](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Foxi-git%2Fosaio-local)
+
+[![Add Integration to your Home Assistant instance.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=osaio_local)
+
+The first button adds this repository to the add-on store, where you install **Osaio Local**; the second opens the integration's setup form once the add-on is running. Both need [My Home Assistant](https://www.home-assistant.io/integrations/my/) set up, and the buttons must be clicked where you can see your Home Assistant: on a phone, open the page on a computer or in Home Assistant's own browser first.
+
+**HACS (Marketplace).** If you already run the gateway elsewhere (Windows, Docker, a Linux PC), add `https://github.com/oxi-git/osaio-local` as a custom repository in HACS with the category **Integration**, or add it as a custom repository in the Marketplace, then install **Osaio Local**.
+
+**By hand.** Copy `custom_components/osaio_local` into Home Assistant's `config/custom_components`, restart Home Assistant, then add the integration and give it the gateway's address and administrator password.
+
+Whichever way you install it, the integration becomes the camera in Home Assistant: it creates one device per camera with the camera entity, buttons, switches and sensors described in [Home Assistant](#home-assistant), and does not run alongside an Osaio login that is already watching the same camera (see step 3 of the Quick start).
+
+Osaio Local is an independent project. It is not affiliated with, endorsed by or supported by OSAIO, Yoton, GNCC, Wolfang or Surfola.
+
+## What is included
+
+- **In Home Assistant:** one device per camera with live video, sound, pan/tilt, night vision, status light, spotlight, motion and sound detection, and push-to-talk.
+- **Streams:** RTSP, HLS and WebRTC on your own network, ready for Frigate, VLC and other NVRs; video comes straight from the camera and nothing is re-encoded.
+- **Runs on Windows** (a single tray program) and on **Linux** (native, Docker, or the add-on that also carries the integration).
+- Your Osaio login is stored encrypted on your computer. There is no Osaio Local account or server.
+
+The optional extra, **Block cloud video**, adds router rules that limit what a camera may send to the internet while the Osaio app keeps its controls; see [Block cloud video](#block-cloud-video).
 
 ## Download
 
-Ready-to-run downloads are on the [Releases page](https://github.com/Fever-r/BombeCam/releases/latest):
+The gateway on its own, for Windows, Linux and Docker, is on the [Releases page](https://github.com/Fever-r/osaio-local/releases/latest):
 
 | Download | For |
 |---|---|
-| `BombeCam-<version>-windows-amd64.zip` | Windows 10/11, 64-bit. Extract it and run `bombecam.exe`. |
-| `BombeCam-<version>-linux-amd64.tar.gz` | Linux PCs and servers (x86-64) |
-| `BombeCam-<version>-linux-arm64.tar.gz` | 64-bit ARM Linux, such as a Raspberry Pi 3, 4 or 5 with a 64-bit OS |
-| `BombeCam-<version>-linux-armv6.tar.gz` | 32-bit Raspberry Pi OS |
+| `OsaioLocal-<version>-windows-amd64.zip` | Windows 10/11, 64-bit. Extract it and run `bombecam.exe`. |
+| `OsaioLocal-<version>-linux-amd64.tar.gz` | Linux PCs and servers (x86-64) |
+| `OsaioLocal-<version>-linux-arm64.tar.gz` | 64-bit ARM Linux, such as a Raspberry Pi 3, 4 or 5 with a 64-bit OS |
+| `OsaioLocal-<version>-linux-armv6.tar.gz` | 32-bit Raspberry Pi OS |
 | `SHA256SUMS.txt` | The SHA-256 checksum of each download |
 
-The **Source code** archives that GitHub adds to every release are for [building BombeCam yourself](#building-from-source).
+The **Source code** archives that GitHub adds to every release are for [building Osaio Local yourself](#building-from-source).
 
 ## Contents
 
+- [Installation](#installation)
 - [Download](#download)
 - [Requirements](#requirements)
 - [Supported cameras](#supported-cameras)
@@ -38,7 +58,7 @@ The **Source code** archives that GitHub adds to every release are for [building
 - [Using the streams (Frigate, Home Assistant, VLC)](#using-the-streams-frigate-home-assistant-vlc)
 - [Home Assistant](#home-assistant)
 - [Pan and tilt from Home Assistant over HTTP](#pan-and-tilt-from-home-assistant-over-http)
-- [How BombeCam works](#how-bombecam-works)
+- [How Osaio Local works](#how-osaio-local-works)
 - [Block cloud video](#block-cloud-video)
 - [Security and privacy](#security-and-privacy)
 - [Troubleshooting](#troubleshooting)
@@ -50,18 +70,18 @@ The **Source code** archives that GitHub adds to every release are for [building
 ## Requirements
 
 - **Cameras:** cameras set up in the Osaio app, such as the Yoton WS03. See [Supported cameras](#supported-cameras).
-- **A second Osaio login for BombeCam** (see Quick start, step 2).
+- **A second Osaio login for Osaio Local** (see Quick start, step 2).
 - **Windows 10/11 (64-bit)**, or **Linux** (amd64, arm64 or armv6/armv7), on the same network as the cameras.
 - **FFmpeg (optional):** adds camera sound to the browser's WebRTC view, powers push-to-talk and snapshots. Video works without it. On Windows: `winget install Gyan.FFmpeg`.
 - **For Block cloud video (optional):** a GL.iNet router on firmware 4.x or OpenWrt 21.02 or newer that your cameras connect to, or a Linux machine that routes the cameras' traffic. The allowlist uses the Osaio servers of your account's region (US or EU); see [Block cloud video](#block-cloud-video).
 
 ## Supported cameras
 
-BombeCam supports the **Osaio camera protocol**, used by cameras sold under **Yoton, GNCC, Wolfang and Surfola**. Check the app named in your camera's manual and the model code shown on BombeCam's **Cameras** tab: the brand name alone does not establish compatibility. Cameras using another app and Osaio smart plugs are outside the current scope.
+Osaio Local supports the **Osaio camera protocol**, used by cameras sold under **Yoton, GNCC, Wolfang and Surfola**. Check the app named in your camera's manual and the model code shown on Osaio Local's **Cameras** tab: the brand name alone does not establish compatibility. Cameras using another app and Osaio smart plugs are outside the current scope.
 
-BombeCam was developed and tested with the **Yoton WS03**. The table lists the model families currently recognized by its control mapping. **Other models and rebrands are unverified with BombeCam**; appearing in Osaio or in this table does not guarantee working video, audio or controls on every firmware version. Osaio's [camera guides](https://osaioteam.zendesk.com/hc/en-us/sections/13953109233295-Security-Cameras) describe the hardware; they are not BombeCam compatibility tests. Reports are welcome (see the end of this section).
+Osaio Local was developed and tested with the **Yoton WS03**. The table lists the model families currently recognized by its control mapping. **Other models and rebrands are unverified with Osaio Local**; appearing in Osaio or in this table does not guarantee working video, audio or controls on every firmware version. Osaio's [camera guides](https://osaioteam.zendesk.com/hc/en-us/sections/13953109233295-Security-Cameras) describe the hardware; they are not Osaio Local compatibility tests. Reports are welcome (see the end of this section).
 
-BombeCam offers live video and sound, talk, night vision, the status light, and motion and sound detection. Availability depends on the camera's hardware, firmware and media formats. Pan/tilt and spotlight buttons in the viewer and Home Assistant (MQTT) are selected from the model code Osaio reports; the **Yes/No** entries below describe that mapping, rather than a fresh hardware readback.
+Osaio Local offers live video and sound, talk, night vision, the status light, and motion and sound detection. Availability depends on the camera's hardware, firmware and media formats. Pan/tilt and spotlight buttons in the viewer and Home Assistant (MQTT) are selected from the model code Osaio reports; the **Yes/No** entries below describe that mapping, rather than a fresh hardware readback.
 
 | Model code | Sold as | Kind | Pan/tilt | Spotlight |
 |---|---|---|---|---|
@@ -83,26 +103,26 @@ Model codes are matched loosely, so a code with extra letters or a hardware revi
 **Good to know**
 
 - **Plug-in cameras suit 24/7 streaming best.** Battery and solar cameras (WS04 Pro, GW30, GW40, GW1) may sleep between events. Live view may take longer to start, and keeping a stream open can increase battery use. Osaio documents the [mains-powered WS04](https://osaioteam.zendesk.com/hc/en-us/articles/58875323017113-Getting-Started-with-Your-WS04-Outdoor-Camera-Wired) and [battery/solar WS04 Pro](https://osaioteam.zendesk.com/hc/en-us/articles/56623701455385-Getting-Started-with-Your-WS04-Pro-Low-Power-Outdoor-Camera) separately.
-- **4G cameras** such as GW40 are recognized in the control mapping but remain unverified. They are outside the supported local Wi-Fi streaming and [Block cloud video](#block-cloud-video) setup. Their presence in an Osaio account does not establish that BombeCam can stream them through a relay.
+- **4G cameras** such as GW40 are recognized in the control mapping but remain unverified. They are outside the supported local Wi-Fi streaming and [Block cloud video](#block-cloud-video) setup. Their presence in an Osaio account does not establish that Osaio Local can stream them through a relay.
 - **Other apps, other products.** Only cameras that use the Osaio app work. The same brands also sell action cameras and other products that use different apps; those don't.
 - **A model that isn't listed** may work if it uses the same Osaio protocol. It gets pan/tilt buttons and no spotlight by default; those buttons do not prove the camera has a motor or that streaming works.
-- **Pan/tilt from an automation without the integration (optional).** An automation can send `POST /api/v1/cameras/{id}/ptz` to the gateway with an API token, instead of pressing the integration's buttons. Start BombeCam so other devices can reach it (`-http 0.0.0.0:8654`), mint the token once, and use it in a `rest_command`; see [Pan and tilt from Home Assistant over HTTP](#pan-and-tilt-from-home-assistant-over-http).
+- **Pan/tilt from an automation without the integration (optional).** An automation can send `POST /api/v1/cameras/{id}/ptz` to the gateway with an API token, instead of pressing the integration's buttons. Start Osaio Local so other devices can reach it (`-http 0.0.0.0:8654`), mint the token once, and use it in a `rest_command`; see [Pan and tilt from Home Assistant over HTTP](#pan-and-tilt-from-home-assistant-over-http).
 
-If your model is missing or shows the wrong controls, or you've tried one of the models above, open an issue with its brand, model code from the **Cameras** tab, firmware version, BombeCam version, and which features you verified (video, sound, audible talkback, controls). Include relevant `gateway.log` lines after removing camera names, device IDs, email addresses, passwords and tokens.
+If your model is missing or shows the wrong controls, or you've tried one of the models above, open an issue with its brand, model code from the **Cameras** tab, firmware version, Osaio Local version, and which features you verified (video, sound, audible talkback, controls). Include relevant `gateway.log` lines after removing camera names, device IDs, email addresses, passwords and tokens.
 
 ## Quick start (Windows)
 
-1. **Download and extract** `BombeCam-<version>-windows-amd64.zip` from the [Releases page](https://github.com/Fever-r/BombeCam/releases/latest) into a folder of your choice, and **run `bombecam.exe`**. Windows may show "Windows protected your PC" for a newly downloaded program: choose **More info → Run anyway**. Your browser opens `http://127.0.0.1:8654`. BombeCam runs as an icon by the clock: click it to open the page again; right-click it for Start with Windows, the log folder and Shut down. (`bombecam-gateway.exe` is the same program with a console window.)
-2. **Create the administrator.** On first start the page asks for a name and password for BombeCam's own sign-in (it has nothing to do with Osaio). Phones, tablets and other computers always need it; tick **Also ask for this sign-in on this PC** if other people use this computer. Your browser or password manager can remember it. Two-step sign-in with an authenticator app can be turned on later under **Settings → Sign-in settings**. You can add a password hint; it is shown under **Forgot the password?** on this PC only. The password changes only under **Settings → Sign-in settings**; **Delete all stored information** keeps it. There is no password reset: if nothing else works, **Forgot the password?** on this PC offers **Shut down and delete saved data**, which starts BombeCam over from scratch. Other devices can't do that.
-3. **Give BombeCam its own Osaio login.** In the Osaio app, create a second login (for example `yourname+cams@example.com`; many email providers deliver `+tag` addresses to the same inbox), then share your cameras with it from your usual login (camera → Settings → Share).
-   A camera streams live video to one viewer per Osaio login at a time. If the Osaio app and BombeCam used the same login, opening live view in the app would stop BombeCam's video until the app closed it. With separate logins, both work at once, your main password stays on your phone, and un-sharing a camera cuts BombeCam off.
-4. **Add the login** on the page with that second login and your account's country, tick your cameras and click **Add to BombeCam**.
+1. **Download and extract** `OsaioLocal-<version>-windows-amd64.zip` from the [Releases page](https://github.com/Fever-r/osaio-local/releases/latest) into a folder of your choice, and **run `bombecam.exe`**. Windows may show "Windows protected your PC" for a newly downloaded program: choose **More info → Run anyway**. Your browser opens `http://127.0.0.1:8654`. Osaio Local runs as an icon by the clock: click it to open the page again; right-click it for Start with Windows, the log folder and Shut down. (`bombecam-gateway.exe` is the same program with a console window.)
+2. **Create the administrator.** On first start the page asks for a name and password for Osaio Local's own sign-in (it has nothing to do with Osaio). Phones, tablets and other computers always need it; tick **Also ask for this sign-in on this PC** if other people use this computer. Your browser or password manager can remember it. Two-step sign-in with an authenticator app can be turned on later under **Settings → Sign-in settings**. You can add a password hint; it is shown under **Forgot the password?** on this PC only. The password changes only under **Settings → Sign-in settings**; **Delete all stored information** keeps it. There is no password reset: if nothing else works, **Forgot the password?** on this PC offers **Shut down and delete saved data**, which starts Osaio Local over from scratch. Other devices can't do that.
+3. **Give Osaio Local its own Osaio login.** In the Osaio app, create a second login (for example `yourname+cams@example.com`; many email providers deliver `+tag` addresses to the same inbox), then share your cameras with it from your usual login (camera → Settings → Share).
+   A camera streams live video to one viewer per Osaio login at a time. If the Osaio app and Osaio Local used the same login, opening live view in the app would stop Osaio Local's video until the app closed it. With separate logins, both work at once, your main password stays on your phone, and un-sharing a camera cuts Osaio Local off.
+4. **Add the login** on the page with that second login and your account's country, tick your cameras and click **Add to Osaio Local**.
 5. Use **+ Add cameras** later to add more, from the same login or another one; cameras from several logins appear together.
    - The **Cameras** tab lists every camera, with a search box for long lists. It shows which are streaming, renames their stream addresses, opens one in the viewer, and removes cameras.
-   - The **Osaio logins** tab lists the logins BombeCam keeps (encrypted, on this computer only, used only to find and reach cameras). Add another login to bring in its cameras, **Update password** after changing it in the Osaio app (it is checked with Osaio before it is saved), or **Remove** a login together with the cameras added through it.
-   - **Settings** holds the sign-in settings (password, sign-in on this PC, two-step sign-in, sign out), the server key and app ID, stops and starts all cameras, turns **Start with Windows** on or off, and shuts BombeCam down. **Delete all stored information** removes every stored Osaio login, camera and setting from the computer; your administrator sign-in stays.
+   - The **Osaio logins** tab lists the logins Osaio Local keeps (encrypted, on this computer only, used only to find and reach cameras). Add another login to bring in its cameras, **Update password** after changing it in the Osaio app (it is checked with Osaio before it is saved), or **Remove** a login together with the cameras added through it.
+   - **Settings** holds the sign-in settings (password, sign-in on this PC, two-step sign-in, sign out), the server key and app ID, stops and starts all cameras, turns **Start with Windows** on or off, and shuts Osaio Local down. **Delete all stored information** removes every stored Osaio login, camera and setting from the computer; your administrator sign-in stays.
 
-On first launch BombeCam downloads its video server, [MediaMTX](https://github.com/bluenviron/mediamtx) 1.9.3 (about 20 MB), from its official GitHub release into `%LOCALAPPDATA%\bombecam\bin`, and checks the archive against a SHA-256 checksum built into BombeCam. To avoid the download, put `mediamtx.exe` next to `bombecam.exe` or on your PATH.
+On first launch Osaio Local downloads its video server, [MediaMTX](https://github.com/bluenviron/mediamtx) 1.9.3 (about 20 MB), from its official GitHub release into `%LOCALAPPDATA%\bombecam\bin`, and checks the archive against a SHA-256 checksum built into Osaio Local. To avoid the download, put `mediamtx.exe` next to `bombecam.exe` or on your PATH.
 
 Windows may ask whether `mediamtx.exe` may use the network. Allow it on **Private** networks so NVRs and VLC on your LAN can read the streams.
 
@@ -116,9 +136,9 @@ cp .env.example .env
 docker compose up -d
 ```
 
-This runs BombeCam's published image, `ghcr.io/fever-r/bombecam-gateway`, for amd64, arm64 and 32-bit ARM. It holds the same program as the Linux download, with the Osaio server key and app ID built in, so there is nothing to set up. Open `http://127.0.0.1:8654` on the Docker host and sign in, or set `OSAIO_EMAIL`, `OSAIO_PASSWORD`, `OSAIO_COUNTRY` and `OSAIO_ENROLLED` in `.env`. To reach the web page from other devices, set `GATEWAY_HTTP_BIND=0.0.0.0` (see [Security and privacy](#security-and-privacy)). In Docker, MediaMTX runs from `deploy/mediamtx.yml`, so ports and the stream password are set in that file.
+This runs Osaio Local's published image, `ghcr.io/fever-r/osaio-local-gateway`, for amd64, arm64 and 32-bit ARM. It holds the same program as the Linux download, with the Osaio server key and app ID built in, so there is nothing to set up. Open `http://127.0.0.1:8654` on the Docker host and sign in, or set `OSAIO_EMAIL`, `OSAIO_PASSWORD`, `OSAIO_COUNTRY` and `OSAIO_ENROLLED` in `.env`. To reach the web page from other devices, set `GATEWAY_HTTP_BIND=0.0.0.0` (see [Security and privacy](#security-and-privacy)). In Docker, MediaMTX runs from `deploy/mediamtx.yml`, so ports and the stream password are set in that file.
 
-To update: `docker compose pull && docker compose up -d`. The compose file follows the newest 1.x release; to stay on one release, set `BOMBECAM_GATEWAY_IMAGE=ghcr.io/fever-r/bombecam-gateway:1.0.0` in `.env`.
+To update: `docker compose pull && docker compose up -d`. The compose file follows the newest 1.x release; to stay on one release, set `BOMBECAM_GATEWAY_IMAGE=ghcr.io/fever-r/osaio-local-gateway:1.0.0` in `.env`.
 
 To run your own build instead, build the image at the top of the source folder and point `.env` at it:
 
@@ -128,11 +148,11 @@ docker build -f deploy/Dockerfile.gateway -t bombecam-gateway:local .
 
 and set `BOMBECAM_GATEWAY_IMAGE=bombecam-gateway:local`. That image includes the Osaio server key and app ID only if the source folder has `osaio-setup.txt` (see [Building from source](#building-from-source)); without one of them, its web page asks for it at first start, or you can set it in `.env` (see [Server key and app ID](#server-key-and-app-id)).
 
-**Native Linux:** download the archive for your machine from the [Releases page](https://github.com/Fever-r/BombeCam/releases/latest), then:
+**Native Linux:** download the archive for your machine from the [Releases page](https://github.com/Fever-r/osaio-local/releases/latest), then:
 
 ```
-tar -xzf BombeCam-<version>-linux-amd64.tar.gz
-cd BombeCam-<version>-linux-amd64
+tar -xzf OsaioLocal-<version>-linux-amd64.tar.gz
+cd OsaioLocal-<version>-linux-amd64
 ./bombecam-gateway -headless
 ```
 
@@ -142,13 +162,13 @@ Open `http://127.0.0.1:8654` on that machine (or start it with `-http 0.0.0.0:86
 
 ## Server key and app ID
 
-Osaio's cloud only answers requests that carry the app ID of its app and are signed with the app's server key, so BombeCam needs both. The two work the same way. The downloads on the Releases page and the published Docker image come with the latest server key and app ID known when the version was released, so there is nothing to set up. **Settings → Server key** and **Settings → App ID** say which ones are in use; the page never shows the key or the app ID itself.
+Osaio's cloud only answers requests that carry the app ID of its app and are signed with the app's server key, so Osaio Local needs both. The two work the same way. The downloads on the Releases page and the published Docker image come with the latest server key and app ID known when the version was released, so there is nothing to set up. **Settings → Server key** and **Settings → App ID** say which ones are in use; the page never shows the key or the app ID itself.
 
 Neither is in the source code: a build from source, including a Docker image you build yourself, has them only when they were set up for the build (see [Building from source](#building-from-source)); without one of them, the sign-in page asks for it at first start.
 
 ### If Osaio changes the server key or app ID
 
-Sign-in and new live sessions start failing, usually right after an Osaio app update. Paste the new key under **Settings → Server key** and press **Save key**, or the new app ID under **Settings → App ID** and press **Save app ID**: it takes effect at once, no restart and no new BombeCam version needed, and logins that failed sign in again by themselves. A later BombeCam release ships the new values too; if you saved one by hand, **Use built-in key** or **Use built-in app ID** goes back to the shipped one.
+Sign-in and new live sessions start failing, usually right after an Osaio app update. Paste the new key under **Settings → Server key** and press **Save key**, or the new app ID under **Settings → App ID** and press **Save app ID**: it takes effect at once, no restart and no new Osaio Local version needed, and logins that failed sign in again by themselves. A later Osaio Local release ships the new values too; if you saved one by hand, **Use built-in key** or **Use built-in app ID** goes back to the shipped one.
 
 The key can also be pinned with `-server-key-file <path>`, `BOMBECAM_SERVER_KEY` or `BOMBECAM_SERVER_KEY_FILE`, and the app ID with `-app-id-file <path>`, `BOMBECAM_APP_ID` or `BOMBECAM_APP_ID_FILE`. These override the page, which then can't change that value. Details, order of sources and file format: [docs/technical/CONFIGURATION.md](docs/technical/CONFIGURATION.md); symptoms and checks: [docs/technical/TROUBLESHOOTING.md](docs/technical/TROUBLESHOOTING.md).
 
@@ -158,15 +178,15 @@ The key can also be pinned with `-server-key-file <path>`, `BOMBECAM_SERVER_KEY`
 - **Streams & ports:** each camera's RTSP and HLS address with copy buttons, the ports other devices connect to, and settings for Frigate and Home Assistant.
 - **Firewall:** Block cloud video, with a switch per camera and **Block all cameras**. The header badge shows how many cameras are blocked.
 
-### Does BombeCam need to keep running?
+### Does Osaio Local need to keep running?
 
-| | While BombeCam runs | After it is closed |
+| | While Osaio Local runs | After it is closed |
 |---|---|---|
-| RTSP / HLS / WebRTC streams and snapshots | Served from this computer | Stop. Frigate, Home Assistant and VLC reconnect when BombeCam starts again; the addresses stay the same. |
-| Controls from BombeCam and Home Assistant (MQTT) | Work | Stop. The Osaio app keeps working as usual. |
-| Block cloud video | Changes apply at once | Keeps working. The rules live on the router, which reloads them at boot. BombeCam is only needed to change them. |
+| RTSP / HLS / WebRTC streams and snapshots | Served from this computer | Stop. Frigate, Home Assistant and VLC reconnect when Osaio Local starts again; the addresses stay the same. |
+| Controls from Osaio Local and Home Assistant (MQTT) | Work | Stop. The Osaio app keeps working as usual. |
+| Block cloud video | Changes apply at once | Keeps working. The rules live on the router, which reloads them at boot. Osaio Local is only needed to change them. |
 
-If an NVR records from BombeCam, turn on **Start with Windows** under **Settings** so the streams come back after a restart. It needs no administrator rights.
+If an NVR records from Osaio Local, turn on **Start with Windows** under **Settings** so the streams come back after a restart. It needs no administrator rights.
 
 ## Using the streams (Frigate, Home Assistant, VLC)
 
@@ -179,28 +199,30 @@ The **Streams & ports** tab lists each camera's addresses. **Full Frigate / Home
 - **Stream password (optional).** When on, other devices need the user name `bombecam` and a generated password; the addresses on the page include them. This computer never needs it.
 - **Snapshots (optional).** A JPEG of the current picture on port 8655, for example for Home Assistant's still image. Needs FFmpeg.
 - **Ports:** RTSP 8554, HLS 8888, WebRTC 8889 (TCP) and 8189 (UDP), snapshots 8655. They can be changed on the page.
-- **Which address?** BombeCam uses the network adapter that has the internet connection. With several adapters (Wi-Fi and Ethernet, a VPN, Docker), pick one on the page.
+- **Which address?** Osaio Local uses the network adapter that has the internet connection. With several adapters (Wi-Fi and Ethernet, a VPN, Docker), pick one on the page.
 - **Another device can't connect?** Allow `mediamtx.exe` (streams) and `bombecam.exe` (snapshots) through Windows Firewall on **Private** networks. If Windows treats your home network as **Public**, the page warns you; change it under **Settings → Network & internet → (your connection) → Network profile type → Private**.
 - **Quick check:** in VLC use **Media → Open Network Stream** with the RTSP address, or run `ffprobe -rtsp_transport tcp rtsp://...`.
 
 ## Home Assistant
 
-The repository ships a Home Assistant integration in `custom_components/bombecam`, and the add-on installs it for you.
+The repository ships a Home Assistant integration in `custom_components/osaio_local`, and the add-on installs it for you.
 
-**With the add-on (recommended).** Install the BombeCam add-on in Home Assistant and start it. On every start the add-on copies the integration shipped in its image into `/config/custom_components/bombecam`, unless you placed a copy there yourself (then it is left alone and the log says so). Restart Home Assistant once, then **Settings → Devices & services → Add integration → BombeCam**. Enter the add-on's address (`http://<home-assistant-ip>:8654`) and your BombeCam admin credentials; the integration mints its own API token, no manual token step. Each camera becomes a device with a camera entity (RTSP), motion/sound sensors, night vision, status light, spotlight, pan/tilt buttons and a stream-online binary sensor. The add-on option `install_integration: false` turns the copy step off.
+**With the add-on (recommended).** Install the Osaio Local add-on in Home Assistant and start it. On every start the add-on copies the integration shipped in its image into `/config/custom_components/osaio_local`, unless you placed a copy there yourself (then it is left alone and the log says so). Restart Home Assistant once, then **Settings → Devices & services → Add integration → Osaio Local**. Enter the add-on's address (`http://<home-assistant-ip>:8654`) and your Osaio Local admin credentials; the integration mints its own API token, no manual token step. Each camera becomes a device with a camera entity (RTSP), motion/sound sensors, night vision, status light, spotlight, pan/tilt buttons and a stream-online binary sensor. The add-on option `install_integration: false` turns the copy step off.
 
-**Without the add-on.** Add this repository as a custom repository in HACS, or copy `custom_components/bombecam` into `/config/custom_components/` yourself, restart Home Assistant and add the integration as above; point it at wherever the BombeCam gateway listens.
+**Without the add-on.** Add this repository as a custom repository in HACS (category **Integration**), or copy `custom_components/osaio_local` into `/config/custom_components/` yourself, restart Home Assistant and add the integration as above; point it at wherever the Osaio Local gateway listens.
+
+If you are upgrading from the earlier BombeCam integration: delete its `custom_components/bombecam` folder and its entry under **Settings → Devices & services** before adding this one. The add-on does the folder part itself when it installed that copy.
 
 The integration↔gateway contract and entity list are in [docs/technical/HA_INTEGRATION.md](docs/technical/HA_INTEGRATION.md); a ready-made dashboard card is in [docs/examples/webcam-card.yaml](docs/examples/webcam-card.yaml).
 
 ## Pan and tilt from Home Assistant over HTTP
 
-The **BombeCam** integration above is the normal way to move a camera from Home Assistant: install it, and each camera gets pan, tilt and stop buttons. An automation is the other way: it can call the gateway's `POST /api/v1/cameras/{id}/ptz` directly. Or you can drop the integration and send the same request yourself with a `rest_command`. The rest of this section is for the second case; nothing in it is needed when the integration is installed.
+The **Osaio Local** integration above is the normal way to move a camera from Home Assistant: install it, and each camera gets pan, tilt and stop buttons. An automation is the other way: it can call the gateway's `POST /api/v1/cameras/{id}/ptz` directly. Or you can drop the integration and send the same request yourself with a `rest_command`. The rest of this section is for the second case; nothing in it is needed when the integration is installed.
 
 The Host, Origin and sign-in guards apply to this route like every other API route, so a LAN client authenticates with an API token: a bearer token also needs no CSRF header. Nothing else is opened by this recipe.
 
-1. Make the API reachable from the LAN: start BombeCam with `-http 0.0.0.0:8654` (the default `127.0.0.1:8654` accepts this computer only). On the add-on the bind address is already `0.0.0.0` (**Page and API bind address**), so there is nothing to change there. If you address the gateway by a name, for example `bombecam.lan`, name it in `BOMBECAM_ALLOWED_HOSTS`, or in the add-on's **Extra hostnames** option. IP addresses always pass the Host guard, so the usual `http://192.168.1.20:8654` needs no extra setting.
-2. Mint an API token once, with the **BombeCam administrator** name and password (an Osaio password does not work here). The integration does this for you on install, and a new token for a `rest_command` can be minted from the BombeCam computer:
+1. Make the API reachable from the LAN: start Osaio Local with `-http 0.0.0.0:8654` (the default `127.0.0.1:8654` accepts this computer only). On the add-on the bind address is already `0.0.0.0` (**Page and API bind address**), so there is nothing to change there. If you address the gateway by a name, for example `bombecam.lan`, name it in `BOMBECAM_ALLOWED_HOSTS`, or in the add-on's **Extra hostnames** option. IP addresses always pass the Host guard, so the usual `http://192.168.1.20:8654` needs no extra setting.
+2. Mint an API token once, with the **Osaio Local administrator** name and password (an Osaio password does not work here). The integration does this for you on install, and a new token for a `rest_command` can be minted from the Osaio Local computer:
 
    ```bash
    curl -sS -u 'admin:YOUR_BOMBECAM_PASSWORD' -X POST http://127.0.0.1:8654/api/v1/operator/token
@@ -213,7 +235,7 @@ The Host, Origin and sign-in guards apply to this route like every other API rou
    ```bash
    curl -sS -H 'Authorization: Bearer bc_tok_...' http://127.0.0.1:8654/api/v1/inventory/discover
    ```
-4. Add the command and a script to Home Assistant. Replace `192.168.1.20` with the BombeCam computer's LAN address and `OSAIO_CAMERA_ID` with the id from step 3; keep the rest as is.
+4. Add the command and a script to Home Assistant. Replace `192.168.1.20` with the Osaio Local computer's LAN address and `OSAIO_CAMERA_ID` with the id from step 3; keep the rest as is.
 
    ```yaml
    # configuration.yaml
@@ -268,31 +290,31 @@ The Host, Origin and sign-in guards apply to this route like every other API rou
              duration_ms: 400
    ```
 
-**Transport.** This API is plain HTTP with no TLS: the administrator password used to mint the token, and the token in every later call, travel in clear text over your network. Keep port 8654 on your own LAN or behind a VPN, never forward it from the internet, and mint the token on the BombeCam computer as shown. A token stays valid until it is removed from `api_tokens.json`, so anyone who can read that traffic can replay it.
+**Transport.** This API is plain HTTP with no TLS: the administrator password used to mint the token, and the token in every later call, travel in clear text over your network. Keep port 8654 on your own LAN or behind a VPN, never forward it from the internet, and mint the token on the Osaio Local computer as shown. A token stays valid until it is removed from `api_tokens.json`, so anyone who can read that traffic can replay it.
 
 `direction` accepts `left`, `right`, `up`, `down`, `stop` (or `1`–`4`, `0`); when omitted, `duration_ms` defaults to 400 ms. The gateway sends the stop command itself when the time is up. The local MQTT control transport accepts at most 2000 ms per pulse, so use short pulses and repeat them for a longer pan; on a local-control setup a longer value fails with HTTP 503. A successful call returns `{"ok": true, "camera": "...", "uuid": "...", "direction": 1, "direction_name": "left", "duration_ms": 400, "transport": "..."}`. Without a token the route answers `401`; an unknown camera `404`; an unreachable control transport `503`.
 
 The transport in that reply is the camera's stream transport, not the control path. While the camera is not streaming it reads `Stopped`, `unknown` or empty.
 
-## How BombeCam works
+## How Osaio Local works
 
 | | Path |
 |---|---|
-| Sign-in, camera list, starting each live session | Osaio's servers introduce BombeCam to the camera (WebRTC signaling). |
-| Video and sound from the camera | Directly from the camera to BombeCam over your network (WebRTC). If the camera can only be reached through Osaio's relay, the viewer says so. |
-| RTSP / HLS / WebRTC streams for NVRs and players | Served by MediaMTX on your computer. BombeCam publishes each camera to it without re-encoding. |
-| Your talk audio | Directly from BombeCam to the camera over the same connection (FFmpeg encodes it). |
+| Sign-in, camera list, starting each live session | Osaio's servers introduce Osaio Local to the camera (WebRTC signaling). |
+| Video and sound from the camera | Directly from the camera to Osaio Local over your network (WebRTC). If the camera can only be reached through Osaio's relay, the viewer says so. |
+| RTSP / HLS / WebRTC streams for NVRs and players | Served by MediaMTX on your computer. Osaio Local publishes each camera to it without re-encoding. |
+| Your talk audio | Directly from Osaio Local to the camera over the same connection (FFmpeg encodes it). |
 | Controls: pan/tilt, night vision, status light, detection, starting and stopping talk | Sent through Osaio's servers, the same commands the Osaio app sends. The camera accepts control commands only from Osaio. |
 
-BombeCam never modifies camera firmware.
+Osaio Local never modifies camera firmware.
 
-**What BombeCam contacts on the internet:** Osaio's servers (sign-in, camera list, stream setup and controls, using your Osaio login) and, only if MediaMTX isn't installed, GitHub to download MediaMTX once. Nothing else.
+**What Osaio Local contacts on the internet:** Osaio's servers (sign-in, camera list, stream setup and controls, using your Osaio login) and, only if MediaMTX isn't installed, GitHub to download MediaMTX once. Nothing else.
 
 ## Block cloud video
 
 The **Firewall** tab has **Block all cameras** and a switch per camera.
 
-- **On:** the Osaio app can still control the camera (light, pan/tilt, night vision), and BombeCam's local streams keep working. Other internet traffic from the camera is dropped.
+- **On:** the Osaio app can still control the camera (light, pan/tilt, night vision), and Osaio Local's local streams keep working. Other internet traffic from the camera is dropped.
 - **Off:** the camera works normally. Turn a camera off for a while to let it update its firmware.
 
 > Camera internet access is limited by destination and rate; encrypted traffic may still carry image data.
@@ -303,7 +325,7 @@ Osaio can still see that the camera is online, your internet (IP) address, and w
 
 | Traffic from a blocked camera to | Result |
 |---|---|
-| Your own network (10.x, 172.16–31.x, 192.168.x), such as the BombeCam computer | Untouched |
+| Your own network (10.x, 172.16–31.x, 192.168.x), such as the Osaio Local computer | Untouched |
 | Osaio control (US: `mqtts02-us.osaio.net`; EU: `mqtts-eu.osaio.net`, `mqtts01-eu.osaio.net`; TCP 8883) | Allowed, capped |
 | Osaio stream setup (US: `wss-us.osaio.net`; EU: `wss-eu.osaio.net`; TCP 443) | Allowed, capped (can be blocked too) |
 | DNS (53) and time sync (UDP 123), IPv4 | Allowed, capped |
@@ -315,19 +337,19 @@ When blocking turns on, the router also clears that camera's open connections, s
 
 **Same network:** a phone or tablet on the same network as a blocked camera may still show its live view in the Osaio app. That video travels directly over your own network, not the internet, so the camera is still blocked from sending video out. Away from your network, the app's live view has to come through Osaio's relay servers, which a blocked camera can't reach.
 
-**Region:** the allowlist uses the control and stream-setup servers of one Osaio region. Choose **US** or **EU** under **Firewall → Osaio region**; it defaults to US. A camera enrolled in a different region would lose its app controls while blocked, and BombeCam could not start new local streams, so set the region your Osaio account belongs to before blocking. Changing it reapplies the rules.
+**Region:** the allowlist uses the control and stream-setup servers of one Osaio region. Choose **US** or **EU** under **Firewall → Osaio region**; it defaults to US. A camera enrolled in a different region would lose its app controls while blocked, and Osaio Local could not start new local streams, so set the region your Osaio account belongs to before blocking. Changing it reapplies the rules.
 
-**Connecting the router.** **Connect router** asks for the router's address and admin password once. BombeCam connects over SSH, installs its router script and adds its own SSH key, restricted on the router to the script's commands (apply the camera list, status, connections, version, uninstall): it can't open a shell or forward connections. The password is used for that one connection and is never saved. The router's SSH host key is remembered on first use, and BombeCam refuses to connect if it changes. **Disconnect** removes everything BombeCam put on the router.
+**Connecting the router.** **Connect router** asks for the router's address and admin password once. Osaio Local connects over SSH, installs its router script and adds its own SSH key, restricted on the router to the script's commands (apply the camera list, status, connections, version, uninstall): it can't open a shell or forward connections. The password is used for that one connection and is never saved. The router's SSH host key is remembered on first use, and Osaio Local refuses to connect if it changes. **Disconnect** removes everything Osaio Local put on the router.
 
-Details, manual setup without BombeCam, and how to check that blocking works: [docs/block-cloud-video.md](docs/block-cloud-video.md). Without such a router, **Other ways to block camera traffic** (a page linked from the Firewall tab) compares the alternatives.
+Details, manual setup without Osaio Local, and how to check that blocking works: [docs/block-cloud-video.md](docs/block-cloud-video.md). Without such a router, **Other ways to block camera traffic** (a page linked from the Firewall tab) compares the alternatives.
 
 ## Security and privacy
 
-- **Web page and API** listen on `127.0.0.1:8654` by default, so only this computer can use them. BombeCam has its own **administrator** sign-in, created on this computer at first start; Osaio logins never sign anyone in to BombeCam. If you make the page reachable from the LAN (`-http 0.0.0.0:8654`), other devices must sign in as the administrator before they can see or change anything. On this computer the page opens without signing in unless you chose **Also ask for this sign-in on this PC**. Optional **two-step sign-in** asks for a code from an authenticator app (one-time recovery codes cover a lost phone). Five wrong passwords or codes from one address lock it out for 10 minutes. Passwords are stored as Argon2id hashes inside the encrypted profile. Cross-origin and DNS-rebinding requests are rejected; IP addresses pass the Host check, and a name you reach the page through must be listed in `BOMBECAM_ALLOWED_HOSTS` (the add-on's **Extra hostnames**). For a machine whose page you only open from other devices (no browser on it), set `BOMBECAM_ADMIN_PASSWORD` (and optionally `BOMBECAM_ADMIN_NAME`) once to create the administrator at start-up.
-- **Streams** (RTSP, HLS, WebRTC) can be read by any device on your network, so NVRs can connect without setup. Turn on the **stream password** to require a user name and password. Only BombeCam on this computer may publish streams or use MediaMTX's management API, which listens on `127.0.0.1` only.
-- **Stored data:** your Osaio logins, camera list, settings and BombeCam's router key are stored in an AES-256-GCM encrypted profile: on Windows in `%LOCALAPPDATA%\Bombecam\` with the key protected by Windows DPAPI; on Linux in the data directory described above, with a key file readable only by its owner. A server key or app ID saved from the web page is kept next to it in `server.key` or `app.id`, readable only by your user. Passwords, the server key and the app ID are never written to logs.
+- **Web page and API** listen on `127.0.0.1:8654` by default, so only this computer can use them. Osaio Local has its own **administrator** sign-in, created on this computer at first start; Osaio logins never sign anyone in to Osaio Local. If you make the page reachable from the LAN (`-http 0.0.0.0:8654`), other devices must sign in as the administrator before they can see or change anything. On this computer the page opens without signing in unless you chose **Also ask for this sign-in on this PC**. Optional **two-step sign-in** asks for a code from an authenticator app (one-time recovery codes cover a lost phone). Five wrong passwords or codes from one address lock it out for 10 minutes. Passwords are stored as Argon2id hashes inside the encrypted profile. Cross-origin and DNS-rebinding requests are rejected; IP addresses pass the Host check, and a name you reach the page through must be listed in `BOMBECAM_ALLOWED_HOSTS` (the add-on's **Extra hostnames**). For a machine whose page you only open from other devices (no browser on it), set `BOMBECAM_ADMIN_PASSWORD` (and optionally `BOMBECAM_ADMIN_NAME`) once to create the administrator at start-up.
+- **Streams** (RTSP, HLS, WebRTC) can be read by any device on your network, so NVRs can connect without setup. Turn on the **stream password** to require a user name and password. Only Osaio Local on this computer may publish streams or use MediaMTX's management API, which listens on `127.0.0.1` only.
+- **Stored data:** your Osaio logins, camera list, settings and Osaio Local's router key are stored in an AES-256-GCM encrypted profile: on Windows in `%LOCALAPPDATA%\Bombecam\` with the key protected by Windows DPAPI; on Linux in the data directory described above, with a key file readable only by its owner. A server key or app ID saved from the web page is kept next to it in `server.key` or `app.id`, readable only by your user. Passwords, the server key and the app ID are never written to logs.
 - **Router access:** see [Connecting the router](#block-cloud-video).
-- **Downloads:** MediaMTX is only installed from its official release archive when its SHA-256 matches the checksum built into BombeCam.
+- **Downloads:** MediaMTX is only installed from its official release archive when its SHA-256 matches the checksum built into Osaio Local.
 
 To report a security problem, see [SECURITY.md](SECURITY.md).
 
@@ -340,14 +362,14 @@ The live view always says what it is waiting for:
 | *Video server problem: ...* | MediaMTX isn't running. The reason is shown there and in `%LOCALAPPDATA%\bombecam\logs\mediamtx.log`. |
 | *Cameras are stopped...* | **Stop cameras** was pressed; press **Start cameras** under **Settings**. |
 | *Connecting to the camera...* | The session is being set up (usually 5–20 s). |
-| *Connected. Waiting for the first video frames...* | The camera is connected; BombeCam is waiting for a keyframe. |
-| *No video yet: the Osaio app is watching this camera with the same Osaio login...* | Close live view in the app, and give BombeCam its own login (Quick start, step 2). |
-| *...failed to connect 3 times...* | BombeCam retries by itself after 30 s, 1 minute, then every 2 minutes. **Retry now** skips the wait. |
+| *Connected. Waiting for the first video frames...* | The camera is connected; Osaio Local is waiting for a keyframe. |
+| *No video yet: the Osaio app is watching this camera with the same Osaio login...* | Close live view in the app, and give Osaio Local its own login (Quick start, step 2). |
+| *...failed to connect 3 times...* | Osaio Local retries by itself after 30 s, 1 minute, then every 2 minutes. **Retry now** skips the wait. |
 | *Osaio rejected the sign-in* | Wrong email or password, or, after an Osaio app update, an outdated server key or app ID: see [If Osaio changes the server key or app ID](#if-osaio-changes-the-server-key-or-app-id). |
-| *Osaio server key needed* | There is no key BombeCam can use (for example a broken key file, or a build without one). Paste a working one under **Settings → Server key**; see [docs/technical/TROUBLESHOOTING.md](docs/technical/TROUBLESHOOTING.md). |
-| *Osaio app ID needed* | There is no app ID BombeCam can use (for example a broken app ID file, or a build without one). Paste a working one under **Settings → App ID**; see [docs/technical/TROUBLESHOOTING.md](docs/technical/TROUBLESHOOTING.md). |
+| *Osaio server key needed* | There is no key Osaio Local can use (for example a broken key file, or a build without one). Paste a working one under **Settings → Server key**; see [docs/technical/TROUBLESHOOTING.md](docs/technical/TROUBLESHOOTING.md). |
+| *Osaio app ID needed* | There is no app ID Osaio Local can use (for example a broken app ID file, or a build without one). Paste a working one under **Settings → App ID**; see [docs/technical/TROUBLESHOOTING.md](docs/technical/TROUBLESHOOTING.md). |
 
-- Everything BombeCam prints is saved to `%LOCALAPPDATA%\bombecam\logs\gateway.log` (the previous run is kept as `gateway.prev.log`).
+- Everything Osaio Local prints is saved to `%LOCALAPPDATA%\bombecam\logs\gateway.log` (the previous run is kept as `gateway.prev.log`).
 - Camera sound is off by default; use the speaker button on the video.
 - **Talk** needs FFmpeg to encode your voice for the camera.
 - Firewall problems: see [docs/block-cloud-video.md](docs/block-cloud-video.md#troubleshooting).
@@ -387,17 +409,17 @@ A name the gateway is reached by, such as `bombecam.lan`, is set with the enviro
 
 ## Building from source
 
-You only need this to change BombeCam or to run a version that isn't released yet. It requires [Go](https://go.dev/dl/) 1.26 or newer (on Windows: `winget install GoLang.Go`).
+You only need this to change Osaio Local or to run a version that isn't released yet. It requires [Go](https://go.dev/dl/) 1.26 or newer (on Windows: `winget install GoLang.Go`).
 
-**The Osaio server key and app ID.** Neither is in the source code. Both come from the Osaio app; BombeCam's maintainers build them into the release downloads, so if you don't have them, use a release download. If you do, run `go run ./tools/setup` once and paste both: they are saved, obscured, in `osaio-setup.txt`, which git ignores, and every build after that includes them, obscured in the binary too (`make`, `build.ps1`, `build.cmd`, a Docker image you build and `tools/release`). A build without one of them asks for it on its web page.
+**The Osaio server key and app ID.** Neither is in the source code. Both come from the Osaio app; Osaio Local's maintainers build them into the release downloads, so if you don't have them, use a release download. If you do, run `go run ./tools/setup` once and paste both: they are saved, obscured, in `osaio-setup.txt`, which git ignores, and every build after that includes them, obscured in the binary too (`make`, `build.ps1`, `build.cmd`, a Docker image you build and `tools/release`). A build without one of them asks for it on its web page.
 
 **Windows, the easy way:** download the source (the green **Code** button → **Download ZIP**, or a release's **Source code (zip)**), extract it, and double-click **`build.cmd`**. It asks for the Osaio server key and app ID while either is not set up (Enter skips one; the build then asks for it on its web page). It builds `bombecam.exe` in that folder and offers to start it.
 
 **Command line:**
 
 ```
-git clone https://github.com/Fever-r/BombeCam.git
-cd BombeCam
+git clone https://github.com/Fever-r/osaio-local.git
+cd osaio-local
 go run ./tools/setup            # once: the Osaio server key and app ID that builds include
 make build                      # Linux/macOS: all programs into bin/native
 .\build.ps1                     # Windows: bin\windows-amd64\ and .\bombecam.exe, with SHA256SUMS.txt
@@ -412,7 +434,7 @@ go test ./...                   # tests (some need FFmpeg, MediaMTX or root; see
 | Path | Contents |
 |---|---|
 | `cmd/bombecam-gateway` | The gateway: HTTP API, embedded web page, camera sessions, streams, controls, Frigate/Home Assistant output, tray icon. |
-| `custom_components/bombecam` | The Home Assistant integration this repository also ships. Installed into Home Assistant by the add-on, or manually. |
+| `custom_components/osaio_local` | The Home Assistant integration this repository also ships. Installed into Home Assistant by the add-on, or manually. |
 | `addon/` | The Home Assistant add-on (gateway + MediaMTX), its config, docs and changelog. |
 | `tests/ha` | Python tests for the Home Assistant integration (pytest). |
 | `pkg/bridge` | Osaio cloud client, WebRTC session with the camera, depacketizer, built-in RTSP publisher, talk audio. |

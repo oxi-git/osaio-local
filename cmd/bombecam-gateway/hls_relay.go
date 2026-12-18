@@ -9,7 +9,7 @@ import (
 )
 
 // handleHLSRelay serves the viewer's HLS fallback through the gateway
-// (GET /api/v1/cameras/{id}/hls/<file>), so the browser stays on BombeCam's
+// (GET /api/v1/cameras/{id}/hls/<file>), so the browser stays on Osaio Local's
 // own origin and MediaMTX's HLS server doesn't have to answer other web
 // pages (hlsAllowOrigin is the gateway only).
 func handleHLSRelay(w http.ResponseWriter, r *http.Request, camID, file string, sm *StreamManager) {

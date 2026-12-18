@@ -9,7 +9,7 @@ import "github.com/Fever-r/BombeCam/internal/obscure"
 // Actions secret. A build without a key leaves it empty.
 var builtIn string
 
-// LatestKnown is the built-in key in plain form: the last source BombeCam
+// LatestKnown is the built-in key in plain form: the last source Osaio Local
 // tries, so a release download works without setup. It is empty in a build
 // without a key, and the web page then asks for one.
 //

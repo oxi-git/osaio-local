@@ -209,7 +209,7 @@ func TestAccountsRemoveFirstLoginLeavesOthersUntouched(t *testing.T) {
 	}
 }
 
-// Removing the last login leaves BombeCam ready for a new one, keeping the
+// Removing the last login leaves Osaio Local ready for a new one, keeping the
 // rest of its settings.
 func TestAccountsRemoveLastLogin(t *testing.T) {
 	sm, stm, pm, mux, _ := setupAccountPool(t)

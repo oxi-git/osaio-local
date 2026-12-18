@@ -2,7 +2,7 @@ package bridge
 
 import "fmt"
 
-// VideoInfo describes the camera's H.264 stream as BombeCam publishes it.
+// VideoInfo describes the camera's H.264 stream as Osaio Local publishes it.
 type VideoInfo struct {
 	Width   int     `json:"width"`
 	Height  int     `json:"height"`
@@ -13,7 +13,7 @@ type VideoInfo struct {
 	POCType int     `json:"poc_type"`
 }
 
-// h264SPS holds the fields BombeCam needs from a sequence parameter set.
+// h264SPS holds the fields Osaio Local needs from a sequence parameter set.
 type h264SPS struct {
 	ProfileIDC   int
 	LevelIDC     int

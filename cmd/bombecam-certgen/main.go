@@ -68,15 +68,15 @@ func main() {
 	outDir := flag.String("out", getEnvOrDefault("CERT_OUT_DIR", filepath.Join("deploy", "mosquitto", "certs")), "Output directory for certificates")
 	force := flag.Bool("force", getEnvOrDefault("CERT_FORCE", "false") == "true", "Overwrite existing certificate files if they already exist")
 	country := flag.String("country", getEnvOrDefault("CERT_COUNTRY", "US"), "Country code for certificate subjects")
-	caOrg := flag.String("ca-org", getEnvOrDefault("CERT_CA_ORG", "BombeCam Security Foundation"), "CA certificate organization")
-	caCN := flag.String("ca-cn", getEnvOrDefault("CERT_CA_CN", "BombeCam Local Root CA"), "CA certificate common name")
+	caOrg := flag.String("ca-org", getEnvOrDefault("CERT_CA_ORG", "Osaio Local Security Foundation"), "CA certificate organization")
+	caCN := flag.String("ca-cn", getEnvOrDefault("CERT_CA_CN", "Osaio Local Root CA"), "CA certificate common name")
 	serverCN := flag.String("server-cn", getEnvOrDefault("CERT_SERVER_CN", "mqtts02-us.osaio.net"), "Server certificate common name")
 	dnsSANsFlag := flag.String("dns-sans", getEnvOrDefault("CERT_DNS_SANS", strings.Join(defaultDNSSANs, ",")), "Comma-separated DNS SANs")
 	ipSANsFlag := flag.String("ip-sans", getEnvOrDefault("CERT_IP_SANS", strings.Join(defaultIPSANs, ",")), "Comma-separated IP SANs")
 	autoIPs := flag.Bool("auto-ips", getEnvOrDefault("CERT_AUTO_IPS", "true") == "true", "Automatically discover host IPv4 addresses for SANs")
 
 	flag.Usage = func() {
-		fmt.Fprintf(flag.CommandLine.Output(), "BombeCam Certificate Generator (bombecam-certgen)\n\nUsage:\n  bombecam-certgen [flags]\n\nFlags:\n")
+		fmt.Fprintf(flag.CommandLine.Output(), "Osaio Local Certificate Generator (bombecam-certgen)\n\nUsage:\n  bombecam-certgen [flags]\n\nFlags:\n")
 		flag.PrintDefaults()
 	}
 

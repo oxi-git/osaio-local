@@ -11,7 +11,7 @@ import (
 	"time"
 )
 
-// ConfigPath is the subset of a MediaMTX path configuration BombeCam manages.
+// ConfigPath is the subset of a MediaMTX path configuration Osaio Local manages.
 type ConfigPath struct {
 	Name           string `json:"name"`
 	Source         string `json:"source"`
@@ -73,7 +73,7 @@ func ListConfigPaths(apiBase string) ([]ConfigPath, error) {
 }
 
 // ProxyPathConfig is the configuration of a path that relays another path of
-// the same MediaMTX on demand (BombeCam's friendly stream names).
+// the same MediaMTX on demand (Osaio Local's friendly stream names).
 //
 // The two timeouts are not MediaMTX's defaults, which are both 10 s. A reader
 // that reconnects after the relay closed waits for the whole start sequence

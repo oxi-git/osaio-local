@@ -1,5 +1,5 @@
 /**
- * BombeCam web page controller
+ * Osaio Local web page controller
  *
  * Implements:
  * 1. Operator Auth & CSRF token management (X-CSRF-Token).
@@ -59,7 +59,7 @@ const viewer = {
   webrtcFailures: 0,
   preferHLS: false,    // set when sound is wanted and the WebRTC copy has none
   videoOnly: false,    // the WebRTC view asked for the video-only copy (sound off)
-  onCopy: false,       // the gateway served that copy (X-BombeCam-Stream)
+  onCopy: false,       // the gateway served that copy (X-Osaio Local-Stream)
   tickBusy: false,
 };
 
@@ -301,7 +301,7 @@ async function initApp() {
   // Obtain initial CSRF token
   await fetchCSRFToken();
 
-  // BombeCam's administrator comes first: create it, or sign in.
+  // Osaio Local's administrator comes first: create it, or sign in.
   if (!(await adminGate())) return;
   showVersion();
 
@@ -495,7 +495,7 @@ function updateSessionBadge(status) {
 }
 
 // Header chip: how many cameras (and Osaio logins) are set up on this computer,
-// and whether BombeCam can reach Osaio with them. Never shows an email.
+// and whether Osaio Local can reach Osaio with them. Never shows an email.
 // A login that needs attention is named on the Osaio logins tab; the chip
 // opens it.
 function renderAccountChip() {
@@ -569,7 +569,7 @@ function renderAccountChip() {
   chip.dataset.target = target || 'tab-cameras';
   chip.title = target === 'tab-logins'
     ? 'Open Osaio logins to see which login needs attention.'
-    : 'Cameras added on this computer. BombeCam has no account of its own; Osaio logins are used only to find and reach your cameras.';
+    : 'Cameras added on this computer. Osaio Local has no account of its own; Osaio logins are used only to find and reach your cameras.';
   text.textContent = label;
   const alertDot = document.getElementById('nav-logins-alert');
   if (alertDot) alertDot.hidden = !attention.length;
@@ -729,7 +729,7 @@ async function handleLoginGo(e) {
 }
 
 // ---------------------------------------------------------------------------
-// Osaio server key and app ID. Both work the same way: BombeCam ships the
+// Osaio server key and app ID. Both work the same way: Osaio Local ships the
 // latest known value, Settings > Server key / App ID says where the one in
 // use comes from (never the value itself) and replaces it at once when Osaio
 // changes it, and the sign-in page only asks for one if it can't be used.
@@ -740,7 +740,7 @@ const SERVER_KEY_SOURCES = {
   environment: 'the BOMBECAM_SERVER_KEY environment variable',
   env_file: 'the file named in BOMBECAM_SERVER_KEY_FILE',
   key_file: 'the key you saved on this computer',
-  built_in: 'the key built into this version of BombeCam',
+  built_in: 'the key built into this version of Osaio Local',
 };
 
 const APP_ID_SOURCES = {
@@ -748,7 +748,7 @@ const APP_ID_SOURCES = {
   environment: 'the BOMBECAM_APP_ID environment variable',
   env_file: 'the file named in BOMBECAM_APP_ID_FILE',
   key_file: 'the app ID you saved on this computer',
-  built_in: 'the app ID built into this version of BombeCam',
+  built_in: 'the app ID built into this version of Osaio Local',
 };
 
 // Element IDs follow one pattern per value: <id>-panel, input-<id>,
@@ -772,7 +772,7 @@ function renderOsaioPanel(v, st) {
   if (panel) panel.style.display = missing ? 'block' : 'none';
   if (problem) {
     problem.textContent = st && st.problem
-      ? (st.editable ? st.problem : `${st.problem}. It is set by ${v.sources[st.source] || 'BombeCam\'s start-up settings'}; fix it there and restart BombeCam.`)
+      ? (st.editable ? st.problem : `${st.problem}. It is set by ${v.sources[st.source] || 'Osaio Local\'s start-up settings'}; fix it there and restart Osaio Local.`)
       : '';
   }
   const editable = !st || st.editable;
@@ -783,7 +783,7 @@ function renderOsaioPanel(v, st) {
   const openBtn = document.getElementById(`btn-open-${v.id}`);
   if (hint && st) {
     hint.textContent = st.configured
-      ? `In use: ${v.sources[st.source] || 'configured'}.` + (st.editable ? ` Replace it here if Osaio changes its ${v.noun}.` : ' Change it where it is set, then restart BombeCam.')
+      ? `In use: ${v.sources[st.source] || 'configured'}.` + (st.editable ? ` Replace it here if Osaio changes its ${v.noun}.` : ' Change it where it is set, then restart Osaio Local.')
       : 'Not set yet.';
   }
   if (openBtn) openBtn.disabled = false; // the dialog also says where a fixed value is set
@@ -808,12 +808,12 @@ async function openOsaioModal(v) {
     if (status) {
       status.textContent = (st.configured ? `In use: ${v.sources[st.source] || 'configured'}.` : `No working ${v.noun} yet.`) +
         (st.problem ? ` ${st.problem}.` : '') +
-        (st.editable ? '' : ' Change it where it is set, then restart BombeCam.');
+        (st.editable ? '' : ' Change it where it is set, then restart Osaio Local.');
     }
     if (resetBtn) resetBtn.style.display = (st.editable && st.has_built_in && st.source !== 'built_in') ? '' : 'none';
     if (saveBtn) saveBtn.disabled = !st.editable;
   } catch (err) {
-    if (status) status.textContent = `Could not read the ${v.name} from BombeCam.`;
+    if (status) status.textContent = `Could not read the ${v.name} from Osaio Local.`;
   }
 }
 
@@ -1105,7 +1105,7 @@ function renderDiscovery(cameras) {
   if (!cameras || cameras.length === 0) {
     if (countBadge) countBadge.textContent = '0 cameras found';
     if (selectAllChk) { selectAllChk.checked = false; selectAllChk.disabled = true; }
-    if (addBtn) { addBtn.disabled = true; addBtn.textContent = 'Add to BombeCam'; }
+    if (addBtn) { addBtn.disabled = true; addBtn.textContent = 'Add to Osaio Local'; }
     list.innerHTML = `
       <div class="discovery-empty">
         <p class="text-muted">No cameras found on this Osaio account or network.</p>
@@ -1198,8 +1198,8 @@ function updateDiscoveryActionState() {
   if (addBtn) {
     addBtn.disabled = selected === 0;
     addBtn.textContent = selected > 0
-      ? `Add to BombeCam (${selected})`
-      : 'Add to BombeCam';
+      ? `Add to Osaio Local (${selected})`
+      : 'Add to Osaio Local';
   }
 }
 
@@ -1235,7 +1235,7 @@ async function handleAddToBombeCam() {
       showToast(data.error || 'Failed to enroll cameras.', 'error');
       if (addBtn) {
         addBtn.disabled = false;
-        addBtn.textContent = `Add to BombeCam (${selectedIds.length})`;
+        addBtn.textContent = `Add to Osaio Local (${selectedIds.length})`;
       }
       return;
     }
@@ -1259,7 +1259,7 @@ async function handleAddToBombeCam() {
     showToast(`Enrollment error: ${err.message}`, 'error');
     if (addBtn) {
       addBtn.disabled = false;
-      addBtn.textContent = `Add to BombeCam (${selectedIds.length})`;
+      addBtn.textContent = `Add to Osaio Local (${selectedIds.length})`;
     }
   }
 }
@@ -1655,7 +1655,7 @@ async function startWHEP(camId, player, gen) {
     throw new Error(`WHEP endpoint returned HTTP ${res.status}`);
   }
   viewer.videoOnly = videoOnly;
-  viewer.onCopy = res.headers.get('X-BombeCam-Stream') === 'video-only';
+  viewer.onCopy = res.headers.get('X-Osaio Local-Stream') === 'video-only';
   const answer = await res.text();
   if (gen !== viewer.generation) throw new Error('cancelled');
   await pc.setRemoteDescription({ type: 'answer', sdp: answer });
@@ -2427,7 +2427,7 @@ async function stopTalkback() {
 //
 // The rules live on the router the cameras connect to. "Connect router" asks
 // for the router's password once (used for that connection, never saved);
-// BombeCam installs its own key there, restricted to turning camera blocking
+// Osaio Local installs its own key there, restricted to turning camera blocking
 // on and off, so the switches take effect right away. See "How it works".
 
 const PRIVACY_CHIPS = {
@@ -2643,7 +2643,7 @@ function renderPrivacy(data) {
         '<br><button type="button" class="btn btn-primary btn-sm" data-privacy-connect>Connect router</button>';
     } else if (router.script_outdated) {
       kind = 'alert-info';
-      html = `The router has an older BombeCam router script (${escapeHtml(router.script_version)}). ` +
+      html = `The router has an older Osaio Local router script (${escapeHtml(router.script_version)}). ` +
         'Press Update router and enter the router password to install the new one.';
     } else if (data.not_ready_reason) {
       kind = 'alert-info';
@@ -2684,7 +2684,7 @@ function renderPrivacy(data) {
       const busy = state.privacyBusy === cam.id || state.privacyBusy === 'all';
       const [chipCls, chipText] = busy ? PRIVACY_CHIPS.pending : (PRIVACY_CHIPS[cam.state] || PRIVACY_CHIPS.not_blocked);
       const title = cam.state === 'waiting_for_mac'
-        ? ' title="BombeCam learns a camera\'s network address when it streams to this PC; open its live view once."' : '';
+        ? ' title="Osaio Local learns a camera\'s network address when it streams to this PC; open its live view once."' : '';
       li.innerHTML =
         `<div class="privacy-cam-text"><span class="privacy-cam-name">${escapeHtml(cam.name || cam.id)}</span>` +
         `<code class="privacy-cam-mac">${escapeHtml(cam.mac || 'network address not known yet')}</code></div>` +
@@ -2711,7 +2711,7 @@ function renderPrivacy(data) {
   if (hostKey) {
     hostKey.textContent = router.host_key
       ? `Router identity remembered for ${stripSSHPort(router.address)}: ${router.host_key}`
-      : 'BombeCam remembers the router\'s identity (SSH host key) the first time it connects, and refuses to send the password if it changes.';
+      : 'Osaio Local remembers the router\'s identity (SSH host key) the first time it connects, and refuses to send the password if it changes.';
   }
   const forget = document.getElementById('btn-privacy-forget-router');
   if (forget) forget.style.display = router.known ? '' : 'none';
@@ -2770,14 +2770,14 @@ async function sendPrivacyChange(path, body, busyKey, doneText) {
     } else if (r.error === 'router_not_connected' || r.error === 'router_password_needed') {
       showPrivacyResult('info', r.message || 'Saved. Connect your router to apply it.');
       openRouterConnect(r.error === 'router_password_needed'
-        ? 'The router no longer accepts BombeCam\'s key, probably because it was reset. Enter its password to connect it again.'
+        ? 'The router no longer accepts Osaio Local\'s key, probably because it was reset. Enter its password to connect it again.'
         : '');
     } else {
       showPrivacyResult('error', r.message || 'The router could not be updated.', r.warnings, r.output);
     }
     if (data.status) state.privacy = data.status;
   } catch (err) {
-    showPrivacyResult('error', `Couldn't reach BombeCam: ${err.message}`);
+    showPrivacyResult('error', `Couldn't reach Osaio Local: ${err.message}`);
   } finally {
     state.privacyBusy = '';
     if (state.privacy) renderPrivacy(state.privacy);
@@ -2824,10 +2824,10 @@ function openRouterConnect(reason) {
   const desc = document.getElementById('privacy-modal-desc');
   if (desc) {
     desc.textContent = (reason ? reason + ' ' : '') +
-      'BombeCam connects to your router over SSH once, installs its router script and a key that can only turn camera blocking on and off, then applies your choices. The password is used for this one connection and isn\'t saved.';
+      'Osaio Local connects to your router over SSH once, installs its router script and a key that can only turn camera blocking on and off, then applies your choices. The password is used for this one connection and isn\'t saved.';
   }
   // The address to try: the router in use, else the one last typed here,
-  // else BombeCam's suggestion (the router the cameras are on).
+  // else Osaio Local's suggestion (the router the cameras are on).
   const addr = document.getElementById('privacy-router-address');
   const hint = document.getElementById('privacy-router-address-hint');
   let typed = '';
@@ -2847,9 +2847,9 @@ function openRouterConnect(reason) {
   }
   if (hint) {
     const why = {
-      current: 'The router BombeCam is set up with.',
+      current: 'The router Osaio Local is set up with.',
       typed: 'The address you entered last time.',
-      last: 'The router BombeCam last connected to.',
+      last: 'The router Osaio Local last connected to.',
       cameras: 'Suggested: the router your cameras are on. Change it if your cameras connect to a different router.',
       default_gateway: 'Suggested: this PC\'s router. If your cameras are on a different router (for example a travel router), enter that one\'s address.',
       guess: 'A guess. Enter the address of the router your cameras connect to (GL.iNet routers use 192.168.8.1 unless you changed it).',
@@ -2918,7 +2918,7 @@ async function handleRouterConnect(e) {
       showToast('Connecting the router failed.', 'error');
     }
   } catch (err) {
-    showPrivacyResult('error', `Couldn't reach BombeCam: ${err.message}`);
+    showPrivacyResult('error', `Couldn't reach Osaio Local: ${err.message}`);
   } finally {
     state.privacyBusy = '';
     if (btn) {
@@ -2971,7 +2971,7 @@ async function handlePrivacyBackendChange(e) {
     }
   } catch (err) {
     select.value = previous;
-    showToast(`Couldn't reach BombeCam: ${err.message}`, 'error');
+    showToast(`Couldn't reach Osaio Local: ${err.message}`, 'error');
   } finally {
     state.privacyBusy = '';
     await refreshPrivacyStatus();
@@ -3016,7 +3016,7 @@ async function handlePrivacyRegionChange(e) {
     }
   } catch (err) {
     select.value = previous;
-    showToast(`Couldn't reach BombeCam: ${err.message}`, 'error');
+    showToast(`Couldn't reach Osaio Local: ${err.message}`, 'error');
   } finally {
     state.privacyBusy = '';
     await refreshPrivacyStatus();
@@ -3047,11 +3047,11 @@ async function handleRouterCheck() {
       } else {
         let msg = n === '0' ? 'The router blocks no camera' : `The router blocks ${n} camera(s)`;
         // While blocking, the router reports whether its rules are loaded;
-        // with nothing blocked, whether any BombeCam rule is left over. Only a
+        // with nothing blocked, whether any Osaio Local rule is left over. Only a
         // script from before that check leaves both out.
         if (r.block === 'yes' && r.loaded !== undefined) msg += r.loaded === 'yes' ? ', and its rules are loaded in the firewall.' : ', but its rules are not loaded in the firewall. Restart the router, then Check router again.';
         else if (r.block === 'yes') msg += '.';
-        else if (r.residue !== undefined) msg += r.residue === '0' ? ', and no BombeCam rule is left in its firewall.' : `, but ${r.residue} BombeCam rule(s) are left in its firewall.`;
+        else if (r.residue !== undefined) msg += r.residue === '0' ? ', and no Osaio Local rule is left in its firewall.' : `, but ${r.residue} Osaio Local rule(s) are left in its firewall.`;
         else msg += '. (Its script is too old to check the firewall itself: press Update router.)';
         showPrivacyResult('ok', msg, data.router && data.router.warnings, output);
       }
@@ -3059,7 +3059,7 @@ async function handleRouterCheck() {
       showPrivacyResult('error', data.message || (backend === 'local' ? 'The local firewall could not be checked.' : 'The router could not be checked.'), null, output);
     }
   } catch (err) {
-    showPrivacyResult('error', `Couldn't reach BombeCam: ${err.message}`);
+    showPrivacyResult('error', `Couldn't reach Osaio Local: ${err.message}`);
   } finally {
     state.privacyBusy = '';
     await refreshPrivacyStatus();
@@ -3067,21 +3067,21 @@ async function handleRouterCheck() {
 }
 
 async function handleRouterDisconnect() {
-  if (!confirm('Remove BombeCam from the router? Its rules and its key are deleted there, and every camera works normally again.')) return;
+  if (!confirm('Remove Osaio Local from the router? Its rules and its key are deleted there, and every camera works normally again.')) return;
   state.privacyBusy = 'router';
-  showPrivacyResult('busy', 'Removing BombeCam from the router...');
+  showPrivacyResult('busy', 'Removing Osaio Local from the router...');
   try {
     const res = await apiRequest('/api/v1/privacy/router/disconnect', 'POST', {});
     const data = await res.json().catch(() => ({}));
     if (res.ok) {
-      showPrivacyResult('ok', 'BombeCam was removed from the router. Every camera works normally.');
+      showPrivacyResult('ok', 'Osaio Local was removed from the router. Every camera works normally.');
       showToast('Router disconnected.', 'info');
     } else {
       showPrivacyResult('error', (data.message || 'The router could not be updated.') +
         ' If the router was reset or replaced, use Forget this router under Connect router > Advanced.');
     }
   } catch (err) {
-    showPrivacyResult('error', `Couldn't reach BombeCam: ${err.message}`);
+    showPrivacyResult('error', `Couldn't reach Osaio Local: ${err.message}`);
   } finally {
     state.privacyBusy = '';
     await refreshPrivacyStatus();
@@ -3089,7 +3089,7 @@ async function handleRouterDisconnect() {
 }
 
 async function handlePrivacyForgetRouter() {
-  if (!confirm('Forget this router\'s address, identity and BombeCam\'s key? Use this after resetting or replacing the router. Nothing on the router is changed, and your per-camera choices are kept for the next router.')) return;
+  if (!confirm('Forget this router\'s address, identity and Osaio Local\'s key? Use this after resetting or replacing the router. Nothing on the router is changed, and your per-camera choices are kept for the next router.')) return;
   try {
     const res = await apiRequest('/api/v1/privacy/forget-router', 'POST');
     if (res.ok) {
@@ -3546,7 +3546,7 @@ function renderStreamList(cameras) {
     </div>`).join('');
 }
 
-// Shut down (Settings): BombeCam and its video server stop; the router's
+// Shut down (Settings): Osaio Local and its video server stop; the router's
 // Firewall rules stay where they are.
 // Settings: Start with Windows (Windows only) and, in Docker, no Shut down
 // button (the container would just restart).
@@ -3562,7 +3562,7 @@ async function refreshGatewayInfo() {
   const shutdownHint = document.getElementById('shutdown-hint');
   if (info.docker && shutdownBtn && shutdownHint) {
     shutdownBtn.style.display = 'none';
-    shutdownHint.textContent = 'BombeCam runs in Docker here and Docker starts it again after it closes. To stop it, run docker compose stop in its folder.';
+    shutdownHint.textContent = 'Osaio Local runs in Docker here and Docker starts it again after it closes. To stop it, run docker compose stop in its folder.';
   }
 }
 
@@ -3577,8 +3577,8 @@ function renderAutostart(a) {
   const hint = document.getElementById('autostart-hint');
   if (hint) {
     hint.textContent = a.enabled && !a.this_copy
-      ? `Windows starts another copy of BombeCam at sign-in${a.other_command ? ` (${a.other_command})` : ''}. Press On to start this copy instead.`
-      : 'Starts BombeCam in the background when you sign in, so streams and recordings keep going after a restart. It shows as an icon by the clock.';
+      ? `Windows starts another copy of Osaio Local at sign-in${a.other_command ? ` (${a.other_command})` : ''}. Press On to start this copy instead.`
+      : 'Starts Osaio Local in the background when you sign in, so streams and recordings keep going after a restart. It shows as an icon by the clock.';
   }
 }
 
@@ -3588,14 +3588,14 @@ async function setAutostart(enabled) {
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
     renderAutostart(data);
-    showToast(enabled ? 'BombeCam will start when you sign in to Windows.' : 'BombeCam will no longer start with Windows.', 'success');
+    showToast(enabled ? 'Osaio Local will start when you sign in to Windows.' : 'Osaio Local will no longer start with Windows.', 'success');
   } catch (err) {
     showToast(`Start with Windows: ${err.message}`, 'error');
   }
 }
 
 async function handleShutdown() {
-  if (!confirm('Shut down BombeCam? Streams stop until you open BombeCam again. Firewall rules stay on your router and keep working.')) return;
+  if (!confirm('Shut down Osaio Local? Streams stop until you open Osaio Local again. Firewall rules stay on your router and keep working.')) return;
   const btn = document.getElementById('btn-shutdown');
   if (btn) { btn.disabled = true; btn.textContent = 'Shutting down...'; }
   try {
@@ -3607,7 +3607,7 @@ async function handleShutdown() {
     ok = res.ok;
   } catch (_) {}
   if (!ok) {
-    showToast('Could not shut down BombeCam.', 'error');
+    showToast('Could not shut down Osaio Local.', 'error');
     if (btn) { btn.disabled = false; btn.textContent = '⏻ Shut down'; }
     return;
   }
@@ -3619,7 +3619,7 @@ async function handleShutdown() {
 }
 
 // closeTabIfAllowed closes this tab after Shut down. Browsers only allow it
-// for a tab that has shown just this page (as when BombeCam opened it); in
+// for a tab that has shown just this page (as when Osaio Local opened it); in
 // any other tab nothing happens and the shutdown screen stays.
 function closeTabIfAllowed() {
   setTimeout(() => {
@@ -3629,14 +3629,14 @@ function closeTabIfAllowed() {
 
 function showShutdownScreen(message) {
   // A different title, so the tray icon never reuses this tab later.
-  document.title = 'BombeCam has shut down';
+  document.title = 'Osaio Local has shut down';
   document.body.innerHTML = `
     <main class="shutdown-screen">
       <div class="shutdown-card">
         <div class="shutdown-icon" aria-hidden="true">⏻</div>
-        <h1>BombeCam has shut down</h1>
+        <h1>Osaio Local has shut down</h1>
         <p>${escapeHtml(message || 'Streams have stopped. Firewall rules stay on your router and keep working.')}</p>
-        <p class="text-muted">To start again, open <strong>bombecam.exe</strong> in the BombeCam folder. This tab closes by itself if your browser allows it; otherwise you can close it.</p>
+        <p class="text-muted">To start again, open <strong>bombecam.exe</strong> in the Osaio Local folder. This tab closes by itself if your browser allows it; otherwise you can close it.</p>
       </div>
     </main>`;
 }
@@ -3950,7 +3950,7 @@ if (typeof module !== 'undefined' && module.exports) {
 
 /* =====================================================================
  * Cameras, Osaio logins, Add cameras and Settings
- * BombeCam has no account of its own: it keeps a pool of Osaio logins,
+ * Osaio Local has no account of its own: it keeps a pool of Osaio logins,
  * stored encrypted on this computer, and uses them only to find and reach
  * cameras. Cameras from different logins sit side by side; a login can be
  * added, given a new password, or removed with its cameras.
@@ -4000,7 +4000,7 @@ async function renderCamerasTab() {
     camerasView.live = {};
     (streams.streams || []).forEach(c => { camerasView.live[c.uuid] = c; });
   } catch (err) {
-    setListStatus('cameras-status', 'Could not read the camera list from BombeCam.', 'error');
+    setListStatus('cameras-status', 'Could not read the camera list from Osaio Local.', 'error');
   }
   drawCamerasList();
 }
@@ -4080,12 +4080,12 @@ async function renameStream(id, name, oldName) {
     await renderCamerasTab();
     try { await loadNVRSnippets(); await loadRecordings(); } catch (_) {}
   } catch (err) {
-    setListStatus('cameras-status', 'Could not rename (BombeCam unreachable).', 'error');
+    setListStatus('cameras-status', 'Could not rename (Osaio Local unreachable).', 'error');
   }
 }
 
 async function removeCamera(id, name) {
-  if (!confirm(`Remove ${name} from BombeCam? Its local stream stops and it is forgotten. You can add it again later.`)) return;
+  if (!confirm(`Remove ${name} from Osaio Local? Its local stream stops and it is forgotten. You can add it again later.`)) return;
   setListStatus('cameras-status', `Removing ${name}...`);
   try {
     const res = await apiRequest(`/api/v1/cameras/${encodeURIComponent(id)}`, 'DELETE');
@@ -4094,7 +4094,7 @@ async function removeCamera(id, name) {
     setListStatus('cameras-status', `${name} removed. ${data.firewall_note || ''}`.trim(), data.still_on_router ? 'warn' : 'ok');
     await afterCameraChange();
   } catch (err) {
-    setListStatus('cameras-status', 'Remove failed (BombeCam unreachable).', 'error');
+    setListStatus('cameras-status', 'Remove failed (Osaio Local unreachable).', 'error');
   }
 }
 
@@ -4148,10 +4148,10 @@ function renderLoginsTab() {
 
 async function removeLogin(acct) {
   const last = (state.accounts || []).length <= 1;
-  let msg = `Remove ${acct.email} from BombeCam?\n\nBombeCam forgets this login` +
+  let msg = `Remove ${acct.email} from Osaio Local?\n\nOsaio Local forgets this login` +
     (acct.cameras ? ` and the ${plural(acct.cameras, 'camera')} added through it.` : '.') +
     ' Other logins and their cameras stay. The login itself is not changed at Osaio.';
-  if (last) msg += '\n\nThis is the last login, so BombeCam goes back to its sign-in page. Firewall and Frigate / Home Assistant settings are kept.';
+  if (last) msg += '\n\nThis is the last login, so Osaio Local goes back to its sign-in page. Firewall and Frigate / Home Assistant settings are kept.';
   if (!confirm(msg)) return;
   setListStatus('logins-status', `Removing ${acct.email}...`);
   try {
@@ -4165,7 +4165,7 @@ async function removeLogin(acct) {
     }
     await afterCameraChange();
   } catch (err) {
-    setListStatus('logins-status', 'Remove failed (BombeCam unreachable).', 'error');
+    setListStatus('logins-status', 'Remove failed (Osaio Local unreachable).', 'error');
   }
 }
 
@@ -4197,7 +4197,7 @@ async function signInLogin(email, password, countryValue) {
     await refreshAccounts();
     return { ok: true, email: data.email || email, added: data.added };
   } catch (err) {
-    return { ok: false, message: 'Could not reach BombeCam. Is it running?' };
+    return { ok: false, message: 'Could not reach Osaio Local. Is it running?' };
   }
 }
 
@@ -4382,7 +4382,7 @@ async function addSelectedCameras() {
     setListStatus('add-cameras-status', `Added ${plural(n, 'camera')}. They appear on the Cameras tab and in the viewer.`, 'ok');
     await afterCameraChange();
   } catch (err) {
-    setListStatus('add-cameras-status', 'Could not add cameras (BombeCam unreachable).', 'error');
+    setListStatus('add-cameras-status', 'Could not add cameras (Osaio Local unreachable).', 'error');
   } finally {
     if (btn) btn.textContent = 'Add selected cameras';
     updateAddSelectedState();
@@ -4401,7 +4401,7 @@ function openSettings() {
 }
 
 async function deleteAllStoredInfo() {
-  if (!confirm('Delete all stored information? Every Osaio login, camera and setting is removed from this computer, and if a router is connected in the Firewall tab, BombeCam first removes its rules and key from it. Your administrator sign-in stays.')) return;
+  if (!confirm('Delete all stored information? Every Osaio login, camera and setting is removed from this computer, and if a router is connected in the Firewall tab, Osaio Local first removes its rules and key from it. Your administrator sign-in stays.')) return;
   const statusEl = document.getElementById('manage-status');
   if (statusEl) statusEl.textContent = 'Deleting stored information...';
   let ok = false;
@@ -4410,12 +4410,12 @@ async function deleteAllStoredInfo() {
     ok = res.ok;
     const d = await res.json().catch(() => ({}));
     if (ok) {
-      if (d && d.router_updated === false) alert(d.router_message || 'Your router still has BombeCam\'s rules.');
+      if (d && d.router_updated === false) alert(d.router_message || 'Your router still has Osaio Local\'s rules.');
     } else if (statusEl) {
       statusEl.textContent = 'Delete failed: ' + ((d && (d.message || d.error)) || ('HTTP ' + res.status)) + '. Nothing was changed.';
     }
   } catch (err) {
-    if (statusEl) statusEl.textContent = 'Delete failed: could not reach BombeCam. Nothing was changed.';
+    if (statusEl) statusEl.textContent = 'Delete failed: could not reach Osaio Local. Nothing was changed.';
   }
   if (!ok) return; // do not mask a failure by reloading
   state.csrfToken = '';
@@ -4462,7 +4462,7 @@ if (typeof document !== 'undefined' && document.addEventListener) {
 }
 
 /* =====================================================================
- * Administrator: BombeCam's own sign-in (never an Osaio login)
+ * Administrator: Osaio Local's own sign-in (never an Osaio login)
  * Created on this PC at first start. Other devices always sign in; this PC
  * too if the administrator chose so. Optional two-step sign-in with an
  * authenticator app, plus one-time recovery codes.
@@ -4518,7 +4518,7 @@ function showAdminSignIn(message) {
   if (name && !name.value) name.value = remembered || 'admin';
   setListStatus('admin-signin-status', message || '', message ? 'warn' : '');
   // Forgot the password: tips first; Delete all only on the PC running
-  // BombeCam, where it is always available.
+  // Osaio Local, where it is always available.
   const thisPC = !!(adminState.status && adminState.status.this_pc);
   const reset = document.getElementById('admin-forgot-reset');
   if (reset) reset.hidden = true;
@@ -4537,9 +4537,9 @@ function showAdminSignIn(message) {
 }
 
 // handleStartOver: after a forgotten password, delete all saved data on this
-// PC (administrator included) and shut BombeCam down.
+// PC (administrator included) and shut Osaio Local down.
 async function handleStartOver() {
-  if (!confirm('Shut down BombeCam and delete all of its saved data on this PC? The administrator, Osaio logins, cameras and settings are removed. This can\'t be undone. Start BombeCam again afterwards to create a new administrator.')) return;
+  if (!confirm('Shut down Osaio Local and delete all of its saved data on this PC? The administrator, Osaio logins, cameras and settings are removed. This can\'t be undone. Start Osaio Local again afterwards to create a new administrator.')) return;
   setListStatus('admin-start-over-status', 'Deleting saved data...');
   try {
     const res = await apiRequest('/api/v1/admin/start-over', 'POST');
@@ -4548,17 +4548,17 @@ async function handleStartOver() {
       setListStatus('admin-start-over-status', (d.message || 'That didn\'t work') + '. Nothing was changed.', 'error');
       return;
     }
-    if (d.router_updated === false) alert(d.router_message || 'Your router still has BombeCam\'s rules.');
-    showShutdownScreen('BombeCam deleted its saved data and shut down. Start it again (bombecam.exe) to create a new administrator.');
+    if (d.router_updated === false) alert(d.router_message || 'Your router still has Osaio Local\'s rules.');
+    showShutdownScreen('Osaio Local deleted its saved data and shut down. Start it again (bombecam.exe) to create a new administrator.');
   } catch (err) {
-    setListStatus('admin-start-over-status', 'Could not reach BombeCam. Nothing was changed.', 'error');
+    setListStatus('admin-start-over-status', 'Could not reach Osaio Local. Nothing was changed.', 'error');
   }
 }
 
 // handleForgotDeleteAll deletes saved data that can't be opened (lost key,
 // damaged file), from the first-start screen.
 async function handleForgotDeleteAll(statusId) {
-  if (!confirm('Delete BombeCam\'s saved information on this PC? It can\'t be opened, so it can\'t be recovered either.')) return;
+  if (!confirm('Delete Osaio Local\'s saved information on this PC? It can\'t be opened, so it can\'t be recovered either.')) return;
   setListStatus(statusId, 'Deleting stored information...');
   try {
     const res = await apiRequest('/api/v1/profile/forget', 'POST');
@@ -4567,10 +4567,10 @@ async function handleForgotDeleteAll(statusId) {
       setListStatus(statusId, 'Delete failed: ' + (d.message || d.error || ('HTTP ' + res.status)) + '. Nothing was changed.', 'error');
       return;
     }
-    if (d.router_updated === false) alert(d.router_message || 'Your router still has BombeCam\'s rules.');
+    if (d.router_updated === false) alert(d.router_message || 'Your router still has Osaio Local\'s rules.');
     location.reload();
   } catch (err) {
-    setListStatus(statusId, 'Delete failed: could not reach BombeCam. Nothing was changed.', 'error');
+    setListStatus(statusId, 'Delete failed: could not reach Osaio Local. Nothing was changed.', 'error');
   }
 }
 
@@ -4589,7 +4589,7 @@ function onSignedOut() {
 async function storePassword(name, password) {
   try {
     if (window.PasswordCredential && navigator.credentials && navigator.credentials.store) {
-      await navigator.credentials.store(new window.PasswordCredential({ id: name, password, name: 'BombeCam' }));
+      await navigator.credentials.store(new window.PasswordCredential({ id: name, password, name: 'Osaio Local' }));
     }
   } catch (_) {}
 }
@@ -4757,7 +4757,7 @@ function setupAdminListeners() {
     const on = document.getElementById('admin-local-require').checked;
     const data = await adminPost('/api/v1/admin/local-sign-in',
       { password: document.getElementById('admin-local-password').value, require_local_sign_in: on },
-      on ? 'This PC now asks for the sign-in too.' : 'This PC now opens BombeCam without sign-in.');
+      on ? 'This PC now asks for the sign-in too.' : 'This PC now opens Osaio Local without sign-in.');
     if (data) {
       document.getElementById('admin-local-password').value = '';
       refreshAdminStatus();
@@ -4802,7 +4802,7 @@ function setupAdminListeners() {
     copyToClipboard(document.getElementById('admin-2fa-codes-list').textContent, e.currentTarget);
   });
   document.getElementById('btn-admin-codes-save')?.addEventListener('click', () => {
-    const text = 'BombeCam recovery codes. Each works once.\n\n' + document.getElementById('admin-2fa-codes-list').textContent + '\n';
+    const text = 'Osaio Local recovery codes. Each works once.\n\n' + document.getElementById('admin-2fa-codes-list').textContent + '\n';
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
     a.download = 'bombecam-recovery-codes.txt';

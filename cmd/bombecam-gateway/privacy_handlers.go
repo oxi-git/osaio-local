@@ -4,7 +4,7 @@ package main
 //
 // The camera firewall lives on the router the cameras connect to. Each camera
 // is blocked or not; "Block all" blocks every camera, including cameras added
-// later. The router is connected once with its admin password: BombeCam
+// later. The router is connected once with its admin password: Osaio Local
 // uploads its router script and installs its own SSH key, which the router
 // restricts to the script's gate command (apply, window, status, connections,
 // version, uninstall). After that every change goes over the key, so turning
@@ -68,7 +68,7 @@ var routerLast struct {
 const (
 	camStateBlocked       = "blocked"         // chosen and in force on the router
 	camStateNotBlocked    = "not_blocked"     // not chosen, not on the router
-	camStateWaitingForMAC = "waiting_for_mac" // chosen, but BombeCam doesn't know its MAC yet
+	camStateWaitingForMAC = "waiting_for_mac" // chosen, but Osaio Local doesn't know its MAC yet
 	camStatePending       = "pending"         // router not updated yet (connected router)
 	camStateNotApplied    = "not_applied"     // router not connected, so the choice isn't in force
 )
@@ -84,7 +84,7 @@ type privacyCamera struct {
 	State    string `json:"state"`
 }
 
-// routerOutcome is what happened when BombeCam tried to bring the router in
+// routerOutcome is what happened when Osaio Local tried to bring the router in
 // line with the per-camera choices.
 type routerOutcome struct {
 	OK       bool     `json:"ok"`
@@ -264,7 +264,7 @@ func bootstrapWindow(ps profile.PrivacySettings) bool {
 	return *ps.BootstrapWindow
 }
 
-// localInSync compares the daemon's own account with the choices BombeCam
+// localInSync compares the daemon's own account with the choices Osaio Local
 // would send. MACs are canonicalised so a profile's AA-BB-.. and the
 // daemon's aa:bb:.. count as the same camera.
 func localInSync(st netlocal.Status, want []openwrt.Camera, region policy.Region, blockStreamSetup bool, bootstrapWindow bool) bool {
@@ -372,7 +372,7 @@ func outcomeFromError(err error) routerOutcome {
 		o.Code, o.Message = "router_auth", "The router rejected the password. Use the router's admin password (user root)."
 	case errors.Is(err, routerpush.ErrHostKeyChanged):
 		o.Code, o.Message = "router_identity_changed",
-			"This router's identity changed since BombeCam last connected. If you reset or replaced the router, choose \"Forget router\" and connect again; otherwise something else may be answering at this address."
+			"This router's identity changed since Osaio Local last connected. If you reset or replaced the router, choose \"Forget router\" and connect again; otherwise something else may be answering at this address."
 	case errors.Is(err, routerpush.ErrBadAddress):
 		o.Code, o.Message = "invalid_router_address", "Enter the router's address, for example 192.168.8.1."
 	}
@@ -380,7 +380,7 @@ func outcomeFromError(err error) routerOutcome {
 }
 
 // syncRouter brings the router in line with the per-camera choices over
-// BombeCam's key. force sends the list even when it looks unchanged (after
+// Osaio Local's key. force sends the list even when it looks unchanged (after
 // connecting, the router's actual state is unknown).
 func syncRouter(ctx context.Context, streamMgr *StreamManager, pm profile.ProfileManager, force bool) routerOutcome {
 	routerMu.Lock()
@@ -553,7 +553,7 @@ func syncLocalLocked(ctx context.Context, streamMgr *StreamManager, pm profile.P
 	}
 	if !localInSync(st, want, region, ps.BlockStreamSetup, bootstrapWindow(ps)) {
 		return routerOutcome{Code: "local_firewall_state_mismatch",
-			Message: "The local firewall (bombecam-net) answered, but its state does not match what BombeCam asked for. Check that the daemon is running and try again."}
+			Message: "The local firewall (bombecam-net) answered, but its state does not match what Osaio Local asked for. Check that the daemon is running and try again."}
 	}
 	// Only the choice is recorded here: AppliedCameras and AppliedRegion
 	// describe the router, which this backend knows nothing about.
@@ -583,12 +583,12 @@ func syncRouterLocked(ctx context.Context, streamMgr *StreamManager, pm profile.
 		return routerOutcome{OK: true}
 	}
 	if !ps.RouterConnected || prof.RouterKey.IsEmpty() {
-		return routerOutcome{Code: "router_not_connected", Message: "Connect your router so BombeCam can apply this."}
+		return routerOutcome{Code: "router_not_connected", Message: "Connect your router so Osaio Local can apply this."}
 	}
 	ks, err := routerpush.ParseKeySet(prof.RouterKey.Expose())
 	if err != nil {
 		markRouterDisconnected(ctx, pm)
-		return routerOutcome{Code: "router_not_connected", Message: "BombeCam's router key is unreadable. Connect the router again."}
+		return routerOutcome{Code: "router_not_connected", Message: "Osaio Local's router key is unreadable. Connect the router again."}
 	}
 	spec, err := openwrt.ApplySpec(want, policy.Options{BlockStreamSetup: ps.BlockStreamSetup, BootstrapWindow: bootstrapWindow(ps)}, region)
 	if err != nil {
@@ -603,7 +603,7 @@ func syncRouterLocked(ctx context.Context, streamMgr *StreamManager, pm profile.
 		if errors.Is(err, routerpush.ErrAuth) {
 			markRouterDisconnected(ctx, pm)
 			o.Code = "router_password_needed"
-			o.Message = "The router no longer accepts BombeCam's key (it may have been reset). Connect it again with its password."
+			o.Message = "The router no longer accepts Osaio Local's key (it may have been reset). Connect it again with its password."
 		}
 		fmt.Printf("[privacy] router update failed: %s (%v)\n", o.Code, err)
 		return o
@@ -630,17 +630,17 @@ func syncRouterLocked(ctx context.Context, streamMgr *StreamManager, pm profile.
 }
 
 // routerReportMismatch compares what the router script reports after an
-// apply with what BombeCam asked for, so the router's own answer decides.
+// apply with what Osaio Local asked for, so the router's own answer decides.
 func routerReportMismatch(want int, r openwrt.Result) string {
 	if c, ok := r.Fields["cameras"]; ok && c != strconv.Itoa(want) {
-		return fmt.Sprintf("BombeCam asked the router to block %d camera(s), but the router reports %s.", want, c)
+		return fmt.Sprintf("Osaio Local asked the router to block %d camera(s), but the router reports %s.", want, c)
 	}
 	if want == 0 {
 		if r.Block != "" && r.Block != "no" {
-			return "BombeCam asked the router to block no camera, but the router still reports blocking."
+			return "Osaio Local asked the router to block no camera, but the router still reports blocking."
 		}
 		if left, ok := r.Fields["residue"]; ok && left != "0" {
-			return fmt.Sprintf("The router removed the camera list, but %s BombeCam rule(s) are still in its firewall. Restart the router to clear them.", left)
+			return fmt.Sprintf("The router removed the camera list, but %s Osaio Local rule(s) are still in its firewall. Restart the router to clear them.", left)
 		}
 	}
 	return ""
@@ -650,7 +650,7 @@ func routerReportMismatch(want int, r openwrt.Result) string {
 func routerReportSummary(r openwrt.Result) string {
 	s := fmt.Sprintf("blocking %s camera(s)", orDefault(r.Fields["cameras"], "?"))
 	if left, ok := r.Fields["residue"]; ok {
-		s += fmt.Sprintf(", BombeCam rules left in the firewall: %s (checked)", left)
+		s += fmt.Sprintf(", Osaio Local rules left in the firewall: %s (checked)", left)
 	}
 	switch r.Fields["cleared"] {
 	case "yes":
@@ -671,7 +671,7 @@ func routerReportSummary(r openwrt.Result) string {
 func routerReportWarnings(r openwrt.Result) []string {
 	if r.Block == "no" {
 		if _, ok := r.Fields["residue"]; !ok {
-			return []string{"This router's BombeCam script is too old to confirm that its firewall is clean. Press Update router to install the new one, then Check router."}
+			return []string{"This router's Osaio Local script is too old to confirm that its firewall is clean. Press Update router to install the new one, then Check router."}
 		}
 	}
 	return nil
@@ -682,7 +682,7 @@ func routerReportWarnings(r openwrt.Result) []string {
 func routerApplyWarnings(r openwrt.Result) []string {
 	if r.Block == "yes" {
 		if _, ok := r.Fields["cleared"]; !ok {
-			return []string{"This router's BombeCam script doesn't clear connections the cameras opened before the block. Press Update router to install the new one."}
+			return []string{"This router's Osaio Local script doesn't clear connections the cameras opened before the block. Press Update router to install the new one."}
 		}
 	}
 	return nil
@@ -697,7 +697,7 @@ func orDefault(s, d string) string {
 
 // handlePrivacyCheck handles POST /api/v1/privacy/check and (for
 // compatibility) POST /api/v1/privacy/router/check. It asks the active
-// backend for its status: the router over BombeCam's key, or bombecam-net on
+// backend for its status: the router over Osaio Local's key, or bombecam-net on
 // the loopback API. Each answers in its own terms.
 func handlePrivacyCheck(w http.ResponseWriter, r *http.Request, streamMgr *StreamManager) {
 	pm, ok := privacyGuard(w, r, streamMgr)
@@ -762,14 +762,14 @@ func checkRouter(ctx context.Context, pm profile.ProfileManager) (routerOutcome,
 	}
 	ks, err := routerpush.ParseKeySet(prof.RouterKey.Expose())
 	if err != nil {
-		return routerOutcome{Code: "router_not_connected", Message: "BombeCam's router key is unreadable. Connect the router again."}, openwrt.Result{}
+		return routerOutcome{Code: "router_not_connected", Message: "Osaio Local's router key is unreadable. Connect the router again."}, openwrt.Result{}
 	}
 	res, err := routerRun(ctx, routerpush.Target{Address: ps.RouterAddress, User: ps.RouterUser, Signers: ks.Signers(),
 		PinnedHostKey: ps.RouterHostKey, PinnedHostKeyType: ps.RouterHostKeyType}, openwrt.GateStatus, nil)
 	if err != nil {
 		o := outcomeFromError(err)
 		if errors.Is(err, routerpush.ErrAuth) {
-			o.Code, o.Message = "router_password_needed", "The router no longer accepts BombeCam's key. Connect it again with its password."
+			o.Code, o.Message = "router_password_needed", "The router no longer accepts Osaio Local's key. Connect it again with its password."
 		}
 		return o, openwrt.Result{}
 	}
@@ -954,7 +954,7 @@ func privacyStatus(ctx context.Context, streamMgr *StreamManager, pm profile.Pro
 	}
 	notReady := ""
 	if len(waiting) > 0 {
-		notReady = fmt.Sprintf("BombeCam hasn't learned the network (MAC) address of %s yet. "+
+		notReady = fmt.Sprintf("Osaio Local hasn't learned the network (MAC) address of %s yet. "+
 			"It appears once the camera has streamed to this PC over your local network; open its live view once.",
 			strings.Join(waiting, ", "))
 	}
@@ -1162,7 +1162,7 @@ func handlePrivacyCamera(w http.ResponseWriter, r *http.Request, streamMgr *Stre
 		}
 	}
 	if !found {
-		writeJSON(w, http.StatusNotFound, map[string]any{"error": "unknown_camera", "message": "That camera isn't set up in BombeCam."})
+		writeJSON(w, http.StatusNotFound, map[string]any{"error": "unknown_camera", "message": "That camera isn't set up in Osaio Local."})
 		return
 	}
 	if _, err := pm.Update(r.Context(), func(p *profile.Profile) error {
@@ -1277,7 +1277,7 @@ func statusForOutcome(o routerOutcome) int {
 }
 
 // connectRouter uploads the router script over the password, installs
-// BombeCam's key and then applies the current choices over the key. If the
+// Osaio Local's key and then applies the current choices over the key. If the
 // router won't accept the key, the choices are applied over the password
 // instead and the router is left "not connected" (each change then asks for
 // the password).
@@ -1310,7 +1310,7 @@ func connectRouter(ctx context.Context, streamMgr *StreamManager, pm profile.Pro
 	if ks == nil {
 		var err error
 		if ks, err = newRouterKeySet(); err != nil {
-			return routerOutcome{Code: "internal_error", Message: "Couldn't create BombeCam's router key: " + err.Error()}, routerpush.Result{}
+			return routerOutcome{Code: "internal_error", Message: "Couldn't create Osaio Local's router key: " + err.Error()}, routerpush.Result{}
 		}
 	}
 	passwordTarget := routerpush.Target{Address: addr, User: user, Password: req.RouterPassword,
@@ -1349,9 +1349,9 @@ func connectRouter(ctx context.Context, streamMgr *StreamManager, pm profile.Pro
 	}); err != nil {
 		// The key is on the router but not in the profile: the next sync
 		// would try a key we no longer have. Say so plainly.
-		return routerOutcome{Code: "save_failed", Message: "The router accepted BombeCam's key, but the profile could not be saved: " + err.Error()}, res
+		return routerOutcome{Code: "save_failed", Message: "The router accepted Osaio Local's key, but the profile could not be saved: " + err.Error()}, res
 	}
-	fmt.Printf("[privacy] router %s connected (%s); BombeCam's key installed\n", addr, result.Firewall)
+	fmt.Printf("[privacy] router %s connected (%s); Osaio Local's key installed\n", addr, result.Firewall)
 	connectOutput := res.Output
 
 	o := syncRouterLocked(ctx, streamMgr, pm, true)
@@ -1359,7 +1359,7 @@ func connectRouter(ctx context.Context, streamMgr *StreamManager, pm profile.Pro
 		// The router took the key but won't let it in (e.g. key logins
 		// disabled). Apply over the password this once.
 		o = applyOverPassword(ctx, streamMgr, pm, passwordTarget, res.HostKey, res.HostKeyType)
-		o.Warnings = append(o.Warnings, "The router doesn't accept BombeCam's key, so each change will ask for the router password.")
+		o.Warnings = append(o.Warnings, "The router doesn't accept Osaio Local's key, so each change will ask for the router password.")
 	}
 	o.Output = strings.TrimSpace(connectOutput + "\n" + o.Output)
 	if o.Firewall == "" {
@@ -1369,7 +1369,7 @@ func connectRouter(ctx context.Context, streamMgr *StreamManager, pm profile.Pro
 }
 
 // applyOverPassword applies the current choices with the uploaded script
-// over the password (routers that refuse BombeCam's key).
+// over the password (routers that refuse Osaio Local's key).
 func applyOverPassword(ctx context.Context, streamMgr *StreamManager, pm profile.ProfileManager, t routerpush.Target, hostKey, hostKeyType string) routerOutcome {
 	t.PinnedHostKey, t.PinnedHostKeyType = hostKey, hostKeyType
 	cams, learned := collectPrivacyCameras(ctx, streamMgr, pm)
@@ -1431,7 +1431,7 @@ func handleRouterConnect(w http.ResponseWriter, r *http.Request, streamMgr *Stre
 }
 
 // handleRouterDisconnect handles POST /api/v1/privacy/router/disconnect: it
-// removes everything BombeCam put on the router (rules and key) over the key,
+// removes everything Osaio Local put on the router (rules and key) over the key,
 // then forgets the router and sets every camera to not blocked.
 func handleRouterDisconnect(w http.ResponseWriter, r *http.Request, streamMgr *StreamManager) {
 	pm, ok := privacyGuard(w, r, streamMgr)
@@ -1451,7 +1451,7 @@ func handleRouterDisconnect(w http.ResponseWriter, r *http.Request, streamMgr *S
 		"manual_remove_command": "bombecam-router uninstall", "status": privacyStatus(r.Context(), streamMgr, pm)})
 }
 
-// uninstallFromRouter runs the gate's uninstall over BombeCam's key.
+// uninstallFromRouter runs the gate's uninstall over Osaio Local's key.
 func uninstallFromRouter(ctx context.Context, pm profile.ProfileManager) routerOutcome {
 	routerMu.Lock()
 	defer routerMu.Unlock()
@@ -1465,18 +1465,18 @@ func uninstallFromRouter(ctx context.Context, pm profile.ProfileManager) routerO
 			return routerOutcome{OK: true} // nothing on any router
 		}
 		return routerOutcome{Code: "router_not_connected",
-			Message: "BombeCam can't reach the router without its password. Connect the router first, or remove the rules by hand with: bombecam-router uninstall"}
+			Message: "Osaio Local can't reach the router without its password. Connect the router first, or remove the rules by hand with: bombecam-router uninstall"}
 	}
 	ks, err := routerpush.ParseKeySet(prof.RouterKey.Expose())
 	if err != nil {
-		return routerOutcome{Code: "router_not_connected", Message: "BombeCam's router key is unreadable. Remove the rules by hand with: bombecam-router uninstall"}
+		return routerOutcome{Code: "router_not_connected", Message: "Osaio Local's router key is unreadable. Remove the rules by hand with: bombecam-router uninstall"}
 	}
 	res, err := routerRun(ctx, routerpush.Target{Address: ps.RouterAddress, User: ps.RouterUser, Signers: ks.Signers(),
 		PinnedHostKey: ps.RouterHostKey, PinnedHostKeyType: ps.RouterHostKeyType}, openwrt.GateUninstall, nil)
 	if err != nil {
 		o := outcomeFromError(err)
 		if errors.Is(err, routerpush.ErrAuth) {
-			o.Code, o.Message = "router_password_needed", "The router no longer accepts BombeCam's key. Remove the rules by hand with: bombecam-router uninstall"
+			o.Code, o.Message = "router_password_needed", "The router no longer accepts Osaio Local's key. Remove the rules by hand with: bombecam-router uninstall"
 		}
 		return o
 	}
@@ -1488,11 +1488,11 @@ func uninstallFromRouter(ctx context.Context, pm profile.ProfileManager) routerO
 		fmt.Printf("[privacy] router %s: %s\n", ps.RouterAddress, msg)
 		return routerOutcome{Code: "router_state_mismatch", Message: msg, Output: res.Output, Firewall: result.Firewall}
 	}
-	fmt.Printf("[privacy] BombeCam removed from router %s (%s)\n", ps.RouterAddress, routerReportSummary(result))
+	fmt.Printf("[privacy] Osaio Local removed from router %s (%s)\n", ps.RouterAddress, routerReportSummary(result))
 	return routerOutcome{OK: true, Changed: true, Output: res.Output, Firewall: result.Firewall}
 }
 
-// forgetRouter drops the router's address, identity and BombeCam's key. With
+// forgetRouter drops the router's address, identity and Osaio Local's key. With
 // unblock, every camera is also set to not blocked (the router no longer has
 // rules); without it the choices are kept for the next router.
 func forgetRouter(ctx context.Context, pm profile.ProfileManager, unblock bool) error {
@@ -1511,7 +1511,7 @@ func forgetRouter(ctx context.Context, pm profile.ProfileManager, unblock bool) 
 }
 
 // handlePrivacyForgetRouter handles POST /api/v1/privacy/forget-router: after a
-// router reset or replacement, forget its address, identity and BombeCam's key
+// router reset or replacement, forget its address, identity and Osaio Local's key
 // without contacting it. The per-camera choices are kept.
 func handlePrivacyForgetRouter(w http.ResponseWriter, r *http.Request, streamMgr *StreamManager) {
 	pm, ok := privacyGuard(w, r, streamMgr)

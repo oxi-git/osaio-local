@@ -31,28 +31,28 @@ type Profile struct {
 	Accounts   []CloudCredentials       `json:"accounts,omitempty"`
 	Cameras    map[string]CameraProfile `json:"cameras"`
 	Connection ConnectionParameters     `json:"connection"`
-	// RouterKey is BombeCam's private SSH key set for the router (see
+	// RouterKey is Osaio Local's private SSH key set for the router (see
 	// routerpush.KeySet). On the router it can only run the script's gate
 	// command. Never marshalled except into the encrypted profile.
 	RouterKey SecretString `json:"-"`
 	// Integrations holds the Frigate / Home Assistant settings.
 	Integrations IntegrationSettings `json:"integrations"`
-	// Users are BombeCam's own sign-ins. Today that is one administrator.
+	// Users are Osaio Local's own sign-ins. Today that is one administrator.
 	// The list (with a role per user) leaves room for dependent profiles
 	// later, each with its own Osaio logins and cameras; Osaio logins never
-	// sign anyone in to BombeCam. Never marshalled except into the
+	// sign anyone in to Osaio Local. Never marshalled except into the
 	// encrypted profile.
 	Users []UserProfile `json:"-"`
-	// Security holds how BombeCam's own sign-in is used.
+	// Security holds how Osaio Local's own sign-in is used.
 	Security SecuritySettings `json:"security"`
 }
 
-// Roles of BombeCam users.
+// Roles of Osaio Local users.
 const (
 	RoleAdmin = "admin"
 )
 
-// UserProfile is one BombeCam sign-in.
+// UserProfile is one Osaio Local sign-in.
 type UserProfile struct {
 	ID   string `json:"id"`
 	Name string `json:"name"`
@@ -67,7 +67,7 @@ type UserProfile struct {
 	// RecoveryCodes are hashes of the unused one-time recovery codes.
 	RecoveryCodes []string `json:"-"`
 	// PasswordHint is the user's own reminder, shown under "Forgot the
-	// password?" on the PC running BombeCam only.
+	// password?" on the PC running Osaio Local only.
 	PasswordHint string    `json:"-"`
 	CreatedAt    time.Time `json:"created_at"`
 }
@@ -77,7 +77,7 @@ func (u UserProfile) TwoStep() bool { return !u.TOTPSecret.IsEmpty() }
 
 // SecuritySettings are the administrator's sign-in choices.
 type SecuritySettings struct {
-	// RequireLocalSignIn asks for the sign-in on the PC running BombeCam
+	// RequireLocalSignIn asks for the sign-in on the PC running Osaio Local
 	// too. Other devices always have to sign in.
 	RequireLocalSignIn bool `json:"require_local_sign_in,omitempty"`
 }
@@ -156,7 +156,7 @@ const (
 
 // PrivacySettings records "Block cloud video": which cameras should be
 // blocked, and what the active backend was last set to. The router's
-// password is never stored. Connecting the router once installs BombeCam's
+// password is never stored. Connecting the router once installs Osaio Local's
 // own restricted key (Profile.RouterKey) for later changes.
 type PrivacySettings struct {
 	// Backend is where the rules are applied ("router" or "local"). Empty
@@ -173,17 +173,17 @@ type PrivacySettings struct {
 	BlockCloudVideo *bool     `json:"block_cloud_video,omitempty"`
 	AppliedAt       time.Time `json:"applied_at,omitempty"`
 	RouterAddress   string    `json:"router_address,omitempty"`
-	// LastRouterAddress is the router BombeCam last connected to. It stays
+	// LastRouterAddress is the router Osaio Local last connected to. It stays
 	// after Disconnect so the next Connect router suggests the same one.
 	LastRouterAddress string `json:"last_router_address,omitempty"`
 	RouterUser        string `json:"router_user,omitempty"`
 	// RouterHostKey is the router's SSH host key fingerprint, pinned the
-	// first time BombeCam connects, so a different device cannot pose as it.
+	// first time Osaio Local connects, so a different device cannot pose as it.
 	RouterHostKey     string   `json:"router_host_key,omitempty"`
 	RouterHostKeyType string   `json:"router_host_key_type,omitempty"` // e.g. "ssh-ed25519"
 	RouterFirewall    string   `json:"router_firewall,omitempty"`      // "fw4" or "fw3"
 	AppliedCameras    []string `json:"applied_cameras,omitempty"`      // MACs the router blocks
-	// RouterConnected: BombeCam's key is installed on the router, so camera
+	// RouterConnected: Osaio Local's key is installed on the router, so camera
 	// changes apply without the password.
 	RouterConnected     bool   `json:"router_connected,omitempty"`
 	RouterScriptVersion string `json:"router_script_version,omitempty"`
@@ -197,7 +197,7 @@ type PrivacySettings struct {
 	// "eu"). The firewall allowlist trusts only that region's servers.
 	// Empty means the default (US).
 	Region string `json:"region,omitempty"`
-	// AppliedRegion is the region the router last applied. It lets BombeCam
+	// AppliedRegion is the region the router last applied. It lets Osaio Local
 	// notice a changed choice and reapply even when the camera list is stable.
 	AppliedRegion string `json:"applied_region,omitempty"`
 }

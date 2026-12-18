@@ -196,7 +196,7 @@ func main() {
 	fs := flag.NewFlagSet(subcmd, flag.ExitOnError)
 	fs.StringVar(&o.stateDir, "state-dir", getEnvOrDefault("BOMBECAM_STATE_DIR", netstack.DefaultStateDir), "state directory")
 	fs.Var(&o.cameras, "camera", `camera as "Name=MAC" (repeatable; or CAMERA_MAC, comma-separated)`)
-	fs.BoolVar(&o.blockSetup, "block-stream-setup", os.Getenv("BOMBECAM_BLOCK_STREAM_SETUP") == "1", "also block Osaio's stream-setup server (may stop BombeCam starting local streams)")
+	fs.BoolVar(&o.blockSetup, "block-stream-setup", os.Getenv("BOMBECAM_BLOCK_STREAM_SETUP") == "1", "also block Osaio's stream-setup server (may stop Osaio Local starting local streams)")
 	fs.BoolVar(&o.bootstrapWin, "bootstrap-window", os.Getenv("BOMBECAM_BOOTSTRAP_WINDOW") != "0", "allow the stream-setup hosts only inside a 120s window per attempt instead of always (default on)")
 	fs.StringVar(&o.region, "region", getEnvOrDefault("BOMBECAM_REGION", string(policy.DefaultRegion)), `Osaio region: "us" or "eu"`)
 	fs.BoolVar(&o.masq, "masquerade", os.Getenv("BOMBECAM_MASQUERADE") == "1", "also add return-path NAT (only if this box routes the camera subnet and has no NAT of its own)")
@@ -294,7 +294,7 @@ func main() {
 }
 
 func printUsage() {
-	fmt.Println(`BombeCam camera firewall for Linux routers (bombecam-net)
+	fmt.Println(`Osaio Local camera firewall for Linux routers (bombecam-net)
 
 "Block cloud video" for the cameras you list with --camera
   yes: each listed camera can still reach the Osaio control server (app
@@ -302,7 +302,7 @@ func printUsage() {
        handshake, all sharing a ~4 KB/s cap per camera. Everything else from
        the camera to the internet, including IPv6, is dropped. Cameras you
        don't list are not affected.
-  no:  BombeCam's rules are removed; the cameras work normally.
+  no:  Osaio Local's rules are removed; the cameras work normally.
 
 ` + policy.Headline + `
 
@@ -317,7 +317,7 @@ Usage:
 
 Flags:
   --camera              "Name=MAC" (repeatable) or CAMERA_MAC="Name=MAC,..."
-  --block-stream-setup  also block Osaio's stream-setup server (narrower; BombeCam may not be able to start local streams)
+  --block-stream-setup  also block Osaio's stream-setup server (narrower; Osaio Local may not be able to start local streams)
   --region              Osaio region for the allowlist: "us" (default) or "eu" (also BOMBECAM_REGION)
   --state-dir           persistent state directory (default /var/lib/bombecam)
   --masquerade          add return-path NAT (only for a box that routes the camera subnet without NAT of its own)
@@ -418,7 +418,7 @@ func runSetBlock(o options, block bool) {
 		fmt.Println("    The rules are loaded. That does not prove this router is on the camera's")
 		fmt.Println("    path; run bombecam-verify or the verification checklist for that.")
 	} else {
-		fmt.Println("[+] Block cloud video: NO. BombeCam's rules are removed; the camera works normally.")
+		fmt.Println("[+] Block cloud video: NO. Osaio Local's rules are removed; the camera works normally.")
 	}
 	fmt.Printf("    Ruleset hash: %s\n", m.GetLastHash())
 }
@@ -649,7 +649,7 @@ func runDaemon(o options) {
 			fmt.Printf("[-] LAN forwarding requested but no interface matches camera_subnet %q; continuing without it. Set CAMERA_VLAN_IF to the interface facing the camera network.\n", o.cameraSubnet)
 		}
 	}
-	fmt.Printf("[+] BombeCam camera firewall daemon. Saved setting: Block cloud video = %s (%s)\n", yesNo(block), state.Status)
+	fmt.Printf("[+] Osaio Local camera firewall daemon. Saved setting: Block cloud video = %s (%s)\n", yesNo(block), state.Status)
 	if state.Notes != "" {
 		fmt.Printf("    %s\n", state.Notes)
 	}

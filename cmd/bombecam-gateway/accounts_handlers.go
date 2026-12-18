@@ -11,7 +11,7 @@ import (
 	"github.com/Fever-r/BombeCam/pkg/profile"
 )
 
-// Osaio logins. BombeCam has no account of its own: it keeps a pool of Osaio
+// Osaio logins. Osaio Local has no account of its own: it keeps a pool of Osaio
 // logins, stored encrypted on this computer, and uses each one only to find
 // and reach the cameras it can see. Every login is equal: each can be signed
 // in again, searched for more cameras, or removed with its cameras. The first
@@ -99,7 +99,7 @@ func handleAccountsList(w http.ResponseWriter, r *http.Request, streamMgr *Strea
 	writeJSON(w, http.StatusOK, map[string]any{"accounts": out, "needs_attention": attention})
 }
 
-// signInFailure is a sign-in Osaio refused or BombeCam could not save.
+// signInFailure is a sign-in Osaio refused or Osaio Local could not save.
 type signInFailure struct {
 	HTTP    int
 	Code    string
@@ -216,7 +216,7 @@ func handleAccountSignIn(w http.ResponseWriter, r *http.Request, sessionMgr *Ses
 }
 
 // countrySession is the session whose country a sign-in may reuse: the
-// login's own, or (for a login BombeCam has not seen) the start-up default.
+// login's own, or (for a login Osaio Local has not seen) the start-up default.
 func countrySession(reg *SessionRegistry, email string) *SessionManager {
 	if sm, ok := reg.Get(email); ok {
 		return sm

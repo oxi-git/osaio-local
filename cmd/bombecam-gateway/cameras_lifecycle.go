@@ -241,7 +241,7 @@ func handleCameraAdd(w http.ResponseWriter, r *http.Request, streamMgr *StreamMa
 
 // handleCameraRemove un-enrolls one camera: it stops the local stream, drops
 // the camera from storage and, if the router blocks it, removes it from the
-// router too (over BombeCam's router key; without a connected router the reply
+// router too (over Osaio Local's router key; without a connected router the reply
 // says the router still has it).
 //
 // DELETE /api/v1/cameras/{id}
@@ -285,7 +285,7 @@ func handleCameraRemove(w http.ResponseWriter, r *http.Request, camID string, st
 		}
 	}
 
-	note := "BombeCam did not change this camera's internet access."
+	note := "Osaio Local did not change this camera's internet access."
 	var router *routerOutcome
 	stillOnRouter := false
 	if onRouter && pm != nil {
@@ -301,7 +301,7 @@ func handleCameraRemove(w http.ResponseWriter, r *http.Request, camID string, st
 			note = "Your router still limits this camera. Connect the router in the Firewall tab to update it."
 		default:
 			stillOnRouter = true
-			note = "Your router still limits this camera: " + o.Message + " BombeCam will update the router when it can reach it."
+			note = "Your router still limits this camera: " + o.Message + " Osaio Local will update the router when it can reach it."
 		}
 	}
 	kickIntegrations()

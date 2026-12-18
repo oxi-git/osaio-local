@@ -17,7 +17,7 @@ import (
 
 const (
 	runKeyPath   = `Software\Microsoft\Windows\CurrentVersion\Run`
-	runValueName = "BombeCam"
+	runValueName = "Osaio Local"
 )
 
 func autostartSupported() bool { return true }
@@ -34,7 +34,7 @@ func autostartCommand() (string, error) {
 	return `"` + exe + `" -startup`, nil
 }
 
-// autostartStatus reports whether BombeCam starts with Windows, and whether
+// autostartStatus reports whether Osaio Local starts with Windows, and whether
 // the entry starts this copy (it may point to an older version's folder).
 func autostartStatus() (enabled, thisCopy bool, command string) {
 	k, err := registry.OpenKey(registry.CURRENT_USER, runKeyPath, registry.QUERY_VALUE)

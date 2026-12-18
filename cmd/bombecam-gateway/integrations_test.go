@@ -30,8 +30,8 @@ func TestIntegrations_EmbeddedUI_StaticAssetServing(t *testing.T) {
 		expectedType string
 		contains     string
 	}{
-		{"/", http.StatusOK, "text/html", "<title>BombeCam</title>"},
-		{"/index.html", http.StatusOK, "text/html", "<title>BombeCam</title>"},
+		{"/", http.StatusOK, "text/html", "<title>Osaio Local</title>"},
+		{"/index.html", http.StatusOK, "text/html", "<title>Osaio Local</title>"},
 		{"/style.css", http.StatusOK, "text/css", "--bg-body"},
 		{"/app.js", http.StatusOK, "javascript", "fetchCSRFToken"},
 		{"/hls.min.js", http.StatusOK, "javascript", "Hls"},

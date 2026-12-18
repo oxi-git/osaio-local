@@ -1,4 +1,4 @@
-"""Camera platform for the BombeCam integration."""
+"""Camera platform for the Osaio Local integration."""
 
 from __future__ import annotations
 

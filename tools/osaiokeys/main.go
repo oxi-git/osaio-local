@@ -1,5 +1,5 @@
 // Command osaiokeys watches and refreshes the Osaio pair built into
-// BombeCam releases.
+// Osaio Local releases.
 //
 // Upstream publishes the current pair inside their released binaries (the
 // values travel obscured in the binary; nothing else carries them). This
@@ -22,8 +22,8 @@
 //
 // Get the binary to feed it with:
 //
-//	docker pull ghcr.io/fever-r/bombecam-gateway:latest
-//	cid=$(docker create ghcr.io/fever-r/bombecam-gateway:latest)
+//	docker pull ghcr.io/fever-r/osaio-local-gateway:latest
+//	cid=$(docker create ghcr.io/fever-r/osaio-local-gateway:latest)
 //	docker cp "$cid:/usr/local/bin/bombecam-gateway" ./bombecam-gateway
 //	docker rm "$cid"
 //

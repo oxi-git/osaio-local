@@ -33,7 +33,7 @@ func TestChangelogSection(t *testing.T) {
 // the fixed timestamp, so the same source gives the same archives.
 func TestArchivesKeepModesAndTime(t *testing.T) {
 	stamp := time.Unix(1790000000, 0)
-	files := []entry{{"BombeCam-1.0.0-x/bombecam-gateway", 0o755, []byte("bin")}, {"BombeCam-1.0.0-x/LICENSE", 0o644, []byte("text")}}
+	files := []entry{{"OsaioLocal-1.0.0-x/bombecam-gateway", 0o755, []byte("bin")}, {"OsaioLocal-1.0.0-x/LICENSE", 0o644, []byte("text")}}
 
 	var tgz bytes.Buffer
 	if err := writeTarGz(&tgz, files, stamp); err != nil {

@@ -1,15 +1,15 @@
-"""Config flow tests for the BombeCam integration."""
+"""Config flow tests for the Osaio Local integration."""
 
 from __future__ import annotations
 
 from homeassistant import config_entries
 from homeassistant.data_entry_flow import FlowResultType
 
-from custom_components.bombecam.api import (
+from custom_components.osaio_local.api import (
     BombeCamAuthError,
     BombeCamConnectionError,
 )
-from custom_components.bombecam.const import (
+from custom_components.osaio_local.const import (
     CONF_CODE,
     CONF_PASSWORD,
     CONF_TOKEN,
@@ -40,7 +40,7 @@ async def test_user_flow_creates_entry(hass, mock_client):
     await hass.async_block_till_done()
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert result["title"] == "BombeCam (192.0.2.10:8654)"
+    assert result["title"] == "Osaio Local (192.0.2.10:8654)"
     assert result["data"] == {
         CONF_URL: NORMALIZED_URL,
         CONF_TOKEN: "test-token",

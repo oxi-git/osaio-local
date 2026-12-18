@@ -13,9 +13,9 @@ mkdir -p "$out"
 out="$(cd "$out" && pwd)"
 cd "$downloads"
 
-set -- BombeCam-*-linux-"$arch".tar.gz
+set -- OsaioLocal-*-linux-"$arch".tar.gz
 if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then
-    echo "the downloads need exactly one BombeCam-*-linux-$arch.tar.gz" >&2
+    echo "the downloads need exactly one OsaioLocal-*-linux-$arch.tar.gz" >&2
     exit 1
 fi
 archive="$1"

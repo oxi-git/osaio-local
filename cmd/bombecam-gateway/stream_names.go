@@ -160,7 +160,7 @@ func aliasSource(rtspPort int, cameraID string) string {
 	return fmt.Sprintf("rtsp://127.0.0.1:%d/%s", rtspPort, cameraID)
 }
 
-// isBombeCamAlias recognises the relay paths BombeCam adds.
+// isBombeCamAlias recognises the relay paths Osaio Local adds.
 func isBombeCamAlias(p mediamtx.ConfigPath) bool {
 	if !p.SourceOnDemand || !strings.HasPrefix(p.Source, "rtsp://127.0.0.1:") {
 		return false
@@ -171,9 +171,9 @@ func isBombeCamAlias(p mediamtx.ConfigPath) bool {
 }
 
 // aliasUpToDate reports whether an existing relay path already matches the
-// configuration BombeCam wants: same source and the same on-demand timeouts.
+// configuration Osaio Local wants: same source and the same on-demand timeouts.
 // MediaMTX reports its defaults for fields the path does not set, so a path
-// created by an older BombeCam keeps its 10 s timeouts until it is patched.
+// created by an older Osaio Local keeps its 10 s timeouts until it is patched.
 func aliasUpToDate(p mediamtx.ConfigPath, src string) bool {
 	return p.Source == src &&
 		p.SourceOnDemandStartTimeout == mediamtx.RelayStartTimeout &&

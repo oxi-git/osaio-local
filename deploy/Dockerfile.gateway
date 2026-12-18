@@ -1,7 +1,7 @@
 # ==============================================================================
-# BombeCam - Media & Control Gateway Dockerfile
+# Osaio Local - Media & Control Gateway Dockerfile
 #
-# The published image (ghcr.io/fever-r/bombecam-gateway, what
+# The published image (ghcr.io/fever-r/osaio-local-gateway, what
 # deploy/docker-compose.yml runs) is made by the release workflow from the
 # Linux downloads. Building it yourself compiles the source instead, from the
 # top of the source folder:
@@ -49,9 +49,9 @@ FROM ${GATEWAY_FROM} AS gateway
 # Minimal runtime with FFmpeg
 FROM alpine:3.22
 
-LABEL org.opencontainers.image.title="BombeCam Gateway" \
-      org.opencontainers.image.description="BombeCam Media & Control Gateway" \
-      org.opencontainers.image.vendor="BombeCam contributors" \
+LABEL org.opencontainers.image.title="Osaio Local Gateway" \
+      org.opencontainers.image.description="Osaio Local Media & Control Gateway" \
+      org.opencontainers.image.vendor="Osaio Local contributors" \
       org.opencontainers.image.licenses="MIT"
 
 RUN apk add --no-cache ffmpeg ca-certificates tzdata

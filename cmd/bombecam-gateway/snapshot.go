@@ -29,7 +29,7 @@ const (
 	snapshotStaleFor = 60 * time.Second
 )
 
-var errNoFFmpeg = errors.New("snapshots need FFmpeg on this PC (winget install Gyan.FFmpeg), then restart BombeCam")
+var errNoFFmpeg = errors.New("snapshots need FFmpeg on this PC (winget install Gyan.FFmpeg), then restart Osaio Local")
 
 type snapEntry struct {
 	jpeg []byte    // result of the last attempt (nil when it failed)
@@ -262,7 +262,7 @@ func snapshotLANHandler(sm *StreamManager) http.Handler {
 		if user, pass := sm.StreamCredentials(); user != "" {
 			u, p, ok := r.BasicAuth()
 			if !ok || subtle.ConstantTimeCompare([]byte(u), []byte(user)) != 1 || subtle.ConstantTimeCompare([]byte(p), []byte(pass)) != 1 {
-				w.Header().Set("WWW-Authenticate", `Basic realm="BombeCam"`)
+				w.Header().Set("WWW-Authenticate", `Basic realm="Osaio Local"`)
 				http.Error(w, "stream user name and password required", http.StatusUnauthorized)
 				return
 			}

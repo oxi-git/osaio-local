@@ -10,7 +10,7 @@ import (
 	"time"
 )
 
-// After BombeCam restarts, the browser only has a fresh (visitor) session.
+// After Osaio Local restarts, the browser only has a fresh (visitor) session.
 // On this PC that session, with its CSRF token, may change the Firewall and
 // the Frigate / Home Assistant settings without signing in again. A foreign
 // web page (other Origin) is still refused.

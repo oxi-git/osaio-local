@@ -265,7 +265,7 @@ type frigateIntegrationResponse struct {
 // frigateOptions shape the generated YAML.
 type frigateOptions struct {
 	Roles []string
-	// BrowserAudio: BombeCam publishes a G.711 copy of the sound (FFmpeg on
+	// BrowserAudio: Osaio Local publishes a G.711 copy of the sound (FFmpeg on
 	// this PC), which go2rtc hands to WebRTC viewers as is. Without it,
 	// go2rtc makes Opus with Frigate's own FFmpeg.
 	BrowserAudio bool
@@ -313,19 +313,19 @@ func generateFrigateYAML(cameras map[string]frigateCameraConfig, o frigateOption
 	sort.Strings(keys)
 
 	if o.NewConfig {
-		sb.WriteString("# Frigate configuration made by BombeCam (checked against Frigate " + FrigateDocsVersion + ").\n")
+		sb.WriteString("# Frigate configuration made by Osaio Local (checked against Frigate " + FrigateDocsVersion + ").\n")
 		sb.WriteString("# Home Assistant's Frigate integration needs MQTT: set enabled to true and\n")
 		sb.WriteString("# add host: <your MQTT broker's address>.\n")
 		sb.WriteString("mqtt:\n  enabled: false\n\n")
 		// Frigate keeps only alerts and detections unless told otherwise
 		sb.WriteString("record:\n  enabled: true\n  motion:\n    days: 7 # keep footage with motion for a week\n\n")
 	} else {
-		sb.WriteString("# BombeCam cameras for Frigate (checked against Frigate " + FrigateDocsVersion + ").\n")
+		sb.WriteString("# Osaio Local cameras for Frigate (checked against Frigate " + FrigateDocsVersion + ").\n")
 		sb.WriteString("# Add these to your Frigate config. If it already has a go2rtc: or cameras:\n")
 		sb.WriteString("# section, put these entries under the existing one: each key may appear once.\n")
 	}
 	if len(keys) == 0 {
-		sb.WriteString("# No cameras have been added to BombeCam yet.\n")
+		sb.WriteString("# No cameras have been added to Osaio Local yet.\n")
 		return sb.String()
 	}
 
@@ -380,7 +380,7 @@ func parseRoles(r *http.Request) []string {
 	return roles
 }
 
-// browserAudioAvailable reports whether BombeCam adds the G.711 copy of the
+// browserAudioAvailable reports whether Osaio Local adds the G.711 copy of the
 // sound (it needs FFmpeg on this PC and the built-in publisher).
 func browserAudioAvailable(sm *StreamManager) bool {
 	sm.mu.RLock()
@@ -477,7 +477,7 @@ type haGenericCamera struct {
 }
 
 // haControls says how Home Assistant reaches the camera controls: through
-// MQTT discovery. BombeCam's REST control API is only on this PC.
+// MQTT discovery. Osaio Local's REST control API is only on this PC.
 type haControls struct {
 	MQTTDiscovery bool   `json:"mqtt_discovery"`
 	Note          string `json:"note"`
@@ -517,9 +517,9 @@ type haIntegrationResponse struct {
 func haControlsInfo() haControls {
 	s := currentIntegrationSettings()
 	if s.MQTT.Enabled {
-		return haControls{MQTTDiscovery: true, Note: "Controls and status appear in Home Assistant through MQTT discovery (device \"BombeCam <camera>\")."}
+		return haControls{MQTTDiscovery: true, Note: "Controls and status appear in Home Assistant through MQTT discovery (device \"Osaio Local <camera>\")."}
 	}
-	return haControls{Note: "Turn on Home Assistant MQTT on BombeCam's Frigate / Home Assistant page to get the camera controls in Home Assistant."}
+	return haControls{Note: "Turn on Home Assistant MQTT on Osaio Local's Frigate / Home Assistant page to get the camera controls in Home Assistant."}
 }
 
 // haSetupSteps is the Generic Camera walk-through for one camera.
@@ -595,7 +595,7 @@ func handleHomeAssistantIntegration(w http.ResponseWriter, r *http.Request, stre
 		out = append(out, cam)
 	}
 	if len(cams) == 0 {
-		all.WriteString("No cameras have been added to BombeCam yet.\n")
+		all.WriteString("No cameras have been added to Osaio Local yet.\n")
 	}
 	if f := wantFormat(r); f == "yaml" || f == "text" {
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")

@@ -90,7 +90,7 @@ func registerOperatorRoutes(mux *http.ServeMux, sessionMgr *SessionManager, stre
 
 // handleOperatorToken exchanges verified operator credentials for an API token.
 // The administrator's name and password (and two-step code, if on) are the only
-// credentials that grant access to BombeCam; an Osaio login never does.
+// credentials that grant access to Osaio Local; an Osaio login never does.
 func handleOperatorToken(w http.ResponseWriter, r *http.Request, streamMgr *StreamManager) {
 	if r.Method != http.MethodPost {
 		http.Error(w, "POST required", http.StatusMethodNotAllowed)

@@ -15,7 +15,7 @@ const Version = "1.2.0"
 // Region selects which Osaio cloud endpoints the allowlist trusts. A camera
 // enrolled in the EU talks to different hosts than one enrolled in the US, so
 // the allowlist has to match the account region or the camera loses its
-// control channel (and BombeCam loses local stream setup).
+// control channel (and Osaio Local loses local stream setup).
 type Region string
 
 const (
@@ -140,10 +140,10 @@ const (
 	ControlPort = 8883
 
 	// StreamSetupHost is Osaio's WebRTC signaling server. Each new live
-	// session, including BombeCam's own local ones, is introduced through it.
+	// session, including Osaio Local's own local ones, is introduced through it.
 	// It was observed carrying connection setup (a few KB). The rules
 	// cannot inspect encrypted contents or guarantee that an allowed endpoint
-	// never carries image data. Allowed by default so BombeCam can keep starting local streams;
+	// never carries image data. Allowed by default so Osaio Local can keep starting local streams;
 	// Options.BlockStreamSetup removes it.
 	StreamSetupHost = "wss-us.osaio.net"
 	StreamSetupPort = 443
@@ -162,7 +162,7 @@ const (
 )
 
 // BootstrapSeconds is how long a camera's cloud path stays reachable each
-// time BombeCam starts a live session with it, measured from the start of the
+// time Osaio Local starts a live session with it, measured from the start of the
 // attempt. The camera needs that time for the intro, the SDP answer and the
 // first media packets; a camera whose session never starts gets the time back
 // on the next attempt. The kernel closes the window by itself (an nft set
@@ -187,7 +187,7 @@ var MediaDropIDs = []string{MediaDropSetup, MediaDropIngress, MediaDropIngressH,
 // HeadlineCredential is the shown sentence when the bootstrap window is on:
 // what the rules guarantee once it closes. What the camera sent before it
 // closed stays described by Headline.
-const HeadlineCredential = "A camera's cloud stream path closes %d s after BombeCam starts a session with it. Controls, DNS and time sync stay; uploads to Osaio's streaming server are dropped from then on."
+const HeadlineCredential = "A camera's cloud stream path closes %d s after Osaio Local starts a session with it. Controls, DNS and time sync stay; uploads to Osaio's streaming server are dropped from then on."
 
 // Headline is the one-sentence description shown next to the setting. It is
 // deliberately limited to what the rules actually guarantee.
@@ -207,13 +207,13 @@ type Setting struct {
 // Options are advanced knobs that are not exposed as a second UI choice.
 type Options struct {
 	// BlockStreamSetup also blocks Osaio's WebRTC signaling server. This is
-	// narrower, but it will likely stop BombeCam from starting new local
+	// narrower, but it will likely stop Osaio Local from starting new local
 	// streams while cloud video is blocked. Intended for testing whether the
 	// camera really needs it.
 	BlockStreamSetup bool
 	// BootstrapWindow keeps the stream-setup hosts reachable only inside a
 	// timed window the kernel owns (BootstrapSeconds per attempt), instead of
-	// always. From the start of a BombeCam session that window is open; a
+	// always. From the start of an Osaio Local session that window is open; a
 	// closed cloud path reopens it for the attempt that is just starting and
 	// closes again by itself once the window is spent. The camera's own cloud
 	// viewers and uploads get the same short window once per attempt, and

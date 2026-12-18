@@ -38,7 +38,7 @@ func TestMediaPathKind(t *testing.T) {
 }
 
 // The vendor socket also delivers the camera's replies to the Osaio app
-// (another SessionId). BombeCam must not take the app's ICE candidates into
+// (another SessionId). Osaio Local must not take the app's ICE candidates into
 // its own connection, nor the app's talk replies as its own.
 func TestOnMessage_IgnoresOtherViewersSessions(t *testing.T) {
 	v := &Viewer{model: "t", vc: &VideoCall{SessionID: "usr0bombecam000a:e56:OWN"}}
@@ -73,7 +73,7 @@ func TestOnMessage_IgnoresOtherViewersSessions(t *testing.T) {
 	}
 }
 
-// The Osaio app watching with BombeCam's own login (same login part of the
+// The Osaio app watching with Osaio Local's own login (same login part of the
 // SessionId) is remembered; another login's viewer is not.
 func TestOnMessage_NotesSameLoginViewer(t *testing.T) {
 	v := &Viewer{model: "t", vc: &VideoCall{SessionID: "usr0bombecam000a:e56:OWN"}}
@@ -83,7 +83,7 @@ func TestOnMessage_NotesSameLoginViewer(t *testing.T) {
 	}
 	v.OnMessage("response.SwitchResp", map[string]any{"SessionId": "usr0bombecam000a:e56:APP2", "Ret": float64(0)})
 	if !v.SameLoginViewerActive(time.Minute) {
-		t.Fatal("the app on BombeCam's own login was not noticed")
+		t.Fatal("the app on Osaio Local's own login was not noticed")
 	}
 	if v.SameLoginViewerActive(0) {
 		t.Fatal("the window must bound how long it counts")

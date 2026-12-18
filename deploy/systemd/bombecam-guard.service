@@ -1,5 +1,5 @@
 [Unit]
-Description=BombeCam Early Boot Fail-Closed Firewall Guard
+Description=Osaio Local Early Boot Fail-Closed Firewall Guard
 DefaultDependencies=no
 Before=network-pre.target systemd-networkd.service NetworkManager.service networking.service
 Wants=network-pre.target

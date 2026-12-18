@@ -17,8 +17,8 @@ func TestUI_Handler_ServesEmbeddedAssets(t *testing.T) {
 		expectedType string
 		contains     string
 	}{
-		{"/", http.StatusOK, "text/html", "<title>BombeCam</title>"},
-		{"/index.html", http.StatusOK, "text/html", "<title>BombeCam</title>"},
+		{"/", http.StatusOK, "text/html", "<title>Osaio Local</title>"},
+		{"/index.html", http.StatusOK, "text/html", "<title>Osaio Local</title>"},
 		{"/style.css", http.StatusOK, "text/css", "--bg-body"},
 		{"/app.js", http.StatusOK, "javascript", "fetchCSRFToken"},
 		{"/hls.min.js", http.StatusOK, "javascript", "Hls"},
@@ -62,7 +62,7 @@ func TestUI_FS_Readable(t *testing.T) {
 	if err != nil {
 		t.Fatalf("failed to read index.html: %v", err)
 	}
-	if !strings.Contains(string(content), "BombeCam Gateway") {
+	if !strings.Contains(string(content), "Osaio Local Gateway") {
 		t.Errorf("embedded index.html content missing expected string")
 	}
 }

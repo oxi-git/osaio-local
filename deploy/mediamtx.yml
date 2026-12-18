@@ -1,5 +1,5 @@
 # ==============================================================================
-# BombeCam - MediaMTX configuration for the Docker/Linux deployment
+# Osaio Local - MediaMTX configuration for the Docker/Linux deployment
 # (the Windows app generates an equivalent file on every launch;
 # TestDeployConfigMatchesGenerated keeps the two the same).
 # Pinned to MediaMTX v1.9.3: every key here must exist in that release, or
@@ -38,7 +38,7 @@ authInternalUsers:
 api: yes
 apiAddress: 127.0.0.1:9997
 # MediaMTX answers cross-origin requests from any web page unless told
-# otherwise. BombeCam's viewer reaches the API, HLS and WebRTC through the
+# otherwise. Osaio Local's viewer reaches the API, HLS and WebRTC through the
 # gateway, so only the gateway's own origin is allowed.
 apiAllowOrigin: 'http://127.0.0.1:8654'
 

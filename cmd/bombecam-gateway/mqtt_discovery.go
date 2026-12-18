@@ -24,7 +24,7 @@ import (
 // Home Assistant MQTT discovery. When the user enters their MQTT broker
 // (usually Home Assistant's Mosquitto add-on), every camera appears in Home
 // Assistant as a device with controls and status, no YAML needed. Commands
-// from Home Assistant run through the same code as the buttons in BombeCam's
+// from Home Assistant run through the same code as the buttons in Osaio Local's
 // viewer, so they reach the camera the same way (through Osaio's cloud).
 //
 // This is separate from the experimental local-control MQTT code
@@ -112,7 +112,7 @@ func mqttSync(sm *StreamManager) {
 		b.mu.Unlock()
 		if old.IsConnected() {
 			if !cfg.Enabled {
-				// turned off: take BombeCam's devices out of Home Assistant
+				// turned off: take Osaio Local's devices out of Home Assistant
 				for id := range announced {
 					old.Publish(discoveryTopic(oldPrefix, id), 1, true, "").WaitTimeout(2 * time.Second)
 				}
@@ -375,9 +375,9 @@ func haDiscoveryPayload(id, name, model string) map[string]any {
 	}
 	return map[string]any{
 		"dev": map[string]any{
-			"ids": []string{uid}, "name": name, "mf": "Osaio", "mdl": model, "sw": "BombeCam " + version.Version,
+			"ids": []string{uid}, "name": name, "mf": "Osaio", "mdl": model, "sw": "Osaio Local " + version.Version,
 		},
-		"o":    map[string]any{"name": "BombeCam", "sw": version.Version},
+		"o":    map[string]any{"name": "Osaio Local", "sw": version.Version},
 		"cmps": cmps,
 		"qos":  1,
 	}

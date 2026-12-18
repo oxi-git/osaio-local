@@ -1,7 +1,7 @@
 name: Release
 
 # Pushing a tag like v1.0.0 builds the downloads from that tag, pushes the
-# Docker image ghcr.io/<owner>/bombecam-gateway:1.0.0 made from the Linux
+# Docker image ghcr.io/<owner>/osaio-local-gateway:1.0.0 made from the Linux
 # downloads, and creates a draft release with the downloads. Check the draft,
 # then press Publish on GitHub. Publishing points the image's major-version
 # tag (1) and latest at the release's image; deploy/docker-compose.yml runs
@@ -67,7 +67,7 @@ jobs:
             --build-context downloads=dist \
             --label org.opencontainers.image.source="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
             --label org.opencontainers.image.version="$ver" \
-            --tag "ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/bombecam-gateway:$ver" \
+            --tag "ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/osaio-local-gateway:$ver" \
             .
       - name: Create a draft release
         env:
@@ -75,7 +75,7 @@ jobs:
         run: >-
           gh release create "$GITHUB_REF_NAME" dist/*
           --draft --verify-tag
-          --title "BombeCam ${GITHUB_REF_NAME#v}"
+          --title "Osaio Local ${GITHUB_REF_NAME#v}"
           --notes-file release-notes.md
 
   # Publishing the release makes its image the one Docker setups pull. Not
@@ -97,5 +97,5 @@ jobs:
           TAG: ${{ github.event.release.tag_name }}
         run: |
           ver="${TAG#v}"
-          image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/bombecam-gateway"
+          image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/osaio-local-gateway"
           docker buildx imagetools create --tag "$image:${ver%%.*}" --tag "$image:latest" "$image:$ver"

@@ -32,7 +32,7 @@ class GatewayExtraction(unittest.TestCase):
             tar.addfile(info, io.BytesIO(payload))
 
     def archive(self, arch="amd64", version="1.0.0", member="bombecam-gateway"):
-        name = f"BombeCam-{version}-linux-{arch}.tar.gz"
+        name = f"OsaioLocal-{version}-linux-{arch}.tar.gz"
         payload = f"synthetic gateway fixture for {arch}".encode()
         self.write_archive(name, member, payload)
         digest = hashlib.sha256((self.downloads / name).read_bytes()).hexdigest()
@@ -68,12 +68,12 @@ class GatewayExtraction(unittest.TestCase):
 
     def test_missing_archive(self):
         self.manifest.write_text("")
-        self.extract(success=False, reason="need exactly one BombeCam-")
+        self.extract(success=False, reason="need exactly one OsaioLocal-")
 
     def test_multiple_versions(self):
         self.archive()
         self.archive(version="1.0.1")
-        self.extract(success=False, reason="need exactly one BombeCam-")
+        self.extract(success=False, reason="need exactly one OsaioLocal-")
 
     def test_missing_manifest(self):
         self.archive()
