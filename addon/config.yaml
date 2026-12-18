@@ -1,5 +1,5 @@
 name: Osaio Local
-version: "1.3.9"
+version: "1.3.10"
 slug: osaio_local
 description: "Osaio cameras in Home Assistant: local streaming and recording, with the integration installed automatically"
 url: https://github.com/oxi-git/osaio-local/blob/main/addon/DOCS.md
