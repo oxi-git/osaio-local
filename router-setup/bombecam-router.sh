@@ -1418,13 +1418,14 @@ cmd_uninstall() {
 #   block_stream_setup 0|1
 #   region us|eu               (optional; omitted keeps the saved choice)
 #
-# The window verb arrives either as "window close" or as "windowclose": the
-# caller's SSH client may keep or fold the space. A bare "window" is refused.
+# The window verb arrives either as "window close" or as "windowclose". Osaio
+# Local sends the one-word form, because a command string with a space in it
+# does not survive every SSH client; the spaced form is kept for anything that
+# already sends it. A bare "window" is refused.
 cmd_gate() {
 	case "${SSH_ORIGINAL_COMMAND:-}" in
 	apply) gate_apply ;;
 	window*)
-		{ printf 'GATEDBG len=%s hex=' "${#SSH_ORIGINAL_COMMAND}"; printf '%s' "$SSH_ORIGINAL_COMMAND" | od -An -tx1 | tr -d ' \n'; printf '\n'; } >&2
 		# Word splitting makes "window close", "window  close" and
 		# "windowclose" all give the same word; "window" alone gives none.
 		set -- ${SSH_ORIGINAL_COMMAND#window}

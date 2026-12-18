@@ -465,7 +465,7 @@ func closeRouterBootstrapWindow(ctx context.Context, prof *profile.Profile) {
 	res, err := routerRun(ctx, routerpush.Target{
 		Address: ps.RouterAddress, User: ps.RouterUser, Signers: ks.Signers(),
 		PinnedHostKey: ps.RouterHostKey, PinnedHostKeyType: ps.RouterHostKeyType,
-	}, openwrt.GateWindow+" close", nil)
+	}, openwrt.GateWindow+"close", nil)
 	if err != nil {
 		fmt.Printf("[privacy] could not close the router's stream window: %v\n", err)
 		return

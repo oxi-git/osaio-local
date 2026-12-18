@@ -3,7 +3,7 @@
 ## Unreleased
 
 **Add-on / camera firewall**
-- The router script accepts the window verb however the SSH client delivers it: `window close`, `window  close` or `windowclose`, so the gateway's own window close works again. The earlier script read the verb only in its quoted forms, so a router refused the command the gateway sends and the stream window could not be closed over the key. A bare `window` is refused.
+- The router script accepts the window verb however the SSH client delivers it: `windowclose`, `window close` or `window  close`. Osaio Local now sends the one-word form, because a command string with a space in it does not survive every SSH client; the spaced form is kept for anything that already sends it.
 - The router script only reports vendor hardware accelerators and loads the two modules its own cap needs (`xt_mark`, `xt_hashlimit`) when a firmware lacks them. Reporting `xt_hashlimit` as acceleration was wrong: with it loaded the kernel's own forwarder stands aside and every packet passes the cap, so that router is slower, not leakier.
 - The router script has one acceleration check instead of two, and its "Block cloud video" text no longer names the old product.
 

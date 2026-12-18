@@ -896,7 +896,7 @@ func TestCloseRouterBootstrapWindow(t *testing.T) {
 		t.Fatalf("expected one router call, got %d", len(*calls))
 	}
 	c := (*calls)[0]
-	if !c.viaKey() || c.command != openwrt.GateWindow+" close" {
+	if !c.viaKey() || c.command != openwrt.GateWindow+"close" {
 		t.Fatalf("unexpected command %q", c.command)
 	}
 	if len(c.stdin) != 0 {

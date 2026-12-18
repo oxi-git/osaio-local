@@ -99,18 +99,16 @@ func TestDropbearGate(t *testing.T) {
 	}
 
 	// 3b. The window closes and opens over the key, without touching the
-	// rules. dropbear hands SSH_ORIGINAL_COMMAND over as the client sent it,
-	// and clients differ on whether the space between the two words survives,
-	// so both spellings are exercised.
-	for _, verb := range []string{openwrt.GateWindow + " ", openwrt.GateWindow} {
-		for _, want := range []string{"closed", "open"} {
-			res, err = routerpush.Run(ctx, keyTarget, verb+want, nil)
-			if err != nil {
-				t.Fatalf("window %s: %v", verb+want, err)
-			}
-			if r, ok := openwrt.ParseResult(res.Output); !ok || r.Fields["window"] != want {
-				t.Fatalf("window %s failed:\n%s", verb+want, res.Output)
-			}
+	// rules. The verb travels as one word ("windowclose"): dropbear puts the
+	// command straight into SSH_ORIGINAL_COMMAND, and a command string with a
+	// space in it does not survive every SSH client.
+	for _, want := range []string{"closed", "open"} {
+		res, err = routerpush.Run(ctx, keyTarget, openwrt.GateWindow+want, nil)
+		if err != nil {
+			t.Fatalf("window %s: %v", want, err)
+		}
+		if r, ok := openwrt.ParseResult(res.Output); !ok || r.Fields["window"] != want {
+			t.Fatalf("window %s failed:\n%s", want, res.Output)
 		}
 	}
 	if cams, _ := os.ReadFile(filepath.Join(e.root, "etc/bombecam/cameras")); string(cams) != "aa:bb:cc:dd:ee:01\tTest Camera\n" {
