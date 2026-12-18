@@ -1434,7 +1434,9 @@ cmd_gate() {
 	# state in every spelling, before the glob can decide otherwise.
 	window*)
 		w=${SSH_ORIGINAL_COMMAND#window}
+		printf 'D1 w=[%s]\n' "$w" >&2
 		w=${w# }
+		printf 'D2 w=[%s]\n' "$w" >&2
 		case "$w" in
 		open | close | status) cmd_window "$w" ;;
 		*) die "a window verb needs open, close or status" ;;
