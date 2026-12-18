@@ -925,6 +925,7 @@ cmd_apply() {
 	mark_loaded force
 	clear_camera_connections
 	report_cleared
+	printf 'D9 installed script is one with the D-markers\n' >&2
 	acc=$(accel_modules)
 	[ -n "$acc" ] && warn "hardware/network acceleration is active ($acc). Turn off \"Network Acceleration\" / \"Hardware Acceleration\" in the router's admin page, otherwise accelerated connections can bypass the bandwidth cap."
 	bridge_mode_warning
