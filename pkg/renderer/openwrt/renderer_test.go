@@ -653,11 +653,12 @@ func TestScriptConnectGateUninstall(t *testing.T) {
 			t.Errorf("gate accepted %q / %q:\n%s", bad.verb, bad.stdin, out)
 		}
 	}
-	// The window verb arrives intact ("windowclose") or with a space
-	// ("window close"). A bare "window" is refused, so it cannot change
-	// anything by itself.
+	// The window verb arrives intact ("windowclose"), with one space
+	// ("window close") or with two ("window  close"), because the caller's
+	// SSH client decides whether the space survives. A bare "window" is
+	// refused, so the verb alone changes nothing.
 	for _, ok := range []struct{ verb, stdin string }{
-		{"windowclose", ""}, {"window close", ""},
+		{"windowclose", ""}, {"window close", ""}, {"window  close", ""},
 		{"windowopen", ""}, {"window open", ""}, {"windowstatus", ""}, {"window status", ""},
 	} {
 		if out, err := gate(ok.verb, ok.stdin); err != nil || !strings.Contains(out, "status=ok") {

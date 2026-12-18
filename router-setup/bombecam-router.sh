@@ -1418,22 +1418,18 @@ cmd_uninstall() {
 #   block_stream_setup 0|1
 #   region us|eu               (optional; omitted keeps the saved choice)
 #
-# The window verb arrives as "window close" (what the gateway sends) or with
-# the space folded to "windowclose"; a bare "window" is refused.
+# The window verb arrives either as "window close" or as "windowclose": the
+# caller's SSH client may keep or fold the space. A bare "window" is refused.
 cmd_gate() {
 	case "${SSH_ORIGINAL_COMMAND:-}" in
 	apply) gate_apply ;;
-	window | window" "*)
-		# "window close" as the gateway sends it. A bare "window" is refused.
-		case "${SSH_ORIGINAL_COMMAND#window }" in
-		open | close | status) cmd_window "${SSH_ORIGINAL_COMMAND#window }" ;;
+	window*)
+		# Word splitting makes "window close", "window  close" and
+		# "windowclose" all give the same word; "window" alone gives none.
+		set -- ${SSH_ORIGINAL_COMMAND#window}
+		case "${1:-}" in
+		open | close | status) cmd_window "$1" ;;
 		*) die "a window verb needs open, close or status" ;;
-		esac
-		;;
-	windowopen | windowclose | windowstatus)
-		# The same verb with the space folded away by the SSH client.
-		case "${SSH_ORIGINAL_COMMAND#window}" in
-		open | close | status) cmd_window "${SSH_ORIGINAL_COMMAND#window}" ;;
 		esac
 		;;
 	status) cmd_status ;;

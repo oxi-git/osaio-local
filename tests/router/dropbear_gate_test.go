@@ -98,7 +98,10 @@ func TestDropbearGate(t *testing.T) {
 		t.Fatalf("rsa key: %v\n%s", err, res.Output)
 	}
 
-	// 3b. The window closes and opens over the key, without touching the rules.
+	// 3b. The window closes and opens over the key, without touching the
+	// rules. dropbear hands SSH_ORIGINAL_COMMAND over as the client sent it,
+	// and clients differ on whether the space between the two words survives,
+	// so both spellings are exercised.
 	for _, verb := range []string{openwrt.GateWindow + " ", openwrt.GateWindow} {
 		for _, want := range []string{"closed", "open"} {
 			res, err = routerpush.Run(ctx, keyTarget, verb+want, nil)
