@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Fever-r/BombeCam/pkg/profile"
+	"github.com/oxi-git/osaio-local/pkg/profile"
 )
 
 func setupMockCloudServer(t *testing.T, loginCounter, deviceListCounter *int) (*httptest.Server, string) {

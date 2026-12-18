@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/Fever-r/BombeCam/pkg/bridge"
+	"github.com/oxi-git/osaio-local/pkg/bridge"
 )
 
 func readCameraAttributes(ctx context.Context, cc bridge.ControlChannel, camera string, keys ...string) (map[string]any, error) {

@@ -10,8 +10,8 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/Fever-r/BombeCam/pkg/osaiovalue"
-	"github.com/Fever-r/BombeCam/pkg/serverkey"
+	"github.com/oxi-git/osaio-local/pkg/osaiovalue"
+	"github.com/oxi-git/osaio-local/pkg/serverkey"
 )
 
 // testAppID is a made-up app ID; tests never use the real one. Tests in this

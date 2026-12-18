@@ -4,7 +4,7 @@ import (
 	"io/fs"
 	"net/http"
 
-	"github.com/Fever-r/BombeCam/web"
+	"github.com/oxi-git/osaio-local/web"
 )
 
 // Handler returns an http.Handler that serves the embedded web UI static assets.

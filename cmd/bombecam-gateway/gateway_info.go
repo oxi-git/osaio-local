@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/Fever-r/BombeCam/internal/version"
+	"github.com/oxi-git/osaio-local/internal/version"
 	"net/http"
 	"os"
 	"runtime"

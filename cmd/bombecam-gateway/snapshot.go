@@ -14,7 +14,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Fever-r/BombeCam/pkg/profile"
+	"github.com/oxi-git/osaio-local/pkg/profile"
 )
 
 // Snapshots: GET /api/v1/cameras/{id}/snapshot.jpg returns one JPEG frame,

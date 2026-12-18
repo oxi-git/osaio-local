@@ -21,7 +21,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/Fever-r/BombeCam/pkg/policy"
+	"github.com/oxi-git/osaio-local/pkg/policy"
 )
 
 //go:embed bombecam-router.sh

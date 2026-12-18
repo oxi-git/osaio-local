@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Fever-r/BombeCam/pkg/auth"
+	"github.com/oxi-git/osaio-local/pkg/auth"
 )
 
 func resetShutdownForTest(t *testing.T) {

@@ -1,6 +1,6 @@
 package serverkey
 
-import "github.com/Fever-r/BombeCam/internal/obscure"
+import "github.com/oxi-git/osaio-local/internal/obscure"
 
 // builtIn is the Osaio server key built into this binary, obscured. It is not
 // in the source code: builds set it from osaio-setup.txt or

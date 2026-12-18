@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Fever-r/BombeCam/pkg/policy"
+	"github.com/oxi-git/osaio-local/pkg/policy"
 )
 
 func readAsset(t *testing.T, name string) string {
@@ -78,7 +78,7 @@ func TestPrivacyUIStructure(t *testing.T) {
 }
 
 // The Firewall tab lets the user choose where the firewall runs: the router
-// over SSH or the bombecam-net daemon on this computer.
+// over SSH or the Osaio Local firewall on this computer.
 func TestPrivacyBackendUI(t *testing.T) {
 	html := readAsset(t, "index.html")
 	js := readAsset(t, "app.js")
@@ -87,7 +87,7 @@ func TestPrivacyBackendUI(t *testing.T) {
 			t.Errorf("index.html lacks %s", id)
 		}
 	}
-	if !strings.Contains(html, `<option value="local">This computer (bombecam-net)</option>`) {
+	if !strings.Contains(html, `<option value="local">This computer</option>`) {
 		t.Error("the backend selector must offer the local daemon")
 	}
 	for _, api := range []string{

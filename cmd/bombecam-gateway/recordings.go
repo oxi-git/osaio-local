@@ -10,7 +10,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Fever-r/BombeCam/internal/mediamtx"
+	"github.com/oxi-git/osaio-local/internal/mediamtx"
 )
 
 // Recording is local footage of a published stream, written by MediaMTX into

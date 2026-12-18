@@ -5,7 +5,7 @@ import (
 	"regexp"
 	"testing"
 
-	"github.com/Fever-r/BombeCam/internal/ui"
+	"github.com/oxi-git/osaio-local/internal/ui"
 )
 
 func TestCameraModelKey(t *testing.T) {

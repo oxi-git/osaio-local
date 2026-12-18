@@ -1,4 +1,4 @@
-module github.com/Fever-r/BombeCam
+module github.com/oxi-git/osaio-local
 
 go 1.26.0
 

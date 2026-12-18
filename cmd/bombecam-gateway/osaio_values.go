@@ -9,7 +9,7 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"github.com/Fever-r/BombeCam/pkg/osaiovalue"
+	"github.com/oxi-git/osaio-local/pkg/osaiovalue"
 )
 
 // An osaioValue is a value from the Osaio app that Osaio Local needs before it

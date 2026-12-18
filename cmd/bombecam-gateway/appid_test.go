@@ -3,7 +3,7 @@ package main
 import (
 	"os"
 
-	"github.com/Fever-r/BombeCam/pkg/bridge"
+	"github.com/oxi-git/osaio-local/pkg/bridge"
 )
 
 // Tests here get a made-up Osaio app ID through BOMBECAM_APP_ID; no real one

@@ -4,7 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"github.com/Fever-r/BombeCam/pkg/policy"
+	"github.com/oxi-git/osaio-local/pkg/policy"
 	"os/exec"
 	"time"
 )

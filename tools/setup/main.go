@@ -23,7 +23,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/Fever-r/BombeCam/internal/buildkey"
+	"github.com/oxi-git/osaio-local/internal/buildkey"
 )
 
 func main() {

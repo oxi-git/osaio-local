@@ -15,8 +15,8 @@ import (
 
 	"rsc.io/qr"
 
-	"github.com/Fever-r/BombeCam/pkg/auth"
-	"github.com/Fever-r/BombeCam/pkg/profile"
+	"github.com/oxi-git/osaio-local/pkg/auth"
+	"github.com/oxi-git/osaio-local/pkg/profile"
 )
 
 // Osaio Local's administrator. It is created on this PC at first start, before

@@ -14,9 +14,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Fever-r/BombeCam/pkg/auth"
-	"github.com/Fever-r/BombeCam/pkg/bridge"
-	"github.com/Fever-r/BombeCam/pkg/profile"
+	"github.com/oxi-git/osaio-local/pkg/auth"
+	"github.com/oxi-git/osaio-local/pkg/bridge"
+	"github.com/oxi-git/osaio-local/pkg/profile"
 )
 
 func securityServer(t *testing.T) (*SessionManager, *StreamManager, profile.ProfileManager, *http.Client, string) {

@@ -7,8 +7,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/Fever-r/BombeCam/pkg/policy"
-	"github.com/Fever-r/BombeCam/pkg/profile"
+	"github.com/oxi-git/osaio-local/pkg/policy"
+	"github.com/oxi-git/osaio-local/pkg/profile"
 )
 
 // Osaio logins. Osaio Local has no account of its own: it keeps a pool of Osaio

@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Fever-r/BombeCam/pkg/serverkey"
+	"github.com/oxi-git/osaio-local/pkg/serverkey"
 )
 
 func TestGetFirmwareInfoSendsModelAndUUID(t *testing.T) {

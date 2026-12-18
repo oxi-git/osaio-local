@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Fever-r/BombeCam/pkg/auth"
-	"github.com/Fever-r/BombeCam/pkg/profile"
+	"github.com/oxi-git/osaio-local/pkg/auth"
+	"github.com/oxi-git/osaio-local/pkg/profile"
 )
 
 func setupOperatorTokenEnv(t *testing.T) (*SessionManager, *StreamManager, profile.ProfileManager, *auth.OperatorManager, *http.ServeMux, http.Handler) {

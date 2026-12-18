@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Fever-r/BombeCam/pkg/bridge"
+	"github.com/oxi-git/osaio-local/pkg/bridge"
 )
 
 func TestStreamManager_EnrollmentValidation(t *testing.T) {

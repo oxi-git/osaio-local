@@ -18,9 +18,9 @@ import (
 
 	"golang.org/x/crypto/ssh"
 
-	"github.com/Fever-r/BombeCam/pkg/policy"
-	"github.com/Fever-r/BombeCam/pkg/renderer/openwrt"
-	"github.com/Fever-r/BombeCam/pkg/routerpush"
+	"github.com/oxi-git/osaio-local/pkg/policy"
+	"github.com/oxi-git/osaio-local/pkg/renderer/openwrt"
+	"github.com/oxi-git/osaio-local/pkg/routerpush"
 )
 
 type dropbearEnv struct {
@@ -101,14 +101,15 @@ func TestDropbearGate(t *testing.T) {
 	// 3b. The window closes and opens over the key, without touching the
 	// rules. The verb travels as one word ("windowclose"): dropbear puts the
 	// command straight into SSH_ORIGINAL_COMMAND, and a command string with a
-	// space in it does not survive every SSH client.
-	for _, want := range []string{"closed", "open"} {
-		res, err = routerpush.Run(ctx, keyTarget, openwrt.GateWindow+want, nil)
+	// space in it does not survive every SSH client. The verb is "close" or
+	// "open"; the state it reports back is "closed" or "open".
+	for _, c := range []struct{ verb, state string }{{"close", "closed"}, {"open", "open"}} {
+		res, err = routerpush.Run(ctx, keyTarget, openwrt.GateWindow+c.verb, nil)
 		if err != nil {
-			t.Fatalf("window %s: %v", want, err)
+			t.Fatalf("window %s: %v", c.verb, err)
 		}
-		if r, ok := openwrt.ParseResult(res.Output); !ok || r.Fields["window"] != want {
-			t.Fatalf("window %s failed:\n%s", want, res.Output)
+		if r, ok := openwrt.ParseResult(res.Output); !ok || r.Fields["window"] != c.state {
+			t.Fatalf("window %s failed:\n%s", c.verb, res.Output)
 		}
 	}
 	if cams, _ := os.ReadFile(filepath.Join(e.root, "etc/bombecam/cameras")); string(cams) != "aa:bb:cc:dd:ee:01\tTest Camera\n" {
@@ -121,8 +122,13 @@ func TestDropbearGate(t *testing.T) {
 		if err != nil {
 			t.Fatalf("%q: %v", bad, err)
 		}
+		// Every verb outside the allowed set is refused, but a bad window verb
+		// is refused by the window arm's own message, not the generic one, so
+		// either refusal counts as long as nothing ran.
+		refused := strings.Contains(res.Output, "can only run") ||
+			strings.Contains(res.Output, "a window verb needs")
 		if res.ExitCode == 0 || strings.Contains(res.Output, "uid=") || strings.Contains(res.Output, "root:") ||
-			!strings.Contains(res.Output, "can only run") {
+			!refused {
 			t.Errorf("%q was not refused (exit %d):\n%s", bad, res.ExitCode, res.Output)
 		}
 	}

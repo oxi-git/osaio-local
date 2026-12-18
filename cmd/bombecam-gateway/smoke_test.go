@@ -13,10 +13,10 @@ import (
 
 	"github.com/gorilla/websocket"
 
-	"github.com/Fever-r/BombeCam/pkg/auth"
-	"github.com/Fever-r/BombeCam/pkg/bridge"
-	"github.com/Fever-r/BombeCam/pkg/policy"
-	"github.com/Fever-r/BombeCam/pkg/profile"
+	"github.com/oxi-git/osaio-local/pkg/auth"
+	"github.com/oxi-git/osaio-local/pkg/bridge"
+	"github.com/oxi-git/osaio-local/pkg/policy"
+	"github.com/oxi-git/osaio-local/pkg/profile"
 )
 
 // TestSmoke_CoreFunctionality is an integrated headless runtime smoke check

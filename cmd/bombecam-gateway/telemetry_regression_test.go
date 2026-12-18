@@ -4,7 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"github.com/Fever-r/BombeCam/pkg/bridge"
+	"github.com/oxi-git/osaio-local/pkg/bridge"
 	"net/http/httptest"
 	"strings"
 	"testing"

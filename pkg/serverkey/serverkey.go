@@ -9,7 +9,7 @@ package serverkey
 import (
 	"errors"
 
-	"github.com/Fever-r/BombeCam/pkg/osaiovalue"
+	"github.com/oxi-git/osaio-local/pkg/osaiovalue"
 )
 
 // Provider returns the key to sign the next cloud request with.

@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Fever-r/BombeCam/pkg/policy"
+	"github.com/oxi-git/osaio-local/pkg/policy"
 )
 
 func fakeResolver(answers map[string][]string) func(context.Context, string) ([]net.IP, error) {

@@ -1,6 +1,6 @@
 # Making a release
 
-A release is a Git tag (such as `v1.0.0`) plus ready-to-run downloads built from exactly that tag. Users download from the [Releases page](https://github.com/Fever-r/osaio-local/releases); the repository itself holds only source code.
+A release is a Git tag (such as `v1.0.0`) plus ready-to-run downloads built from exactly that tag. Users download from the [Releases page](https://github.com/oxi-git/osaio-local/releases); the repository itself holds only source code.
 
 ## What a release contains
 
@@ -14,7 +14,7 @@ A release is a Git tag (such as `v1.0.0`) plus ready-to-run downloads built from
 
 GitHub adds **Source code (zip)** and **Source code (tar.gz)** to every release automatically.
 
-The release also has a **Docker image**, `ghcr.io/fever-r/osaio-local-gateway:<version>`, for linux/amd64, arm64, arm/v7 and arm/v6. It is made from the Linux downloads above: the image build takes `bombecam-gateway` out of each archive (requiring exactly one matching filename and SHA-256 in `SHA256SUMS.txt`), so the image runs exactly the downloaded program and its build never sees the secrets. Before pushing the image, the workflow builds and runs each platform, checks that its binary matches the download, exercises FFmpeg encoding and decoding, and requests the gateway's web page. Publishing the release points the image's major-version tag (`1`) and `latest` at it; `deploy/docker-compose.yml` runs the major-version tag.
+The release also has a **Docker image**, `ghcr.io/oxi-git/osaio-local-gateway:<version>`, for linux/amd64, arm64, arm/v7 and arm/v6. It is made from the Linux downloads above: the image build takes `bombecam-gateway` out of each archive (requiring exactly one matching filename and SHA-256 in `SHA256SUMS.txt`), so the image runs exactly the downloaded program and its build never sees the secrets. Before pushing the image, the workflow builds and runs each platform, checks that its binary matches the download, exercises FFmpeg encoding and decoding, and requests the gateway's web page. Publishing the release points the image's major-version tag (`1`) and `latest` at it; `deploy/docker-compose.yml` runs the major-version tag.
 
 `go run ./tools/release` builds the download archives and checksum list. It cross-compiles every target from any computer with Go (no CGO), puts each into a folder named after the archive, and dates every file with the last commit's time. Byte-identical archives require the same source, Go toolchain, build inputs and timestamp. It builds in the Osaio server key and app ID, obscured, from `BOMBECAM_SERVER_KEY`/`BOMBECAM_APP_ID` or `osaio-setup.txt`, and stops without them; `-allow-no-key` overrides that for test builds only. The workflow builds the Docker image separately.
 
@@ -35,8 +35,8 @@ The release also has a **Docker image**, `ghcr.io/fever-r/osaio-local-gateway:<v
    The tag must be `v` + the version in `internal/version/version.go`; the build stops if they differ.
 
    The add-on has the same version: set `version:` in `addon/config.yaml` to the same string, or `python3 addon/validate.py` fails and the Supervisor keeps offering the old one.
-3. **GitHub builds the draft.** The **Release** workflow (`.github/workflows/release.yml`) runs the tests, builds the downloads from the tag, pushes the Docker image `ghcr.io/fever-r/osaio-local-gateway:1.1.0` and creates a **draft** release with the downloads, titled "Osaio Local 1.1.0", with notes from the changelog. Watch it under the repository's **Actions** tab.
-4. **Test the draft.** Download the Windows ZIP from the draft on a Windows PC, extract it, run `bombecam.exe`, and check that the header shows the new version and your cameras work. Under **Settings → Server key** and **Settings → App ID**, check that the built-in key and app ID are in use. To try the image, set `BOMBECAM_GATEWAY_IMAGE=ghcr.io/fever-r/osaio-local-gateway:1.1.0` in `deploy/.env` and run `docker compose up -d`.
+3. **GitHub builds the draft.** The **Release** workflow (`.github/workflows/release.yml`) runs the tests, builds the downloads from the tag, pushes the Docker image `ghcr.io/oxi-git/osaio-local-gateway:1.1.0` and creates a **draft** release with the downloads, titled "Osaio Local 1.1.0", with notes from the changelog. Watch it under the repository's **Actions** tab.
+4. **Test the draft.** Download the Windows ZIP from the draft on a Windows PC, extract it, run `bombecam.exe`, and check that the header shows the new version and your cameras work. Under **Settings → Server key** and **Settings → App ID**, check that the built-in key and app ID are in use. To try the image, set `BOMBECAM_GATEWAY_IMAGE=ghcr.io/oxi-git/osaio-local-gateway:1.1.0` in `deploy/.env` and run `docker compose up -d`.
 5. **Publish.** On the draft, press **Edit → Publish release**. It becomes the latest release that the README links to, and the Release workflow runs again to point the image's `1` and `latest` tags at `1.1.0` (not for a pre-release such as `1.2.0-beta.1`). Publish releases in version order: publishing an older patch after a newer release would move those tags back to it.
 
 A draft is only visible to people with write access to the repository, and releases of a private repository are only visible to people with access to it.

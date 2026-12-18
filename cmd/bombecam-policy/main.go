@@ -17,10 +17,10 @@ import (
 	"os"
 	"strings"
 
-	"github.com/Fever-r/BombeCam/pkg/netstack"
-	"github.com/Fever-r/BombeCam/pkg/policy"
-	"github.com/Fever-r/BombeCam/pkg/renderer/nftables"
-	"github.com/Fever-r/BombeCam/pkg/renderer/openwrt"
+	"github.com/oxi-git/osaio-local/pkg/netstack"
+	"github.com/oxi-git/osaio-local/pkg/policy"
+	"github.com/oxi-git/osaio-local/pkg/renderer/nftables"
+	"github.com/oxi-git/osaio-local/pkg/renderer/openwrt"
 )
 
 type multiFlag []string

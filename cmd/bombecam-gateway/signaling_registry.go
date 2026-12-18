@@ -5,7 +5,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Fever-r/BombeCam/pkg/bridge"
+	"github.com/oxi-git/osaio-local/pkg/bridge"
 )
 
 // CamSignaling is the live signaling connection of one camera, with the viewer

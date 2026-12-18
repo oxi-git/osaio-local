@@ -3,7 +3,7 @@ package main
 import (
 	"testing"
 
-	"github.com/Fever-r/BombeCam/pkg/bridge"
+	"github.com/oxi-git/osaio-local/pkg/bridge"
 )
 
 func TestApplyTimezoneConfig_ExplicitUTC(t *testing.T) {

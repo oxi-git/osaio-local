@@ -15,7 +15,7 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/Fever-r/BombeCam/internal/obscure"
+	"github.com/oxi-git/osaio-local/internal/obscure"
 )
 
 // File is the setup file at the top of the source tree.
@@ -30,8 +30,8 @@ type Value struct {
 }
 
 var (
-	ServerKey = Value{"server_key", "Osaio server key", "BOMBECAM_SERVER_KEY", "github.com/Fever-r/BombeCam/pkg/serverkey.builtIn"}
-	AppID     = Value{"app_id", "Osaio app ID", "BOMBECAM_APP_ID", "github.com/Fever-r/BombeCam/pkg/bridge.builtInAppID"}
+	ServerKey = Value{"server_key", "Osaio server key", "BOMBECAM_SERVER_KEY", "github.com/oxi-git/osaio-local/pkg/serverkey.builtIn"}
+	AppID     = Value{"app_id", "Osaio app ID", "BOMBECAM_APP_ID", "github.com/oxi-git/osaio-local/pkg/bridge.builtInAppID"}
 	// Values lists them in the order setup asks for them.
 	Values = []Value{ServerKey, AppID}
 )

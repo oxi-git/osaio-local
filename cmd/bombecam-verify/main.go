@@ -21,10 +21,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Fever-r/BombeCam/pkg/netstack"
-	"github.com/Fever-r/BombeCam/pkg/policy"
-	"github.com/Fever-r/BombeCam/pkg/prober"
-	"github.com/Fever-r/BombeCam/pkg/verifier"
+	"github.com/oxi-git/osaio-local/pkg/netstack"
+	"github.com/oxi-git/osaio-local/pkg/policy"
+	"github.com/oxi-git/osaio-local/pkg/prober"
+	"github.com/oxi-git/osaio-local/pkg/verifier"
 )
 
 func main() {

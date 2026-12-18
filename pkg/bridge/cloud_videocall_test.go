@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/Fever-r/BombeCam/pkg/osaiovalue"
+	"github.com/oxi-git/osaio-local/pkg/osaiovalue"
 )
 
 // The videocall answer can carry a call token beside the SessionId. Nothing

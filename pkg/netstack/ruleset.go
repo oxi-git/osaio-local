@@ -13,8 +13,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Fever-r/BombeCam/pkg/policy"
-	"github.com/Fever-r/BombeCam/pkg/renderer/nftables"
+	"github.com/oxi-git/osaio-local/pkg/policy"
+	"github.com/oxi-git/osaio-local/pkg/renderer/nftables"
 )
 
 // RulesetManager applies the "Block cloud video" policy on a Linux router the

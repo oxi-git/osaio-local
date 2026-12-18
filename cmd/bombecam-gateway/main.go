@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
-	"github.com/Fever-r/BombeCam/internal/version"
+	"github.com/oxi-git/osaio-local/internal/version"
 	"io"
 	"math/rand"
 	"net"
@@ -21,12 +21,12 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/Fever-r/BombeCam/internal/mediamtx"
-	"github.com/Fever-r/BombeCam/pkg/auth"
-	"github.com/Fever-r/BombeCam/pkg/bridge"
-	shadowshim "github.com/Fever-r/BombeCam/pkg/bridge/shadow_shim"
-	"github.com/Fever-r/BombeCam/pkg/netstack"
-	"github.com/Fever-r/BombeCam/pkg/profile"
+	"github.com/oxi-git/osaio-local/internal/mediamtx"
+	"github.com/oxi-git/osaio-local/pkg/auth"
+	"github.com/oxi-git/osaio-local/pkg/bridge"
+	shadowshim "github.com/oxi-git/osaio-local/pkg/bridge/shadow_shim"
+	"github.com/oxi-git/osaio-local/pkg/netstack"
+	"github.com/oxi-git/osaio-local/pkg/profile"
 )
 
 var (

@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/Fever-r/BombeCam/internal/ui"
+	"github.com/oxi-git/osaio-local/internal/ui"
 )
 
 // The page is embedded in the binary, so a broken script ships silently: the

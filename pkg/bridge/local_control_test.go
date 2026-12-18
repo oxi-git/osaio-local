@@ -3,7 +3,7 @@ package bridge
 import (
 	"context"
 	"encoding/json"
-	shadowshim "github.com/Fever-r/BombeCam/pkg/bridge/shadow_shim"
+	shadowshim "github.com/oxi-git/osaio-local/pkg/bridge/shadow_shim"
 	"testing"
 	"time"
 )

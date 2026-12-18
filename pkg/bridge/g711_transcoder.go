@@ -2,7 +2,7 @@ package bridge
 
 import (
 	"fmt"
-	"github.com/Fever-r/BombeCam/internal/winproc"
+	"github.com/oxi-git/osaio-local/internal/winproc"
 	"io"
 	"os/exec"
 	"sync"

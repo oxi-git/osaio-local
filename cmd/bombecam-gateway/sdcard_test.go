@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Fever-r/BombeCam/pkg/bridge"
+	"github.com/oxi-git/osaio-local/pkg/bridge"
 )
 
 // The SD card is read on the control channel. A channel that cannot query it

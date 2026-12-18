@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Fever-r/BombeCam/internal/buildkey"
+	"github.com/oxi-git/osaio-local/internal/buildkey"
 )
 
 // inSource runs the test in an empty source folder with nothing set up.

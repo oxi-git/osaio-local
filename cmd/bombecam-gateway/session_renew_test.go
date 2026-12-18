@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Fever-r/BombeCam/pkg/profile"
+	"github.com/oxi-git/osaio-local/pkg/profile"
 )
 
 // An expired Osaio sign-in is renewed with the saved login when a stream

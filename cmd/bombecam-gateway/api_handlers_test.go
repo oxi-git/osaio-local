@@ -12,7 +12,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/Fever-r/BombeCam/pkg/bridge"
+	"github.com/oxi-git/osaio-local/pkg/bridge"
 )
 
 type mockControlChannel struct {

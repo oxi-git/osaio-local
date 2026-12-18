@@ -2529,12 +2529,12 @@ function renderPrivacy(data) {
     if (backend === 'local') {
       const region = (data.region || 'us').toUpperCase();
       if (!data.local) {
-        backendDetail.textContent = 'bombecam-net runs on this computer and applies the choices.';
+        backendDetail.textContent = 'The Osaio Local firewall runs on this computer and applies the choices.';
       } else if (local.reachable === false) {
-        backendDetail.textContent = `bombecam-net${localWhere} isn't reachable (${region} region). Start the firewall service.`;
+        backendDetail.textContent = `The local firewall${localWhere} isn't reachable (${region} region). Start the firewall service.`;
       } else {
         const count = local.block_cloud_video ? (local.cameras || []).length : 0;
-        backendDetail.textContent = `bombecam-net${localWhere}: blocking ${count} camera(s) (${region} region).`;
+        backendDetail.textContent = `Local firewall${localWhere}: blocking ${count} camera(s) (${region} region).`;
       }
     } else {
       backendDetail.textContent = 'Rules are applied on the router over SSH.';
@@ -2547,11 +2547,11 @@ function renderPrivacy(data) {
   }
 
   // Requirements and "How it works" follow the active backend: the router
-  // instructions would be wrong on a local bombecam-net.
+  // instructions would be wrong on a local firewall.
   const hardware = document.getElementById('privacy-hardware-text');
   if (hardware) {
     hardware.textContent = backend === 'local'
-      ? 'a Linux machine running the bombecam-net firewall (for example Home Assistant OS) on the path your cameras use.'
+      ? 'a Linux machine running the Osaio Local firewall (for example Home Assistant OS) on the path your cameras use.'
       : "a GL.iNet or OpenWrt router that your cameras connect to, set to Router mode. Most internet-provider routers can't do this.";
   }
   const howRouter = document.getElementById('privacy-how');
@@ -2569,7 +2569,7 @@ function renderPrivacy(data) {
       const region = (data.region || 'us').toUpperCase();
       status.textContent = data.local && local.reachable === false
         ? `Not reachable (${region} region)`
-        : `bombecam-net (${region} region)`;
+        : `Local firewall (${region} region)`;
     } else if (router.connected) {
       const region = (data.region || 'us').toUpperCase();
       status.innerHTML = `Connected: <strong>${escapeHtml(stripSSHPort(router.address))}</strong>` +
@@ -2621,7 +2621,7 @@ function renderPrivacy(data) {
       if (data.local && local.reachable === false) {
         kind = err ? 'alert-danger' : 'alert-info';
         html = (err && err.message ? escapeHtml(err.message) + '<br>' : '') +
-          `The local firewall (bombecam-net)${localWhere} isn't reachable.` +
+          `The local firewall${localWhere} isn't reachable.` +
           '<br><button type="button" class="btn btn-secondary btn-sm" data-privacy-check>Check again</button>';
       } else if (!data.in_sync) {
         kind = 'alert-info';
@@ -3039,7 +3039,7 @@ async function handleRouterCheck() {
       if (backend === 'local') {
         let msg = n === '0' ? 'The local firewall blocks no camera' : `The local firewall blocks ${n} camera(s)`;
         if (r.block === 'yes' && r.loaded !== undefined) {
-          msg += r.loaded === 'yes' ? ', and its rules are loaded.' : ', but its rules are not loaded. Check the bombecam-net service, then Check again.';
+          msg += r.loaded === 'yes' ? ', and its rules are loaded.' : ', but its rules are not loaded. Check the firewall service, then Check again.';
         } else {
           msg += '.';
         }

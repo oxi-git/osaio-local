@@ -12,8 +12,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Fever-r/BombeCam/internal/mediamtx"
-	"github.com/Fever-r/BombeCam/pkg/profile"
+	"github.com/oxi-git/osaio-local/internal/mediamtx"
+	"github.com/oxi-git/osaio-local/pkg/profile"
 )
 
 type failingSettingsStore struct{ profile.ProfileManager }

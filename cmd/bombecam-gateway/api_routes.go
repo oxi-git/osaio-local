@@ -10,9 +10,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Fever-r/BombeCam/internal/ui"
-	"github.com/Fever-r/BombeCam/pkg/auth"
-	"github.com/Fever-r/BombeCam/pkg/bridge"
+	"github.com/oxi-git/osaio-local/internal/ui"
+	"github.com/oxi-git/osaio-local/pkg/auth"
+	"github.com/oxi-git/osaio-local/pkg/bridge"
 )
 
 // SetupAPIMux registers both the modern REST API (/api/v1/...) and legacy endpoints.

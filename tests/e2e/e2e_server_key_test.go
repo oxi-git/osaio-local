@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Fever-r/BombeCam/pkg/serverkey"
+	"github.com/oxi-git/osaio-local/pkg/serverkey"
 )
 
 func serverKeyField(t *testing.T, status map[string]any) map[string]any {

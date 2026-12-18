@@ -13,8 +13,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Fever-r/BombeCam/pkg/bridge"
-	"github.com/Fever-r/BombeCam/pkg/profile"
+	"github.com/oxi-git/osaio-local/pkg/bridge"
+	"github.com/oxi-git/osaio-local/pkg/profile"
 )
 
 func setupFullTestEnvironment(t *testing.T) (*SessionManager, *StreamManager, profile.ProfileManager, *mockControlChannel, *http.ServeMux, string) {

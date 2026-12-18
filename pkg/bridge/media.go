@@ -19,8 +19,8 @@ import (
 	"github.com/pion/rtp"
 	"github.com/pion/webrtc/v4"
 
-	"github.com/Fever-r/BombeCam/internal/winproc"
-	"github.com/Fever-r/BombeCam/pkg/netstack"
+	"github.com/oxi-git/osaio-local/internal/winproc"
+	"github.com/oxi-git/osaio-local/pkg/netstack"
 )
 
 type Viewer struct {

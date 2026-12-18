@@ -11,7 +11,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/Fever-r/BombeCam/pkg/serverkey"
+	"github.com/oxi-git/osaio-local/pkg/serverkey"
 )
 
 // testServerKey is a made-up key; tests never use a real one.

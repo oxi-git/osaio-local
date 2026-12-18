@@ -31,7 +31,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Fever-r/BombeCam/pkg/policy"
+	"github.com/oxi-git/osaio-local/pkg/policy"
 )
 
 var ifaceRe = regexp.MustCompile(`^[A-Za-z0-9_.@:-]{1,15}$`)

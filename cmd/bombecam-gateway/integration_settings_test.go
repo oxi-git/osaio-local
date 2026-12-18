@@ -15,9 +15,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Fever-r/BombeCam/internal/mediamtx"
-	"github.com/Fever-r/BombeCam/pkg/bridge"
-	"github.com/Fever-r/BombeCam/pkg/profile"
+	"github.com/oxi-git/osaio-local/internal/mediamtx"
+	"github.com/oxi-git/osaio-local/pkg/bridge"
+	"github.com/oxi-git/osaio-local/pkg/profile"
 )
 
 // settingsEnv: a profile with two cameras, both enrolled, two LAN addresses.

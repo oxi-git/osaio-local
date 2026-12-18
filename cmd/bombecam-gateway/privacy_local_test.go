@@ -7,8 +7,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/Fever-r/BombeCam/pkg/netlocal"
-	"github.com/Fever-r/BombeCam/pkg/profile"
+	"github.com/oxi-git/osaio-local/pkg/netlocal"
+	"github.com/oxi-git/osaio-local/pkg/profile"
 )
 
 type localApply struct {

@@ -4,10 +4,10 @@ import (
 	"context"
 	"time"
 
-	"github.com/Fever-r/BombeCam/pkg/auth"
-	"github.com/Fever-r/BombeCam/pkg/bridge"
-	"github.com/Fever-r/BombeCam/pkg/profile"
-	"github.com/Fever-r/BombeCam/pkg/serverkey"
+	"github.com/oxi-git/osaio-local/pkg/auth"
+	"github.com/oxi-git/osaio-local/pkg/bridge"
+	"github.com/oxi-git/osaio-local/pkg/profile"
+	"github.com/oxi-git/osaio-local/pkg/serverkey"
 )
 
 // testServerKey is a made-up key; tests run against mock clouds only.

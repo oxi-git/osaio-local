@@ -6,7 +6,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
-	"github.com/Fever-r/BombeCam/internal/version"
+	"github.com/oxi-git/osaio-local/internal/version"
 	"net/http"
 	"os"
 	"sort"
@@ -16,9 +16,9 @@ import (
 
 	mqtt "github.com/eclipse/paho.mqtt.golang"
 
-	"github.com/Fever-r/BombeCam/internal/mediamtx"
-	"github.com/Fever-r/BombeCam/pkg/bridge"
-	"github.com/Fever-r/BombeCam/pkg/profile"
+	"github.com/oxi-git/osaio-local/internal/mediamtx"
+	"github.com/oxi-git/osaio-local/pkg/bridge"
+	"github.com/oxi-git/osaio-local/pkg/profile"
 )
 
 // Home Assistant MQTT discovery. When the user enters their MQTT broker

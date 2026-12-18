@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Fever-r/BombeCam/pkg/profile"
+	"github.com/oxi-git/osaio-local/pkg/profile"
 )
 
 // fakeOsaioPool stands in for Osaio with several logins. Each login has one

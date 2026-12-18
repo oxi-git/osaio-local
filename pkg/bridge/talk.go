@@ -12,7 +12,7 @@ import (
 
 	"github.com/pion/rtp"
 
-	"github.com/Fever-r/BombeCam/internal/winproc"
+	"github.com/oxi-git/osaio-local/internal/winproc"
 )
 
 // camAudioInfo describes the camera's own microphone stream as it arrives.

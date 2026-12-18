@@ -591,7 +591,7 @@
               <div class="option-section-title">Where the firewall runs</div>
               <select id="privacy-backend" class="form-control" aria-label="Where the firewall runs">
                 <option value="router">Router (OpenWrt / GL.iNet)</option>
-                <option value="local">This computer (bombecam-net)</option>
+                <option value="local">This computer</option>
               </select>
               <div id="privacy-backend-detail" class="control-hint"></div>
               <div class="option-section-title" style="margin-top: 12px;">Osaio region</div>
@@ -690,20 +690,20 @@
             <div class="how-body">
               <h3>How the blocking works</h3>
               <ul>
-                <li>The rules live on the Linux machine your cameras route through (for example Home Assistant OS), in an nftables table, and recognise each camera by its network (MAC) address. The <code>bombecam-net</code> daemon applies them in one transaction and reads them back from the kernel.</li>
+                <li>The rules live on the Linux machine your cameras route through (for example Home Assistant OS), in an nftables table, and recognise each camera by its network (MAC) address. The Osaio Local firewall daemon applies them in one transaction and reads them back from the kernel.</li>
                 <li>A blocked camera can still reach only Osaio's control server and stream-setup server for your region, DNS and time sync, all under a shared <strong>4&nbsp;KB/s per camera</strong> cap. Everything else, including IPv6, is dropped. Allowed traffic is not inspected, so images in it cannot be ruled out.</li>
                 <li>Traffic to devices on your own network is left alone, so the camera keeps streaming to Osaio Local and Home Assistant. <strong>What Osaio can still see</strong> and what the encrypted control channel carries are unchanged.</li>
-                <li>The camera choices and the region are sent to <code>bombecam-net</code> over its local API on <code>127.0.0.1:8653</code>. If the service is down, the choices stay saved and are applied when it comes back.</li>
+                <li>The camera choices and the region are sent to the local firewall over its local API on <code>127.0.0.1:8653</code>. If the service is down, the choices stay saved and are applied when it comes back.</li>
               </ul>
               <h3>What it requires</h3>
               <ul>
-                <li>A Linux machine on the path the cameras use to reach the internet, running the <code>bombecam-net</code> daemon with nftables (on Home Assistant OS, the <code>firewall</code> service of the Osaio Local compose file).</li>
+                <li>A Linux machine on the path the cameras use to reach the internet, running the Osaio Local firewall daemon with nftables (on Home Assistant OS, the <code>firewall</code> service of the Osaio Local compose file).</li>
                 <li>The cameras routed through it, and each camera streamed to Osaio Local at least once, so Osaio Local knows its MAC address.</li>
                 <li>The gateway and the daemon on the same loopback address (the default), or <code>BOMBECAM_LOCAL_FIREWALL_URL</code> pointing at it.</li>
               </ul>
               <h3>Setup</h3>
               <ol>
-                <li>Start the <code>firewall</code> service (<code>bombecam-net</code>) on the machine with nftables.</li>
+                <li>Start the <code>firewall</code> service on the machine with nftables.</li>
                 <li>Choose <strong>This computer</strong> under <strong>Where the firewall runs</strong>.</li>
                 <li>Set <strong>Osaio region</strong> to the region of your account.</li>
                 <li>Turn on <strong>Block all cameras</strong>, or the switch for each camera you want blocked, then press <strong>Check firewall</strong>.</li>

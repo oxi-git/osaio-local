@@ -7,7 +7,7 @@ import (
 	"sync"
 	"time"
 
-	shadowshim "github.com/Fever-r/BombeCam/pkg/bridge/shadow_shim"
+	shadowshim "github.com/oxi-git/osaio-local/pkg/bridge/shadow_shim"
 )
 
 // MQTTControlChannel implements ControlChannel using the AWS IoT Shadow Shim

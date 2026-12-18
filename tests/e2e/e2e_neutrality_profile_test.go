@@ -19,8 +19,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Fever-r/BombeCam/pkg/netstack"
-	"github.com/Fever-r/BombeCam/pkg/profile"
+	"github.com/oxi-git/osaio-local/pkg/netstack"
+	"github.com/oxi-git/osaio-local/pkg/profile"
 )
 
 // ----------------------------------------------------------------------------

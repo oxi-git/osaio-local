@@ -12,8 +12,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Fever-r/BombeCam/pkg/bridge"
-	shadowshim "github.com/Fever-r/BombeCam/pkg/bridge/shadow_shim"
+	"github.com/oxi-git/osaio-local/pkg/bridge"
+	shadowshim "github.com/oxi-git/osaio-local/pkg/bridge/shadow_shim"
 )
 
 // legacyControlTarget resolves a legacy route's ?cam= (UUID or name) to a

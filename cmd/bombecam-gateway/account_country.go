@@ -2,7 +2,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/Fever-r/BombeCam/pkg/profile"
+	"github.com/oxi-git/osaio-local/pkg/profile"
 	"regexp"
 	"strings"
 )

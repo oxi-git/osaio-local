@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Fever-r/BombeCam/pkg/osaiovalue"
+	"github.com/oxi-git/osaio-local/pkg/osaiovalue"
 	"github.com/gorilla/websocket"
 )
 

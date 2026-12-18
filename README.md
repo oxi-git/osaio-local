@@ -33,7 +33,7 @@ The optional extra, **Block cloud video**, adds router rules that limit what a c
 
 ## Download
 
-The gateway on its own, for Windows, Linux and Docker, is on the [Releases page](https://github.com/Fever-r/osaio-local/releases/latest):
+The gateway on its own, for Windows, Linux and Docker, is on the [Releases page](https://github.com/oxi-git/osaio-local/releases/latest):
 
 | Download | For |
 |---|---|
@@ -112,7 +112,7 @@ If your model is missing or shows the wrong controls, or you've tried one of the
 
 ## Quick start (Windows)
 
-1. **Download and extract** `OsaioLocal-<version>-windows-amd64.zip` from the [Releases page](https://github.com/Fever-r/osaio-local/releases/latest) into a folder of your choice, and **run `bombecam.exe`**. Windows may show "Windows protected your PC" for a newly downloaded program: choose **More info → Run anyway**. Your browser opens `http://127.0.0.1:8654`. Osaio Local runs as an icon by the clock: click it to open the page again; right-click it for Start with Windows, the log folder and Shut down. (`bombecam-gateway.exe` is the same program with a console window.)
+1. **Download and extract** `OsaioLocal-<version>-windows-amd64.zip` from the [Releases page](https://github.com/oxi-git/osaio-local/releases/latest) into a folder of your choice, and **run `bombecam.exe`**. Windows may show "Windows protected your PC" for a newly downloaded program: choose **More info → Run anyway**. Your browser opens `http://127.0.0.1:8654`. Osaio Local runs as an icon by the clock: click it to open the page again; right-click it for Start with Windows, the log folder and Shut down. (`bombecam-gateway.exe` is the same program with a console window.)
 2. **Create the administrator.** On first start the page asks for a name and password for Osaio Local's own sign-in (it has nothing to do with Osaio). Phones, tablets and other computers always need it; tick **Also ask for this sign-in on this PC** if other people use this computer. Your browser or password manager can remember it. Two-step sign-in with an authenticator app can be turned on later under **Settings → Sign-in settings**. You can add a password hint; it is shown under **Forgot the password?** on this PC only. The password changes only under **Settings → Sign-in settings**; **Delete all stored information** keeps it. There is no password reset: if nothing else works, **Forgot the password?** on this PC offers **Shut down and delete saved data**, which starts Osaio Local over from scratch. Other devices can't do that.
 3. **Give Osaio Local its own Osaio login.** In the Osaio app, create a second login (for example `yourname+cams@example.com`; many email providers deliver `+tag` addresses to the same inbox), then share your cameras with it from your usual login (camera → Settings → Share).
    A camera streams live video to one viewer per Osaio login at a time. If the Osaio app and Osaio Local used the same login, opening live view in the app would stop Osaio Local's video until the app closed it. With separate logins, both work at once, your main password stays on your phone, and un-sharing a camera cuts Osaio Local off.
@@ -136,9 +136,9 @@ cp .env.example .env
 docker compose up -d
 ```
 
-This runs Osaio Local's published image, `ghcr.io/fever-r/osaio-local-gateway`, for amd64, arm64 and 32-bit ARM. It holds the same program as the Linux download, with the Osaio server key and app ID built in, so there is nothing to set up. Open `http://127.0.0.1:8654` on the Docker host and sign in, or set `OSAIO_EMAIL`, `OSAIO_PASSWORD`, `OSAIO_COUNTRY` and `OSAIO_ENROLLED` in `.env`. To reach the web page from other devices, set `GATEWAY_HTTP_BIND=0.0.0.0` (see [Security and privacy](#security-and-privacy)). In Docker, MediaMTX runs from `deploy/mediamtx.yml`, so ports and the stream password are set in that file.
+This runs Osaio Local's published image, `ghcr.io/oxi-git/osaio-local-gateway`, for amd64, arm64 and 32-bit ARM. It holds the same program as the Linux download, with the Osaio server key and app ID built in, so there is nothing to set up. Open `http://127.0.0.1:8654` on the Docker host and sign in, or set `OSAIO_EMAIL`, `OSAIO_PASSWORD`, `OSAIO_COUNTRY` and `OSAIO_ENROLLED` in `.env`. To reach the web page from other devices, set `GATEWAY_HTTP_BIND=0.0.0.0` (see [Security and privacy](#security-and-privacy)). In Docker, MediaMTX runs from `deploy/mediamtx.yml`, so ports and the stream password are set in that file.
 
-To update: `docker compose pull && docker compose up -d`. The compose file follows the newest 1.x release; to stay on one release, set `BOMBECAM_GATEWAY_IMAGE=ghcr.io/fever-r/osaio-local-gateway:1.0.0` in `.env`.
+To update: `docker compose pull && docker compose up -d`. The compose file follows the newest 1.x release; to stay on one release, set `BOMBECAM_GATEWAY_IMAGE=ghcr.io/oxi-git/osaio-local-gateway:1.0.0` in `.env`.
 
 To run your own build instead, build the image at the top of the source folder and point `.env` at it:
 
@@ -148,7 +148,7 @@ docker build -f deploy/Dockerfile.gateway -t bombecam-gateway:local .
 
 and set `BOMBECAM_GATEWAY_IMAGE=bombecam-gateway:local`. That image includes the Osaio server key and app ID only if the source folder has `osaio-setup.txt` (see [Building from source](#building-from-source)); without one of them, its web page asks for it at first start, or you can set it in `.env` (see [Server key and app ID](#server-key-and-app-id)).
 
-**Native Linux:** download the archive for your machine from the [Releases page](https://github.com/Fever-r/osaio-local/releases/latest), then:
+**Native Linux:** download the archive for your machine from the [Releases page](https://github.com/oxi-git/osaio-local/releases/latest), then:
 
 ```
 tar -xzf OsaioLocal-<version>-linux-amd64.tar.gz
@@ -418,7 +418,7 @@ You only need this to change Osaio Local or to run a version that isn't released
 **Command line:**
 
 ```
-git clone https://github.com/Fever-r/osaio-local.git
+git clone https://github.com/oxi-git/osaio-local.git
 cd osaio-local
 go run ./tools/setup            # once: the Osaio server key and app ID that builds include
 make build                      # Linux/macOS: all programs into bin/native

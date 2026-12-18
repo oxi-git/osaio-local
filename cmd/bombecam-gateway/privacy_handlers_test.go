@@ -24,11 +24,11 @@ import (
 
 	"golang.org/x/crypto/ssh"
 
-	"github.com/Fever-r/BombeCam/pkg/bridge"
-	"github.com/Fever-r/BombeCam/pkg/policy"
-	"github.com/Fever-r/BombeCam/pkg/profile"
-	"github.com/Fever-r/BombeCam/pkg/renderer/openwrt"
-	"github.com/Fever-r/BombeCam/pkg/routerpush"
+	"github.com/oxi-git/osaio-local/pkg/bridge"
+	"github.com/oxi-git/osaio-local/pkg/policy"
+	"github.com/oxi-git/osaio-local/pkg/profile"
+	"github.com/oxi-git/osaio-local/pkg/renderer/openwrt"
+	"github.com/oxi-git/osaio-local/pkg/routerpush"
 )
 
 // One router key set for all tests (RSA generation is slow).

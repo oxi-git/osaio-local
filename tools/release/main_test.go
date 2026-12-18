@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Fever-r/BombeCam/internal/buildkey"
-	"github.com/Fever-r/BombeCam/internal/version"
+	"github.com/oxi-git/osaio-local/internal/buildkey"
+	"github.com/oxi-git/osaio-local/internal/version"
 )
 
 func TestChangelogSection(t *testing.T) {

@@ -7,7 +7,7 @@ registrazione locale** (Registrazione locale) e la sua esposizione
 all'integrazione `osaio_local`.
 
 > Perché serve: il download pubblicato è
-> `ghcr.io/fever-r/osaio-local-gateway:1`, che **non** contiene la registrazione.
+> `ghcr.io/oxi-git/osaio-local-gateway:1`, che **non** contiene la registrazione.
 > Per usare la registrazione (e i campi `recording_available` /
 > `latest_recording_url` nell'endpoint Home Assistant) devi costruire
 > l'immagine dal tuo fork e farla usare al `docker compose`.

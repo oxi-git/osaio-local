@@ -3,7 +3,7 @@ package main
 import (
 	"net/http"
 
-	"github.com/Fever-r/BombeCam/pkg/bridge"
+	"github.com/oxi-git/osaio-local/pkg/bridge"
 )
 
 // isLocalControl reports whether commands go to the cameras through the local

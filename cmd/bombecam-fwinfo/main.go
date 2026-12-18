@@ -20,8 +20,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Fever-r/BombeCam/pkg/bridge"
-	"github.com/Fever-r/BombeCam/pkg/serverkey"
+	"github.com/oxi-git/osaio-local/pkg/bridge"
+	"github.com/oxi-git/osaio-local/pkg/serverkey"
 )
 
 func main() {

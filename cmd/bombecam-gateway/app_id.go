@@ -4,8 +4,8 @@ import (
 	"flag"
 	"net/http"
 
-	"github.com/Fever-r/BombeCam/pkg/bridge"
-	"github.com/Fever-r/BombeCam/pkg/osaiovalue"
+	"github.com/oxi-git/osaio-local/pkg/bridge"
+	"github.com/oxi-git/osaio-local/pkg/osaiovalue"
 )
 
 // The Osaio app ID goes with every cloud request and is part of its

@@ -17,7 +17,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/Fever-r/BombeCam/pkg/serverkey"
+	"github.com/oxi-git/osaio-local/pkg/serverkey"
 )
 
 // Osaio client identity and default addresses. If Osaio changes its API,

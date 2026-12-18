@@ -10,8 +10,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/Fever-r/BombeCam/pkg/netstack"
-	"github.com/Fever-r/BombeCam/pkg/policy"
+	"github.com/oxi-git/osaio-local/pkg/netstack"
+	"github.com/oxi-git/osaio-local/pkg/policy"
 )
 
 func TestGetEnvOrDefault(t *testing.T) {

@@ -21,9 +21,9 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/Fever-r/BombeCam/pkg/netstack"
-	"github.com/Fever-r/BombeCam/pkg/policy"
-	"github.com/Fever-r/BombeCam/pkg/renderer/openwrt"
+	"github.com/oxi-git/osaio-local/pkg/netstack"
+	"github.com/oxi-git/osaio-local/pkg/policy"
+	"github.com/oxi-git/osaio-local/pkg/renderer/openwrt"
 )
 
 // parseRegion validates -region/BOMBECAM_REGION, exiting on a bad value.

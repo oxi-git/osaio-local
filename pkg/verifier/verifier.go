@@ -7,7 +7,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Fever-r/BombeCam/pkg/policy"
+	"github.com/oxi-git/osaio-local/pkg/policy"
 )
 
 // NetworkProbe defines a target endpoint and port tested during verification.

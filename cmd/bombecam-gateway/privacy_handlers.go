@@ -26,11 +26,11 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Fever-r/BombeCam/pkg/netlocal"
-	"github.com/Fever-r/BombeCam/pkg/policy"
-	"github.com/Fever-r/BombeCam/pkg/profile"
-	"github.com/Fever-r/BombeCam/pkg/renderer/openwrt"
-	"github.com/Fever-r/BombeCam/pkg/routerpush"
+	"github.com/oxi-git/osaio-local/pkg/netlocal"
+	"github.com/oxi-git/osaio-local/pkg/policy"
+	"github.com/oxi-git/osaio-local/pkg/profile"
+	"github.com/oxi-git/osaio-local/pkg/renderer/openwrt"
+	"github.com/oxi-git/osaio-local/pkg/routerpush"
 )
 
 // localFirewallClient is the part of netlocal.Client the gateway uses.
@@ -483,7 +483,7 @@ func closeRouterBootstrapWindow(ctx context.Context, prof *profile.Profile) {
 // cannot be reached, so the UI and the status page say the same thing.
 func localFirewallUnreachable() routerOutcome {
 	return routerOutcome{Code: "local_firewall_unreachable",
-		Message: fmt.Sprintf("The local firewall (bombecam-net) isn't reachable at %s. Start it and try again.", netlocal.URLFromEnv())}
+		Message: fmt.Sprintf("The local firewall isn't reachable at %s. Start it and try again.", netlocal.URLFromEnv())}
 }
 
 // syncLocal brings bombecam-net in line with the per-camera choices. Its own
@@ -545,7 +545,7 @@ func syncLocalLocked(ctx context.Context, streamMgr *StreamManager, pm profile.P
 	if err := client.Apply(ctx, block, macs, string(region), ps.BlockStreamSetup, bootstrapWindow(ps)); err != nil {
 		fmt.Printf("[privacy] local firewall apply failed: %v\n", err)
 		return routerOutcome{Code: "local_firewall_error",
-			Message: "The local firewall (bombecam-net) couldn't apply the change: " + err.Error()}
+			Message: "The local firewall couldn't apply the change: " + err.Error()}
 	}
 	st, err = client.Status(ctx)
 	if err != nil {
@@ -553,7 +553,7 @@ func syncLocalLocked(ctx context.Context, streamMgr *StreamManager, pm profile.P
 	}
 	if !localInSync(st, want, region, ps.BlockStreamSetup, bootstrapWindow(ps)) {
 		return routerOutcome{Code: "local_firewall_state_mismatch",
-			Message: "The local firewall (bombecam-net) answered, but its state does not match what Osaio Local asked for. Check that the daemon is running and try again."}
+			Message: "The local firewall answered, but its state does not match what Osaio Local asked for. Check that the daemon is running and try again."}
 	}
 	// Only the choice is recorded here: AppliedCameras and AppliedRegion
 	// describe the router, which this backend knows nothing about.

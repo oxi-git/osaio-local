@@ -9,9 +9,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Fever-r/BombeCam/pkg/bridge"
-	"github.com/Fever-r/BombeCam/pkg/osaiovalue"
-	"github.com/Fever-r/BombeCam/pkg/serverkey"
+	"github.com/oxi-git/osaio-local/pkg/bridge"
+	"github.com/oxi-git/osaio-local/pkg/osaiovalue"
+	"github.com/oxi-git/osaio-local/pkg/serverkey"
 )
 
 // Every test here runs once for the server key and once for the app ID, so

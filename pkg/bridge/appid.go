@@ -4,8 +4,8 @@ import (
 	"errors"
 	"sync/atomic"
 
-	"github.com/Fever-r/BombeCam/internal/obscure"
-	"github.com/Fever-r/BombeCam/pkg/osaiovalue"
+	"github.com/oxi-git/osaio-local/internal/obscure"
+	"github.com/oxi-git/osaio-local/pkg/osaiovalue"
 )
 
 // The Osaio app ID works exactly like the server key (pkg/serverkey): it is

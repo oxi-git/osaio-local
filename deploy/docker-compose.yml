@@ -27,7 +27,7 @@ services:
     # 1.x release; update with docker compose pull && docker compose up -d.
     # BOMBECAM_GATEWAY_IMAGE in .env pins a release or runs an image you
     # built yourself (see .env.example).
-    image: ${BOMBECAM_GATEWAY_IMAGE:-ghcr.io/fever-r/osaio-local-gateway:1}
+    image: ${BOMBECAM_GATEWAY_IMAGE:-ghcr.io/oxi-git/osaio-local-gateway:1}
     restart: unless-stopped
     network_mode: host
     environment:

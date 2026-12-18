@@ -1,7 +1,7 @@
 package bridge
 
 import (
-	shadowshim "github.com/Fever-r/BombeCam/pkg/bridge/shadow_shim"
+	shadowshim "github.com/oxi-git/osaio-local/pkg/bridge/shadow_shim"
 	"time"
 )
 

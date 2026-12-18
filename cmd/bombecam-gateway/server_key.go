@@ -4,8 +4,8 @@ import (
 	"flag"
 	"net/http"
 
-	"github.com/Fever-r/BombeCam/pkg/osaiovalue"
-	"github.com/Fever-r/BombeCam/pkg/serverkey"
+	"github.com/oxi-git/osaio-local/pkg/osaiovalue"
+	"github.com/oxi-git/osaio-local/pkg/serverkey"
 )
 
 // The Osaio server key signs every cloud request. It is read, in order, from

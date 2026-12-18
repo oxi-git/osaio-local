@@ -20,7 +20,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Fever-r/BombeCam/pkg/verifier"
+	"github.com/oxi-git/osaio-local/pkg/verifier"
 )
 
 // Config describes the boundary this prober measures.

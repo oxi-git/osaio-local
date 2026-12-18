@@ -11,8 +11,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Fever-r/BombeCam/internal/mediamtx"
-	"github.com/Fever-r/BombeCam/pkg/profile"
+	"github.com/oxi-git/osaio-local/internal/mediamtx"
+	"github.com/oxi-git/osaio-local/pkg/profile"
 )
 
 // The "Use with Frigate / Home Assistant" settings live in the encrypted

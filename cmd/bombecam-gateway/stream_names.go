@@ -9,8 +9,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Fever-r/BombeCam/internal/mediamtx"
-	"github.com/Fever-r/BombeCam/pkg/profile"
+	"github.com/oxi-git/osaio-local/internal/mediamtx"
+	"github.com/oxi-git/osaio-local/pkg/profile"
 )
 
 // Friendly stream names: every camera also gets a readable RTSP path such as

@@ -6,9 +6,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Fever-r/BombeCam/pkg/bridge"
-	"github.com/Fever-r/BombeCam/pkg/profile"
-	"github.com/Fever-r/BombeCam/pkg/serverkey"
+	"github.com/oxi-git/osaio-local/pkg/bridge"
+	"github.com/oxi-git/osaio-local/pkg/profile"
+	"github.com/oxi-git/osaio-local/pkg/serverkey"
 )
 
 // SessionRegistry holds one Osaio cloud session per stored login. Every login

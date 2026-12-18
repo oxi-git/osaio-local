@@ -15,7 +15,7 @@ the rotation happened.
 
 Actions → **Osaio key watch** → Run workflow.
 
-The job pulls `ghcr.io/fever-r/osaio-local-gateway:latest`, finds the two
+The job pulls `ghcr.io/oxi-git/osaio-local-gateway:latest`, finds the two
 values obscured inside the binary, hashes them and compares the hash with
 the `OSAIO_KEYS_DIGEST` repository variable.
 
@@ -33,8 +33,8 @@ checklist anyway.
 
 From a clean checkout:
 
-    docker pull ghcr.io/fever-r/osaio-local-gateway:latest
-    cid=$(docker create ghcr.io/fever-r/osaio-local-gateway:latest)
+    docker pull ghcr.io/oxi-git/osaio-local-gateway:latest
+    cid=$(docker create ghcr.io/oxi-git/osaio-local-gateway:latest)
     docker cp "$cid:/usr/local/bin/bombecam-gateway" ./bombecam-gateway
     docker rm "$cid"
     go run ./tools/osaiokeys -set ./bombecam-gateway

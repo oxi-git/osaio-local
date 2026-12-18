@@ -22,8 +22,8 @@
 //
 // Get the binary to feed it with:
 //
-//	docker pull ghcr.io/fever-r/osaio-local-gateway:latest
-//	cid=$(docker create ghcr.io/fever-r/osaio-local-gateway:latest)
+//	docker pull ghcr.io/oxi-git/osaio-local-gateway:latest
+//	cid=$(docker create ghcr.io/oxi-git/osaio-local-gateway:latest)
 //	docker cp "$cid:/usr/local/bin/bombecam-gateway" ./bombecam-gateway
 //	docker rm "$cid"
 //
@@ -41,7 +41,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/Fever-r/BombeCam/internal/obscure"
+	"github.com/oxi-git/osaio-local/internal/obscure"
 )
 
 var blobRe = regexp.MustCompile(`obs1\.[A-Za-z0-9_-]+`)

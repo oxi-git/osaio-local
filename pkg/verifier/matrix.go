@@ -6,7 +6,7 @@ import (
 	"os"
 	"sort"
 
-	"github.com/Fever-r/BombeCam/pkg/policy"
+	"github.com/oxi-git/osaio-local/pkg/policy"
 )
 
 // ProbeTargets are the addresses the canary aims at. Allowlisted hosts are

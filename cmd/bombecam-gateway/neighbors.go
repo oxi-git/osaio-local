@@ -2,7 +2,7 @@ package main
 
 import (
 	"bufio"
-	"github.com/Fever-r/BombeCam/internal/winproc"
+	"github.com/oxi-git/osaio-local/internal/winproc"
 	"net"
 	"os"
 	"os/exec"

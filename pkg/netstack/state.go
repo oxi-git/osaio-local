@@ -9,7 +9,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Fever-r/BombeCam/pkg/policy"
+	"github.com/oxi-git/osaio-local/pkg/policy"
 )
 
 // Persistent state for bombecam-net on a Linux router: the "Block cloud video"
