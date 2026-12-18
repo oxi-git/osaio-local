@@ -1433,6 +1433,7 @@ cmd_gate() {
 	# and "windowopen"; trimming the prefix and one space leaves exactly the
 	# state in every spelling, before the glob can decide otherwise.
 	window*)
+		printf 'GATE argv=[%s] soc=[%s]\n' "$*" "$SSH_ORIGINAL_COMMAND" >&2
 		w=${SSH_ORIGINAL_COMMAND#window}
 		w=${w# }
 		case "$w" in
